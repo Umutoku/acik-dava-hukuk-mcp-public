@@ -1,0 +1,57 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "acik-dava-hukuk-mcp",
+  "display_name": "Açık Dava Hukuk MCP",
+  "version": "0.1.0",
+  "description": "Local Windows x64 MCP for Turkish legal research and approved document workflows.",
+  "long_description": "A free, open-source MCP server for Turkish case law, legislation, public procurement and approved local document research. Runs locally over stdio. The default catalog works without network access. Live government requests require explicit local approvals. Turkish-language results.",
+  "author": {
+    "name": "Açık Dava",
+    "url": "https://github.com/Umutoku/acik-dava-hukuk-mcp-public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Umutoku/acik-dava-hukuk-mcp-public"
+  },
+  "homepage": "https://github.com/Umutoku/acik-dava-hukuk-mcp-public",
+  "documentation": "https://github.com/Umutoku/acik-dava-hukuk-mcp-public/blob/main/hukuk-mcp/README.md",
+  "support": "https://github.com/Umutoku/acik-dava-hukuk-mcp-public/issues",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "stdio",
+    "local-first",
+    "dotnet",
+    "csharp",
+    "windows",
+    "open-source",
+    "legal-tech",
+    "legal-research",
+    "turkish-law",
+    "turkiye",
+    "case-law",
+    "legislation",
+    "jurisprudence",
+    "public-procurement",
+    "document-search",
+    "bedesten",
+    "uyap"
+  ],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/HukukMcp.exe",
+    "mcp_config": {
+      "command": "${__dirname}/server/HukukMcp.exe",
+      "args": []
+    }
+  },
+  "tools_generated": true,
+  "compatibility": {
+    "platforms": [
+      "win32"
+    ]
+  }
+}

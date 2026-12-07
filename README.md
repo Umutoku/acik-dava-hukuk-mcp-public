@@ -59,6 +59,10 @@ Doğrudan NuGet bağımlılıkları resmî [MCP C# SDK](https://www.nuget.org/pa
 
 Windows x64 EXE .NET çalışma zamanını beraberinde getirir. NuGet paketi yerel .NET 10 aracı olarak kurulur. İkili dosyalar, SHA-256 sağlama toplamları, bağımlılık envanteri ve lisans bildirimleri GitHub sürümünde birlikte sunulur. [v0.1.0 dağıtım dosyaları](https://github.com/Umutoku/acik-dava-hukuk-mcp-public/releases/tag/v0.1.0) · [Kurulum ve MCP yapılandırması](hukuk-mcp/README.md#yerel-paket-kurulumu)
 
+### Windows MCP Bundle
+
+MCPB destekleyen istemcilerde Windows x64 yerel stdio kurulumu için aşağıdaki paketi kullanın. Paket ön kurulum veya API anahtarı gerektirmeyen ağsız kaynak kataloğuyla açılır. Canlı resmî sorgular için yerel onay yapılandırılır. [MCPB paketi](https://github.com/Umutoku/acik-dava-hukuk-mcp-public/releases/download/v0.1.0/AcikDava.HukukMcp-0.1.0-win-x64.mcpb) · [Registry paketi ve SHA-256](server.json)
+
 ## Dağıtım dosyalarının VirusTotal raporları
 
 7 Aralık 2026’da taranan Windows x64 EXE ve .NET araç paketinin SHA-256 değerleri raporlarla eşleşti.

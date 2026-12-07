@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.umutoku/acik-dava-hukuk-mcp",
+  "title": "Açık Dava Hukuk MCP",
+  "description": "Local Windows MCP for Turkish court decisions, legislation and approved document research.",
+  "repository": {
+    "url": "https://github.com/Umutoku/acik-dava-hukuk-mcp-public",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/Umutoku/acik-dava-hukuk-mcp-public",
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/Umutoku/acik-dava-hukuk-mcp-public/releases/download/v0.1.0/AcikDava.HukukMcp-0.1.0-win-x64.mcpb",
+      "fileSha256": "bbc245194fa88fae7f7adebea2db32df7f5e15e4c535c59d4799d7ed07140602",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
