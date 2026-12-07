@@ -443,6 +443,24 @@ Güncel Release derlemesi yerel MCP stdio üzerinden denendi. Mevcut kalıcı h�
 
 Doğrudan Yargıtay için mevcut bekleme bitişi 8 Aralık 2026, 12.29 TSİ. Tek seferlik MCP yeniden denemesi 12.32 TSİ’ye ayarlandı. Kaynak bütçesi dizini korunacak.
 
+#### MCP Registry ve ücretsiz dizin başvuruları
+
+| Kanal | Durum |
+|---|---|
+| Resmî MCP Registry | Canlı. `io.github.Umutoku/acik-dava-hukuk-mcp` v0.1.0, Windows x64 MCPB ve `stdio` taşımasıyla yayımlandı. Arşivden çalıştırılan EXE, resmî MCP SDK ile 14 kamu aracı ve 128 kaynak kartı döndürdü. Onaysız oturum ağ kaydı üretmedi. [Kayıt](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Umutoku%2Facik-dava-hukuk-mcp/versions/0.1.0) |
+| MCP.Directory | Ücretsiz başvuru alındı. İnceleme bekleniyor. [Başvuru kanalı](https://mcp.directory/submit) |
+| AgentSkillsDir | MCP Server kategorisindeki ücretsiz başvuru inceleme kuyruğunda. [Başvuru kanalı](https://agentskillsdir.com/submit) |
+| AllMCPs | Legal kategorisindeki ücretsiz başvuru inceleme kuyruğunda. [İlan önizlemesi](https://allmcps.com/mcp/a-k-dava-hukuk-mcp) |
+| MCPServers.org | Yerel sunucu olarak ücretsiz başvuru alındı. Resmî Registry kimliği eklendi. [Başvuru kanalı](https://mcpservers.org/submit) |
+| FreeMCP | Yerel stdio kurulum örneği ve açık kaynak bilgileriyle ücretsiz başvuru açıldı. [İnceleme kaydı](https://github.com/strbbrn/freemcp-registry/issues/76) |
+| Glama | Yerel kaynak deposu için doğrudan başvuru oturum açılmasını istiyor. [Başvuru koşulları](https://glama.ai/mcp/faq) |
+| PulseMCP | Yeni başvurular durmuş durumda. Kayıtları yeniden açıldığında resmî Registry’den alacağını duyurdu. [Duyuru](https://www.pulsemcp.com/submit) |
+| MCP.so | Kontrol edilen başvuru ekranı yalnız ücretli gönderim sundu. [Başvuru ekranı](https://mcp.so/submit?type=server) |
+| Smithery | Güncel dizin duyurusu doğrudan uzak URL’li seçili sunuculara odaklanıyor. [Platform değişikliği](https://www.smithery.ai/future) |
+| Docker MCP Catalog | Yerel kayıt için Dockerfile ve konteyner kabulü istiyor. Bu sürümün yayımlanmış yerel paketi Windows MCPB. [Katkı koşulları](https://github.com/docker/mcp-registry/blob/main/CONTRIBUTING.md) |
+
+Public GitHub deposuna ve MCPB manifestine 20 konu etiketi eklendi. Dizin incelemeleri ile Registry yayını bağımsız ilerler.
+
 ### Dayanıklılık, istemci uyumluluğu ve kullanıcıya yönlendirme
 
 | Kimlik | Açık iş ve kabul |
