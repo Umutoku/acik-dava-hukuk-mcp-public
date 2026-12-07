@@ -1,0 +1,1105 @@
+[
+  {
+    "profile": "research",
+    "name": "public_source_list",
+    "description": "Resmî kamu kaynaklarını ve kapsamı listeler.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "expectedResponse": "Katalog ve kaynak dizini.",
+    "status": "implemented-in-first-slice"
+  },
+  {
+    "profile": "research",
+    "name": "public_search",
+    "description": "Yerel onayla resmî karar, mevzuat ve yasama kaynaklarını arar. tbmm-komisyon için ifade veya sıra sayısı, mevzuat-surum ve resmigazete-zincir için katalogdaki kanun ve maddeyi girin. Sürümde filters.effectiveOn gerekir. resmigazete için yayım tarihi veya arşiv sayısı, tbmm-teklif için ifade veya esas no, tbmm-gerekce için teklif UUID’si, tbmm-tutanak için ifade girin. yargitay ve danistay Bedesten kapsamları, yargitay-portal ve danistay-portal kurum aramalarıdır. kanun için başlık, numara veya «6098 madde 49» kullanılabilir. Özel veri göndermeyin.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "bedesten",
+            "yargitay",
+            "danistay",
+            "yargitay-portal",
+            "danistay-portal",
+            "uyap-emsal",
+            "kyb",
+            "resmigazete",
+            "tbmm-teklif",
+            "tbmm-gerekce",
+            "tbmm-tutanak",
+            "tbmm-komisyon",
+            "mevzuat-surum",
+            "resmigazete-zincir",
+            "kik-decisions",
+            "ekap-tenders",
+            "ekap-tender-detail",
+            "meb-direct-procurement",
+            "inebolu-sale-archive",
+            "kocaeli-sale-archive",
+            "ekap-bulletin",
+            "ekap-direct-procurement",
+            "spk",
+            "advertising-board",
+            "insurance",
+            "competition-decisions",
+            "kvkk-decisions",
+            "gib",
+            "btk",
+            "bddk",
+            "epdk",
+            "kdk",
+            "tihek",
+            "tbb",
+            "hsk",
+            "public-ethics",
+            "rtuk",
+            "seddk",
+            "turkpatent",
+            "sgk",
+            "iskur",
+            "kgk",
+            "tspb",
+            "spk-ilke",
+            "ysk",
+            "sbb-yillik",
+            "inhak-aihm",
+            "aym-political",
+            "trade-remedy",
+            "trade-safeguard",
+            "titck",
+            "judicial-assistance",
+            "work-permit-criteria",
+            "mediation-tariff",
+            "expert-tariff",
+            "conciliation-tariff",
+            "consumer-threshold",
+            "land-registry-circulars",
+            "forensic-medicine-guides",
+            "eu-transposition",
+            "canada-federal-law",
+            "us-ecfr",
+            "migration-publications",
+            "customs-circulars",
+            "eu-legislation-text",
+            "ted-notices",
+            "eu-competition",
+            "eu-competition-data",
+            "ecli-nl",
+            "ecli-de",
+            "ecli-at",
+            "sweden-case",
+            "ecli-be",
+            "ecli-it",
+            "ecli-fi",
+            "ankara-university-thesis",
+            "hacettepe-thesis",
+            "press-notices",
+            "yok-thesis",
+            "uyap-esatis",
+            "finlex-privacy-decision",
+            "finlex-treaty",
+            "mfa-treaties",
+            "ohchr-juris",
+            "uk-legislation",
+            "un-treaties",
+            "ilo-unts",
+            "ilo-tr-ministry",
+            "ilo",
+            "hcch-status",
+            "wto-dispute",
+            "icsid-case",
+            "wipo-udrp",
+            "wipo-lex",
+            "govinfo-publication",
+            "govinfo-bill-status",
+            "congress-bills",
+            "uncitral-clout",
+            "danistay-bulletin",
+            "aym-norm-notice",
+            "edpb-register",
+            "hudoc-exec",
+            "consumer-council",
+            "tcmb-payments",
+            "masak",
+            "istinaf",
+            "yerel",
+            "kanun",
+            "uyap-mevzuat",
+            "aym-norm",
+            "aym-individual",
+            "uyusmazlik",
+            "sayistay-daire",
+            "sayistay-audit",
+            "sayistay-temyiz",
+            "sayistay-genel"
+          ]
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "filters": {
+          "type": "object",
+          "properties": {
+            "court": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "esasNo": {
+              "type": "string",
+              "maxLength": 17
+            },
+            "kararNo": {
+              "type": "string",
+              "maxLength": 17
+            },
+            "from": {
+              "type": "string",
+              "maxLength": 10
+            },
+            "to": {
+              "type": "string",
+              "maxLength": 10
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "decision",
+                "statute"
+              ]
+            },
+            "language": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "effectiveOn": {
+              "type": "string",
+              "maxLength": 10
+            },
+            "issueNumber": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999999,
+              "description": "Resmî Gazete sayısını doğrular veya TCMB ödeme mevzuatı kataloğunu sayıyla daraltır. Yalnız sayıyla arama için sayıyı query alanına girin."
+            },
+            "supplement": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20,
+              "description": "Resmî Gazete mükerrer sırası. 0 ana sayıdır."
+            },
+            "period": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99,
+              "description": "TBMM tutanak veya komisyon yasama dönemi. Varsayılan 28. Komisyon aramasında 21–28 desteklenir."
+            },
+            "rationaleText": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "description": "TBMM teklif kimliğindeki gerekçe bölümünde yerel ifade araması."
+            },
+            "lawNumber": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,5}$",
+              "description": "MBS içerik, UYAP Mevzuat veya GİB aramasında kanun numarası."
+            },
+            "articleFrom": {
+              "type": "string",
+              "maxLength": 32,
+              "description": "UYAP Mevzuat tek madde veya aralık başlangıcı. Örnekler 49 ve geçici madde 1."
+            },
+            "articleTo": {
+              "type": "string",
+              "maxLength": 32,
+              "description": "UYAP Mevzuat madde aralığı sonu."
+            },
+            "paragraph": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "UYAP Mevzuat tek maddesinde fıkra sırası."
+            },
+            "clause": {
+              "type": "string",
+              "maxLength": 1,
+              "description": "UYAP Mevzuat tek maddesinde açık bent harfi."
+            },
+            "documentText": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 160,
+              "description": "UYAP Mevzuat belgesinde yerel ifade araması. İfade resmî siteye gönderilmez."
+            },
+            "procurementType": {
+              "type": "string",
+              "enum": ["mal", "yapim", "hizmet", "danismanlik"],
+              "description": "Kamu İhale Bülteni arşivinde tarih ile birlikte zorunlu ihale türü."
+            },
+            "ikn": {
+              "type": "string",
+              "pattern": "^20[0-9]{2}/[1-9][0-9]{0,8}$",
+              "description": "Bülten PDF’inde isteğe bağlı yerel İKN ve sayfa araması."
+            },
+            "bulletinText": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "description": "SPK, Reklam Kurulu veya Sigorta Tahkim’in seçili sayısında yerel ifade araması."
+            },
+            "bulletinSeries": {
+              "type": "string",
+              "enum": ["e-bulten", "hakem-karar-dergisi"],
+              "description": "Sigorta Tahkim yayın serisi. Varsayılan e-bulten."
+            },
+            "auditCategory": {
+              "type": "string",
+              "enum": ["genel-butce", "belediye"],
+              "description": "sayistay-audit için zorunlu kurum türü. Kurum adını query alanına girin."
+            },
+            "auditYear": {
+              "type": "integer",
+              "minimum": 2012,
+              "maximum": 2200,
+              "description": "sayistay-audit için zorunlu rapor yılı."
+            },
+            "searchIn": {
+              "type": "string",
+              "enum": ["title", "content"]
+            },
+            "legislationType": {
+              "type": "string",
+              "enum": ["kanun", "yonetmelik", "kurum-yonetmeligi", "universite-yonetmeligi", "bakanlar-kurulu-yonetmeligi", "cumhurbaskanligi-yonetmeligi", "teblig", "tuzuk", "cumhurbaskanligi-kararnamesi", "kanun-hukmunde-kararname", "mulga-kanun"]
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "source",
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    },
+    "expectedResponse": "Arama sorgusu, filtre, kaynak, sayfa, sonuçlar ve kapsam.",
+    "status": "implemented"
+  },
+  {
+    "profile": "research",
+    "name": "public_search_batch",
+    "description": "En çok beş farklı kamu kaynağını yerel onay ve ortak istek bütçesiyle sırayla arar. Her öğe public_search sözleşmesidir.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "searches": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "enum": [
+                  "bedesten",
+                  "yargitay",
+                  "danistay",
+                  "yargitay-portal",
+                  "danistay-portal",
+                  "uyap-emsal",
+                  "kyb",
+                  "resmigazete",
+                  "tbmm-teklif",
+                  "tbmm-gerekce",
+                  "tbmm-tutanak",
+                  "tbmm-komisyon",
+                  "mevzuat-surum",
+                  "resmigazete-zincir",
+                  "kik-decisions",
+                  "ekap-tenders",
+                  "ekap-tender-detail",
+                  "meb-direct-procurement",
+                  "inebolu-sale-archive",
+                  "kocaeli-sale-archive",
+                  "ekap-bulletin",
+                  "spk",
+                  "advertising-board",
+                  "insurance",
+                  "competition-decisions",
+                  "kvkk-decisions",
+                  "gib",
+                  "btk",
+                  "bddk",
+                  "epdk",
+                  "kdk",
+                  "tihek",
+                  "tbb",
+                  "hsk",
+                  "public-ethics",
+                  "rtuk",
+                  "seddk",
+                  "turkpatent",
+                  "sgk",
+                  "iskur",
+                  "kgk",
+                  "tspb",
+                  "spk-ilke",
+                  "ysk",
+                  "sbb-yillik",
+                  "inhak-aihm",
+                  "aym-political",
+                  "trade-remedy",
+                  "trade-safeguard",
+                  "titck",
+                  "judicial-assistance",
+                  "work-permit-criteria",
+                  "mediation-tariff",
+                  "expert-tariff",
+                  "conciliation-tariff",
+                  "consumer-threshold",
+                  "land-registry-circulars",
+                  "forensic-medicine-guides",
+                  "eu-transposition",
+                  "canada-federal-law",
+                  "us-ecfr",
+                  "migration-publications",
+                  "customs-circulars",
+                  "eu-legislation-text",
+                  "ted-notices",
+                  "eu-competition",
+                  "eu-competition-data",
+                  "ecli-nl",
+                  "ecli-de",
+                  "ecli-at",
+                  "sweden-case",
+                  "ecli-be",
+                  "ecli-it",
+                  "ecli-fi",
+                  "ankara-university-thesis",
+                  "hacettepe-thesis",
+                  "press-notices",
+                  "yok-thesis",
+                  "uyap-esatis",
+                  "finlex-privacy-decision",
+                  "finlex-treaty",
+                  "mfa-treaties",
+                  "ohchr-juris",
+                  "uk-legislation",
+                  "un-treaties",
+                  "ilo-unts",
+                  "ilo-tr-ministry",
+                  "ilo",
+                  "hcch-status",
+                  "wto-dispute",
+                  "icsid-case",
+                  "wipo-udrp",
+                  "wipo-lex",
+                  "govinfo-publication",
+                  "govinfo-bill-status",
+                  "congress-bills",
+                  "uncitral-clout",
+                  "danistay-bulletin",
+                  "aym-norm-notice",
+                  "edpb-register",
+                  "hudoc-exec",
+                  "consumer-council",
+                  "tcmb-payments",
+                  "masak",
+                  "istinaf",
+                  "yerel",
+                  "kanun",
+                  "uyap-mevzuat",
+                  "aym-norm",
+                  "aym-individual",
+                  "uyusmazlik",
+                  "sayistay-daire",
+                  "sayistay-audit",
+                  "sayistay-temyiz",
+                  "sayistay-genel"
+                ]
+              },
+              "query": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "page": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "filters": {
+                "type": "object",
+                "description": "public_search aracındaki aynı kaynak bazlı filtreler."
+              }
+            },
+            "required": [
+              "source",
+              "query"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "searches"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    },
+    "expectedResponse": "Kaynak bazlı durum, sonuç sayısı ve tekilleştirilmiş kaynak kartları.",
+    "status": "implemented"
+  },
+  {
+    "profile": "research",
+    "name": "public_search_refine",
+    "description": "Sorgu değişikliklerinin ağsız önizlemesini oluşturur. narrow ifadeyi ekler, replace serbest arama ifadesini değiştirir. Kimlikler korunur.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "searches": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "enum": [
+                  "bedesten",
+                  "yargitay",
+                  "danistay",
+                  "yargitay-portal",
+                  "danistay-portal",
+                  "uyap-emsal",
+                  "kyb",
+                  "resmigazete",
+                  "tbmm-teklif",
+                  "tbmm-gerekce",
+                  "tbmm-tutanak",
+                  "tbmm-komisyon",
+                  "mevzuat-surum",
+                  "resmigazete-zincir",
+                  "kik-decisions",
+                  "ekap-tenders",
+                  "ekap-tender-detail",
+                  "meb-direct-procurement",
+                  "inebolu-sale-archive",
+                  "kocaeli-sale-archive",
+                  "ekap-bulletin",
+                  "spk",
+                  "advertising-board",
+                  "insurance",
+                  "competition-decisions",
+                  "kvkk-decisions",
+                  "gib",
+                  "btk",
+                  "bddk",
+                  "epdk",
+                  "kdk",
+                  "tihek",
+                  "tbb",
+                  "hsk",
+                  "public-ethics",
+                  "rtuk",
+                  "seddk",
+                  "turkpatent",
+                  "sgk",
+                  "iskur",
+                  "kgk",
+                  "tspb",
+                  "spk-ilke",
+                  "ysk",
+                  "sbb-yillik",
+                  "inhak-aihm",
+                  "aym-political",
+                  "trade-remedy",
+                  "trade-safeguard",
+                  "titck",
+                  "judicial-assistance",
+                  "work-permit-criteria",
+                  "mediation-tariff",
+                  "expert-tariff",
+                  "conciliation-tariff",
+                  "consumer-threshold",
+                  "land-registry-circulars",
+                  "forensic-medicine-guides",
+                  "eu-transposition",
+                  "canada-federal-law",
+                  "us-ecfr",
+                  "migration-publications",
+                  "customs-circulars",
+                  "eu-legislation-text",
+                  "ted-notices",
+                  "eu-competition",
+                  "eu-competition-data",
+                  "ecli-nl",
+                  "ecli-de",
+                  "ecli-at",
+                  "sweden-case",
+                  "ecli-be",
+                  "ecli-it",
+                  "ecli-fi",
+                  "ankara-university-thesis",
+                  "hacettepe-thesis",
+                  "press-notices",
+                  "yok-thesis",
+                  "uyap-esatis",
+                  "finlex-privacy-decision",
+                  "finlex-treaty",
+                  "mfa-treaties",
+                  "ohchr-juris",
+                  "uk-legislation",
+                  "un-treaties",
+                  "ilo-unts",
+                  "ilo-tr-ministry",
+                  "ilo",
+                  "hcch-status",
+                  "wto-dispute",
+                  "icsid-case",
+                  "wipo-udrp",
+                  "wipo-lex",
+                  "govinfo-publication",
+                  "govinfo-bill-status",
+                  "congress-bills",
+                  "uncitral-clout",
+                  "danistay-bulletin",
+                  "aym-norm-notice",
+                  "edpb-register",
+                  "hudoc-exec",
+                  "consumer-council",
+                  "tcmb-payments",
+                  "masak",
+                  "istinaf",
+                  "yerel",
+                  "kanun",
+                  "uyap-mevzuat",
+                  "aym-norm",
+                  "aym-individual",
+                  "uyusmazlik",
+                  "sayistay-daire",
+                  "sayistay-audit",
+                  "sayistay-temyiz",
+                  "sayistay-genel"
+                ]
+              },
+              "query": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "page": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "filters": {
+                "type": "object",
+                "description": "public_search aracındaki aynı kaynak bazlı filtreler."
+              }
+            },
+            "required": [
+              "source",
+              "query"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "focus": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "narrow",
+            "replace"
+          ]
+        }
+      },
+      "required": [
+        "searches"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "expectedResponse": "Önceki ve önerilen sorgular, yeniden arama argümanları ve gereken yerel onay argümanları.",
+    "status": "implemented"
+  },
+  {
+    "profile": "research",
+    "name": "public_read",
+    "description": "Desteklenen resmî kaynaklardan bu oturumda gösterilen ve kimliği ayrıca yerelde onaylanan kamu kararını 20.000 karakterlik parçalarla okur.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300000
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    },
+    "expectedResponse": "Kaynak, metin parçası, offset/sonraki offset, bütünlük ve künye.",
+    "status": "implemented"
+  },
+  {
+    "profile": "research",
+    "name": "public_article_metadata",
+    "description": "DergiPark kimliğiyle künye.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "articleId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,9}$"
+        }
+      },
+      "required": [
+        "articleId"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    },
+    "expectedResponse": "Makale ID, DOI, tarih, dil ve resmî bağlantı.",
+    "status": "implemented"
+  },
+  {
+    "profile": "research",
+    "name": "public_eu_legislation_metadata",
+    "description": "Tek AB mevzuat kimliğiyle künye.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "identifier": {
+          "type": "string",
+          "pattern": "^(?:3[0-9]{4}[RLD][0-9]{4}|(?:reg|dir|dec)/[12][0-9]{3}/[1-9][0-9]{0,5}/oj)$"
+        }
+      },
+      "required": [
+        "identifier"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    },
+    "expectedResponse": "CELEX/ELI, İngilizce başlık, tarih ve resmî bağlantı.",
+    "status": "implemented"
+  },
+  {
+    "profile": "research",
+    "name": "public_court_metadata",
+    "description": "HUDOC veya ABAD kimliğiyle künye.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "hudoc-metadata",
+            "infocuria"
+          ]
+        },
+        "identifier": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 30
+        }
+      },
+      "required": [
+        "source",
+        "identifier"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    },
+    "expectedResponse": "En çok altı künye; dil, tür, kayıt kimliği, bağlantı.",
+    "status": "implemented"
+  },
+  {
+    "profile": "research",
+    "name": "public_official_preview",
+    "description": "Yerelde onaylanan HUDOC, KVKK, Rekabet ve TBMM yayımını kimlikle, KİK kamu kararını 64 haneli belge kimliğiyle, TCMB gösterge kurunu tarih ve döviz koduyla açar.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "source": {"type": "string", "enum": ["hudoc", "kvkk", "competition", "tbmm", "tcmb-rates", "kik-decision-copy"]},
+        "identifier": {"type": "string", "minLength": 1, "maxLength": 64}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"source": {"const": "kik-decision-copy"}}},
+          "then": {"properties": {"identifier": {"pattern": "^[A-Fa-f0-9]{64}$"}}},
+          "else": {"properties": {"identifier": {"maxLength": 60}}}
+        }
+      ],
+      "required": ["source", "identifier"],
+      "additionalProperties": false
+    },
+    "annotations": {"readOnlyHint": true, "destructiveHint": false, "openWorldHint": true},
+    "expectedResponse": "Belge türü, kimlik, tarih, dil, önizleme, SHA-256 ve resmî bağlantı.",
+    "status": "implemented"
+  },
+  {
+    "profile": "research",
+    "name": "public_citation_verify",
+    "description": "Yerelde önceden onaylanan Bedesten kararını, Mevzuat hükmünü veya AB künyesini doğrular. Gönderilen belgeler arasındaki atıfları kaynak pasajıyla gösterir.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "claims": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,24}$" },
+              "kind": { "type": "string", "enum": ["decision", "statute", "eurlex", "infocuria"] },
+              "identifier": { "type": "string", "minLength": 1, "maxLength": 160, "description": "Bedesten kimliği, sayısal kanun veya madde konumu, CELEX, ELI adresi veya soneki, ECLI veya AB dava numarası." },
+              "court": { "type": "string", "description": "Bedesten kararı için resmî künyedeki kurum/daire adı." },
+              "esasNo": { "type": "string" },
+              "kararNo": { "type": "string" },
+              "date": { "type": "string", "format": "date" },
+              "asOf": { "type": "string", "format": "date", "description": "Katalogda desteklenen tarihsel kanun hükmü için yürürlük tarihi." },
+              "passage": { "type": "string", "minLength": 12, "maxLength": 160, "description": "Kaynak metninde aranacak kamu pasajı. Yalnız yerelde karşılaştırılır." },
+              "sha256": { "type": "string", "pattern": "^[A-Fa-f0-9]{64}$", "description": "Hedef belge veya künye yanıtının hash değeri. Kanıtın hashScope alanı kapsamı gösterir." },
+              "language": { "type": "string", "pattern": "^[A-Z]{3}$" }
+            },
+            "required": ["key", "kind", "identifier"],
+            "allOf": [
+              {
+                "if": { "properties": { "kind": { "const": "decision" } } },
+                "then": { "required": ["court", "esasNo", "kararNo", "date"] }
+              }
+            ],
+            "additionalProperties": false
+          }
+        },
+        "links": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": { "type": "string" },
+              "to": { "type": "string" }
+            },
+            "required": ["from", "to"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["claims"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    },
+    "expectedResponse": "Doğrulama durumu, resmî künye ve pasaj kanıtı, çelişki ve çözümlenemeyen alanlar, atıf bağlantıları ve döngü işareti.",
+    "status": "implemented"
+  },
+  {
+    "profile": "research",
+    "name": "public_local_search",
+    "description": "Yerelde açıkça onaylanan kamu belgelerinde sözcük veya vektör benzerliği arar. Kaynak etiketi, pasaj, konum ve belge hash'i döndürür.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "mode": { "type": "string", "enum": ["lexical", "vector"], "default": "lexical" },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 10, "default": 5 },
+        "sourceLabel": { "type": "string", "minLength": 1, "maxLength": 80 }
+      },
+      "required": ["query"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "expectedResponse": "İndeks kapsamı, arama modu, kaynak etiketli kamu pasajları ve dosya hash'i.",
+    "status": "implemented"
+  },
+  {
+    "profile": "research",
+    "name": "public_local_reference",
+    "description": "Bağlantıya onaylanmış yerel resmî kaynak künyeleri.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "expectedResponse": "Son onaylı künye paketi; belge metni yok.",
+    "status": "implemented"
+  },
+  {
+    "profile": "research",
+    "name": "public_cache_list",
+    "description": "Yerel kamu önbelleği künyeleri.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "maxLength": 160
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "_meta": {
+      "ui": {
+        "resourceUri": "ui://acik-dava/public-source-cards.html"
+      }
+    },
+    "expectedResponse": "Künye dizisi ve MCP kaynak kartı structuredContent.",
+    "status": "implemented"
+  },
+  {
+    "profile": "research",
+    "name": "public_trade_registry_read",
+    "description": "Yerelde onaylanan Ticaret Sicili Gazetesi PDF'sinde sayı, yayım tarihi, basılı sayfa ve ilan numarası eşleşmesinin künyesini döndürür. Yerel seçimi terminalden yapın.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "expectedResponse": "Yerel PDF eşleşmesi için gazete sayısı, yayım tarihi, basılı sayfa, fiziksel PDF sayfası, ilan numarası ve SHA-256.",
+    "status": "implemented"
+  },
+  {
+    "profile": "private",
+    "name": "case_list",
+    "description": "İzin verilen yerel davalar.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "expectedResponse": "En çok 20 dava.",
+    "status": "implemented-private"
+  },
+  {
+    "profile": "private",
+    "name": "document_search",
+    "description": "İzinli davalarda yerel metin araması.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "caseId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "expectedResponse": "En çok 30 sonuç; gerekiyorsa izinli caseId.",
+    "status": "implemented-private"
+  },
+  {
+    "profile": "private",
+    "name": "document_read",
+    "description": "İzinli evrakın sayfalı okuması.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000000
+        },
+        "expectedTextHash": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "expectedResponse": "20.000 karakterlik parçalar; bölüm/sayfa, nextOffset ve metin hashı.",
+    "status": "implemented-private"
+  },
+  {
+    "profile": "private",
+    "name": "petition_compare",
+    "description": "İzinli iki yerel evrakı kıyaslar.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "leftId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        },
+        "rightId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        }
+      },
+      "required": [
+        "leftId",
+        "rightId"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "expectedResponse": "Sol/sağ künye, özet, değişen alanlar ve en çok 20 fark satırı.",
+    "status": "implemented-private"
+  },
+  {
+    "profile": "quotes",
+    "name": "quote_list",
+    "description": "Önceden izin verilmiş pasaj künyeleri.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "expectedResponse": "Alıntı kimliği, kaynak, konum ve kullanılabilirlik.",
+    "status": "implemented-quotes"
+  },
+  {
+    "profile": "quotes",
+    "name": "quote_read",
+    "description": "Onaylı, sürüme bağlı birebir pasaj.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "quoteId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        }
+      },
+      "required": [
+        "quoteId"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "expectedResponse": "Pasaj ve kaynak kanıtı; kaynak değişirse eski izin düşer.",
+    "status": "implemented-quotes"
+  }
+]

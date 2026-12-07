@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+  <title>Kamu kaynak kartları</title>
+  <style>
+    :root { color-scheme: light dark; font: 15px/1.5 system-ui, sans-serif; color: CanvasText; background: Canvas; }
+    body { margin: 0; padding: 16px; }
+    h1 { margin: 0 0 6px; font-size: 1.2rem; }
+    #status, p { margin: 0; }
+    ul { padding: 0; margin: 12px 0 0; list-style: none; display: grid; gap: 8px; }
+    li { padding: 10px 12px; border: 1px solid GrayText; border-radius: 8px; overflow-wrap: anywhere; }
+    h2 { margin: 0 0 4px; font-size: 1rem; }
+  </style>
+</head>
+<body>
+  <main aria-labelledby="title">
+    <h1 id="title">Kamu kaynak kartları</h1>
+    <p id="status" role="status" aria-live="polite">Künyeler bekleniyor.</p>
+    <ul id="cards" role="list"></ul>
+  </main>
+  <script>
+    const status = document.getElementById("status");
+    const cards = document.getElementById("cards");
+    const send = message => window.parent.postMessage({ jsonrpc: "2.0", ...message }, "*");
+    function render(result) {
+      const items = Array.isArray(result?.cards) ? result.cards.slice(0, 20) : [];
+      const total = Number.isInteger(result?.total) && result.total >= items.length ? result.total : items.length;
+      const skipped = Number.isInteger(result?.skipped) && result.skipped > 0 ? result.skipped : 0;
+      const count = total === 0 ? "Künye bulunamadı." : total + " künye, " + items.length + " kart gösteriliyor.";
+      status.textContent = skipped ? count + " Okunamayan kayıt sayısı " + skipped + "." : count;
+      cards.replaceChildren(...items.map(card => {
+        const li = document.createElement("li");
+        const title = document.createElement("h2");
+        const details = document.createElement("p");
+        title.textContent = typeof card?.title === "string" ? card.title : "Kamu kaynağı";
+        details.textContent = [card?.source, card?.court, card?.esasNo && "E. " + card.esasNo,
+          card?.kararNo && "K. " + card.kararNo, card?.decisionDate].filter(value => typeof value === "string" && value).join(" · ");
+        li.append(title, details);
+        return li;
+      }));
+    }
+    let ready = false;
+    window.addEventListener("message", event => {
+      if (event.source !== window.parent || event.data?.jsonrpc !== "2.0") return;
+      const message = event.data;
+      if (!ready && message.id === 1 && message.result) {
+        ready = true;
+        send({ method: "ui/notifications/initialized" });
+      } else if (ready && message.method === "ui/notifications/tool-result") {
+        render(message.params?.structuredContent);
+      } else if (ready && message.method === "ping" && message.id !== undefined) {
+        send({ id: message.id, result: {} });
+      }
+    });
+    if (window.parent !== window) {
+      send({ id: 1, method: "ui/initialize", params: {
+        protocolVersion: "2026-01-26", appInfo: { name: "Kamu kaynak kartları", version: "1.0.0" }, appCapabilities: {}
+      } });
+    }
+  </script>
+</body>
+</html>

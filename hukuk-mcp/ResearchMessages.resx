@@ -1,0 +1,395 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="UnknownHistory" xml:space="preserve"><value>Bu hüküm için doğrulanmış tarihçe yok. Katalogdaki kanun ve madde kapsamına bakın.</value></data>
+  <data name="HistoryCorpusArguments" xml:space="preserve"><value>Tarihçe derlemesi için yerel durum dizini, var olan bir dizin altında yeni ve onaylı hedef, kanun/madde ve yürürlük tarihi gerekli.</value></data>
+  <data name="HistoryCorpusWrite" xml:space="preserve"><value>Doğrulanan tarihçe yerel hedefe kaydedilemedi.</value></data>
+  <data name="UncoveredDate" xml:space="preserve"><value>Seçilen tarih doğrulanmış sürüm aralığının dışında.</value></data>
+  <data name="UnverifiedEvidence" xml:space="preserve"><value>Resmî yayım metninde beklenen hüküm veya yürürlük bilgisi doğrulanamadı.</value></data>
+  <data name="InvalidHistory" xml:space="preserve"><value>Kanun ve maddeyi birlikte girin. Sürüm aramasında YYYY-AA-GG yürürlük tarihi gerekir.</value></data>
+  <data name="InvalidCommittee" xml:space="preserve"><value>Komisyon araması 21–28. yasama dönemlerinde ifade veya pozitif sıra sayısı kabul eder.</value></data>
+  <data name="InvalidCommitteeResponse" xml:space="preserve"><value>TBMM komisyon araması beklenen rapor künyesini veya resmî bağlantıyı döndürmedi.</value></data>
+  <data name="BudgetUnknownHost" xml:space="preserve"><value>Bu alan adı izinli resmî hedefler arasında kayıtlı değil.</value></data>
+  <data name="BudgetBusy" xml:space="preserve"><value>Kaynak başka bir süreçte kullanılıyor veya istek bütçesi açılamadı.</value></data>
+  <data name="BudgetUnreadable" xml:space="preserve"><value>Kaynak bütçesi okunamadı.</value></data>
+  <data name="Cooldown" xml:space="preserve"><value>Bu kaynak için bekleme süresi dolmadı.</value></data>
+  <data name="RetryAfter" xml:space="preserve"><value>Resmî kaynak bekleme süresi bildirdi.</value></data>
+  <data name="InvalidArticleSearch" xml:space="preserve"><value>Madde konumu araması için kanun numarası, içerik sorgusu ve ilk sayfa gerekir.</value></data>
+  <data name="IncompleteArticleSearch" xml:space="preserve"><value>Kanun PDF’sinin madde dizini eksiksiz çıkarılamadı.</value></data>
+  <data name="AccessDenied" xml:space="preserve"><value>Resmî kaynak erişimi reddetti.</value></data>
+  <data name="UnexpectedRedirect" xml:space="preserve"><value>Resmî kaynak yönlendirme verdi. Hedef otomatik açılmadı.</value></data>
+  <data name="DocumentNotFound" xml:space="preserve"><value>Resmî belge veya uç nokta bulunamadı.</value></data>
+  <data name="UnexpectedHtml" xml:space="preserve"><value>Kaynak beklenen veri yerine HTML döndürdü.</value></data>
+  <data name="UnexpectedMedia" xml:space="preserve"><value>Resmî kaynak beklenmeyen içerik türü döndürdü.</value></data>
+  <data name="VerificationRequired" xml:space="preserve"><value>Resmî kaynak kullanıcı doğrulaması istiyor.</value></data>
+  <data name="SourceTimeout" xml:space="preserve"><value>Resmî kaynak süresi içinde yanıt vermedi.</value></data>
+  <data name="HttpUnavailable" xml:space="preserve"><value>Resmî kaynağa güvenli HTTP bağlantısı kurulamadı.</value></data>
+  <data name="BodyUnreadable" xml:space="preserve"><value>Yerel istek bütçesi veya kaynak akışı okunamadı.</value></data>
+  <data name="BudgetAccessDenied" xml:space="preserve"><value>Yerel istek bütçesine erişilemedi.</value></data>
+  <data name="NetworkJournalUnavailable" xml:space="preserve"><value>Yerel kamu ağ günlüğüne yazılamadı. İstek gönderilmedi.</value></data>
+  <data name="ResponseTooLarge" xml:space="preserve"><value>Resmî yanıt boyut sınırını aştı.</value></data>
+  <data name="HttpStatus" xml:space="preserve"><value>Resmî kaynak HTTP {0} döndürdü.</value></data>
+  <data name="ProcurementQuery" xml:space="preserve"><value>Kurul kararı için karar numarası, ihale için İKN, bülten için YYYY-AA-GG tarihi ve ihale türü girin.</value></data>
+  <data name="ProcurementTenderQuery" xml:space="preserve"><value>EKAP v2 için tam İKN, e-Devlet İhale Detayı için edevlet: 2023/22977 biçimini kullanın.</value></data>
+  <data name="ProcurementFilter" xml:space="preserve"><value>İhale türü ve bülten içi İKN filtresi yalnız bültene aittir. Kamu ihale aramaları ilk sonuç kümesiyle sınırlıdır.</value></data>
+  <data name="ProcurementResponse" xml:space="preserve"><value>EKAP beklenen kamu arama kaydını döndürmedi.</value></data>
+  <data name="LegacyTenderQuery" xml:space="preserve"><value>Bir Bakışta İhale bağlantısından İKN, IdareId ve IhaleId değerlerini bu sırayla dikey çizgiyle ayırarak girin.</value></data>
+  <data name="MebDirectProcurementQuery" xml:space="preserve"><value>Seçili kurum duyurusunu tam doğrudan temin numarasıyla arayın (örneğin 26DT1643852).</value></data>
+  <data name="MebDirectProcurementCoverage" xml:space="preserve"><value>Bu numara seçili Diyarbakır İl Millî Eğitim Müdürlüğü yayımlarında kayıtlı değil. Kurumun kamu duyurularını kontrol edin.</value></data>
+  <data name="DirectProcurementPdfArguments" xml:space="preserve"><value>Yerel EKAP duyuru PDF’sinin mutlak yolunu ve tam doğrudan temin numarasını verin.</value></data>
+  <data name="DirectProcurementPdfIdentity" xml:space="preserve"><value>PDF’nin ilk sayfasında tam doğrudan temin numarası, duyuru türü veya türe ait künye alanları doğrulanamadı.</value></data>
+  <data name="IneboluSaleQuery" xml:space="preserve"><value>2020–2022 arşiv yılı ve tam satış dosyası numarasını girin (örneğin 2022 | 2022/29).</value></data>
+  <data name="IneboluSaleCoverage" xml:space="preserve"><value>Görüntülenen arşiv sayfasında eşleşme bulunamadı. Adliyenin diğer arşiv sayfalarını kontrol edin.</value></data>
+  <data name="IneboluSaleImmovableLabel" xml:space="preserve"><value>İnebolu Adliyesi taşınmaz açık artırma ilanı</value></data>
+  <data name="IneboluSaleMovableLabel" xml:space="preserve"><value>İnebolu Adliyesi taşınır açık artırma ilanı</value></data>
+  <data name="KocaeliSaleQuery" xml:space="preserve"><value>Mahkemenin ilçe ve varsa sıra numarasını, satış dosyasını ve ISO yayım tarihini girin (örneğin Kocaeli 1 | 2025/26 | 2026-02-17).</value></data>
+  <data name="KocaeliSaleCoverage" xml:space="preserve"><value>Seçilen duyuru sayfasında eşleşme bulunamadı. Sayfa numarası arşiv güncellendikçe değişebilir.</value></data>
+  <data name="KocaeliSaleCourt" xml:space="preserve"><value>{0} Sulh Hukuk Mahkemesi</value></data>
+  <data name="KocaeliSaleTitle" xml:space="preserve"><value>Kocaeli İl Müdürlüğü taşınmaz satış ilanı</value></data>
+  <data name="ProcurementDecisionTitle" xml:space="preserve"><value>Kamu İhale Kurulu Kararı</value></data>
+  <data name="ProcurementGoods" xml:space="preserve"><value>Mal</value></data>
+  <data name="ProcurementWorks" xml:space="preserve"><value>Yapım</value></data>
+  <data name="ProcurementServices" xml:space="preserve"><value>Hizmet</value></data>
+  <data name="ProcurementConsulting" xml:space="preserve"><value>Danışmanlık</value></data>
+  <data name="BulletinPageLimit" xml:space="preserve"><value>İKN için PDF’nin sayfa sınırı içinde doğrulanmış eşleşme bulunamadı. Bülteni bağlantıdan inceleyin.</value></data>
+  <data name="BulletinPartial" xml:space="preserve"><value>Doğrulanan İKN eşleşmeleri gösteriliyor. En az bir bülten bölümü sayfa sınırı nedeniyle bütünüyle taranamadı.</value></data>
+  <data name="BulletinPreliminaryLabel" xml:space="preserve"><value>Ön ilan</value></data>
+  <data name="BulletinInitialLabel" xml:space="preserve"><value>İlk ilan</value></data>
+  <data name="BulletinCorrectionLabel" xml:space="preserve"><value>Düzeltme ilanı</value></data>
+  <data name="BulletinCancellationLabel" xml:space="preserve"><value>İptal ilanı</value></data>
+  <data name="BulletinOutcomeLabel" xml:space="preserve"><value>Sonuç ilanı</value></data>
+  <data name="BulletinUnverifiedLabel" xml:space="preserve"><value>İlan türü doğrulanamadı</value></data>
+  <data name="BulletinResponse" xml:space="preserve"><value>EKAP beklenen tarih ve türe ait bülten arşivini döndürmedi.</value></data>
+  <data name="NoticeBulletin" xml:space="preserve"><value>Kamu İhale Bülteni · {0} · {1} · İlan</value></data>
+  <data name="OutcomeBulletin" xml:space="preserve"><value>Kamu İhale Bülteni · {0} · {1} · Sonuç</value></data>
+  <data name="InstitutionBulletinFilter" xml:space="preserve"><value>Bülten içi ifade bu üç yayın kaynağına, seri seçimi Sigorta Tahkim’e ve dizin sayfası SPK’ya aittir.</value></data>
+  <data name="InstitutionBulletinQuery" xml:space="preserve"><value>SPK için yıl/sayı, Reklam Kurulu için toplantı sayısı, Sigorta Tahkim için yayın sayısı girin.</value></data>
+  <data name="InstitutionBulletinResponse" xml:space="preserve"><value>Resmî yayın dizini veya PDF beklenen bülten biçimini döndürmedi.</value></data>
+  <data name="InstitutionBulletinPdfSearch" xml:space="preserve"><value>Bültenin tüm PDF sayfalarında arama doğrulanamadı.</value></data>
+  <data name="AdvertisingBulletinTitle" xml:space="preserve"><value>Reklam Kurulu · {0} sayılı toplantı bülteni</value></data>
+  <data name="InsuranceBulletinTitle" xml:space="preserve"><value>Sigorta Tahkim · E-Bülten {0}</value></data>
+  <data name="InsuranceJournalTitle" xml:space="preserve"><value>Sigorta Tahkim · Hakem Karar Dergisi {0}</value></data>
+  <data name="SearchBatchInvalid" xml:space="preserve"><value>Bir ile beş arasında farklı kamu kaynağı girin. Her sorgu kaynak, ifade, sayfa ve filtre sözleşmesine uymalıdır.</value></data>
+  <data name="SearchRefinementPreview" xml:space="preserve"><value>Bu bir ağsız önizlemedir. Değişen sorguları yerel sunucu argümanlarıyla onaylayıp toplu aramaya gönderin.</value></data>
+  <data name="CitationInvalid" xml:space="preserve"><value>Bir ile altı arasında farklı anahtar ve geçerli atıf künyeleri girin. Bağlantılar listelenen anahtarları kullanmalıdır.</value></data>
+  <data name="CitationApproval" xml:space="preserve"><value>Bu atıf için ilgili resmî kaynak çağrısına yerel onay gerekir.</value></data>
+  <data name="CitationAmbiguous" xml:space="preserve"><value>Tek bir resmî belge seçilemedi. Karar için mümkünse ECLI ile tekrar deneyin.</value></data>
+  <data name="LocalIndexQuery" xml:space="preserve"><value>Yerel arama için geçerli bir ifade, arama modu ve sonuç sınırı girin.</value></data>
+  <data name="LocalIndexApproval" xml:space="preserve"><value>Bu yerel indeks için uygun kapsamda okunabilir bir dosya izin listesi gerekli.</value></data>
+  <data name="StartupArguments" xml:space="preserve"><value>Canlı araçlar için mutlak --state-directory ve araca uygun --approve-search, --approve-read veya --approve-official kullanın. Yerel kamu indeksi için --public-index-manifest, kalıcı kamu önbelleği için --public-cache-directory ve künye onayı için --approve-local-reference ile mutlak yerel yol verin.</value></data>
+  <data name="PetitionInput" xml:space="preserve"><value>Birbirinden farklı iki adet 32 haneli küçük harfli belge kimliği ve gerektiğinde report veya draft çıktı türü girin.</value></data>
+  <data name="PetitionGrant" xml:space="preserve"><value>Seçilen belgeler için geçerli özel kapsam izni ve eşleşen dosya özeti gerekli.</value></data>
+  <data name="PetitionUnreadable" xml:space="preserve"><value>Seçilen belge metni okunamadı.</value></data>
+  <data name="PetitionNotice" xml:space="preserve"><value>Yerel kıyaslama en çok 20 değişiklik satırı gösterir. Bulgular belge metnine dayanır.</value></data>
+  <data name="PetitionFieldHeaders" xml:space="preserve"><value>Dilekçe alanları</value></data>
+  <data name="PetitionFieldDates" xml:space="preserve"><value>Tarihler</value></data>
+  <data name="PetitionFieldAmounts" xml:space="preserve"><value>Tutarlar</value></data>
+  <data name="PetitionFieldDecisions" xml:space="preserve"><value>Karar künyeleri</value></data>
+  <data name="PetitionFieldStatutes" xml:space="preserve"><value>Mevzuat atıfları</value></data>
+  <data name="PetitionTarget" xml:space="preserve"><value>Var olan bir yerel dizinde mutlak DOCX, PDF veya UDF hedef yolu ve doğru hedef seçeneği gerekli.</value></data>
+  <data name="PetitionUdfDraftOnly" xml:space="preserve"><value>UDF çıktısı yerel dilekçe taslaklarında kullanılabilir.</value></data>
+  <data name="PetitionPreviewMismatch" xml:space="preserve"><value>Bu belge sürümleri, çıktı türü ve hedef için güncel önizleme özeti gerekli.</value></data>
+  <data name="PetitionTargetExists" xml:space="preserve"><value>Hedef zaten var. Yeni bir hedef seçip önizlemeyi tekrar oluşturun.</value></data>
+  <data name="PetitionRender" xml:space="preserve"><value>Belge biçimi oluşturulamadı.</value></data>
+  <data name="PetitionSave" xml:space="preserve"><value>Onaylı yerel hedefe kaydedilemedi.</value></data>
+  <data name="PetitionMcpApproval" xml:space="preserve"><value>Özel belge çıktısı için ayrı özel MCP oturumu ve istemci paylaşım onayı gerekli.</value></data>
+  <data name="PetitionFont" xml:space="preserve"><value>PDF yazımı için yerelde Arial veya DejaVu Sans yazı tipi gerekli.</value></data>
+  <data name="PetitionReportTitle" xml:space="preserve"><value>Dilekçe kıyaslama raporu</value></data>
+  <data name="PetitionDraftTitle" xml:space="preserve"><value>Dilekçe taslağı</value></data>
+  <data name="PetitionSummary" xml:space="preserve"><value>Karşılaştırma özeti</value></data>
+  <data name="PetitionCounts" xml:space="preserve"><value>Değişmeyen {0}, eklenen {1}, çıkarılan {2}, değiştirilen {3}, taşınan {4} satır.</value></data>
+  <data name="PetitionChanges" xml:space="preserve"><value>Metin değişiklikleri</value></data>
+  <data name="PetitionNoChanges" xml:space="preserve"><value>Karşılaştırılan metinde değişiklik bulunmadı.</value></data>
+  <data name="PetitionFields" xml:space="preserve"><value>Değişen alanlar</value></data>
+  <data name="PetitionSources" xml:space="preserve"><value>Kaynakça</value></data>
+  <data name="PetitionEvidence" xml:space="preserve"><value>Belge kimliği {0} · Sürüm SHA-256 {1}</value></data>
+  <data name="PetitionPartial" xml:space="preserve"><value>Metin çıkarımı kısmi. Belgeyi kaynağından kontrol edin.</value></data>
+  <data name="PetitionDraftNotice" xml:space="preserve"><value>Taslak, seçilen güncel belgedeki kaynak pasajlarını içerir. Köşeli parantezli alanları gözden geçirip tamamlayın.</value></data>
+  <data name="PetitionDraftRecipient" xml:space="preserve"><value>Sunulacak merci</value></data>
+  <data name="PetitionDraftRecipientInput" xml:space="preserve"><value>[Mahkemeyi veya ilgili mercii giriniz.]</value></data>
+  <data name="PetitionDraftEvidence" xml:space="preserve"><value>Açıklamalar ve dayanaklar</value></data>
+  <data name="PetitionDraftRequest" xml:space="preserve"><value>Sonuç ve istem</value></data>
+  <data name="PetitionDraftRequestInput" xml:space="preserve"><value>[Talebinizi ve varsa eklerinizi yazınız.]</value></data>
+  <data name="PetitionPageReference" xml:space="preserve"><value>[{0}] Sayfa {1}, satır {2} · {3}</value></data>
+  <data name="PetitionLineReference" xml:space="preserve"><value>[{0}] Satır {1} · {2}</value></data>
+  <data name="PetitionPublicEvidence" xml:space="preserve"><value>Seçili kamu kaynağının yerel iznini, HTTPS bağlantısını ve pasajın kaynak satırındaki yazımını kontrol edin.</value></data>
+  <data name="PetitionPublicSources" xml:space="preserve"><value>Kamu kaynakları</value></data>
+  <data name="PublicCacheUnavailable" xml:space="preserve"><value>Yerel kamu önbelleği okunamadı.</value></data>
+  <data name="PublicCacheQuery" xml:space="preserve"><value>Yerel kamu önbelleği için en çok 160 karakterlik geçerli bir sorgu girin.</value></data>
+  <data name="PublicCacheApproval" xml:space="preserve"><value>Bu oturumda kullanılmamış, güncel bir yerel künye paketi onayı gerekli.</value></data>
+  <data name="PublicCacheCardsName" xml:space="preserve"><value>Kamu kaynak kartları</value></data>
+  <data name="PublicCacheResourceMissing" xml:space="preserve"><value>Kaynak kartı görünümü bulunamadı.</value></data>
+  <data name="VaultExists" xml:space="preserve"><value>Seçilen kasa zaten var.</value></data>
+  <data name="VaultUnavailable" xml:space="preserve"><value>Kasa veya seçilen yerel belge doğrulanamadı. Parolayı, dosya bütünlüğünü ve yerel yolu kontrol edin.</value></data>
+  <data name="VaultRevisionChanged" xml:space="preserve"><value>Kasa sürümü değişti. Güncel sürüm için yerel onayı yenileyin.</value></data>
+  <data name="VaultSelectionInvalid" xml:space="preserve"><value>Seçili klasör, belge kimliği, göreli yol veya dosya özeti geçersiz.</value></data>
+  <data name="VaultArguments" xml:space="preserve"><value>Geçerli yerel kasa parametreleri ve gerekiyorsa açık özel MCP onayı gerekli.</value></data>
+  <data name="VaultPassword" xml:space="preserve"><value>Bu işlem için ACIK_DAVA_VAULT_PASSWORD ortam değişkeninde 12 ile 256 karakter arasında bir parola gerekli.</value></data>
+  <data name="VaultScope" xml:space="preserve"><value>Bu kasa sürümü ve dava için geçerli yerel izin gerekli.</value></data>
+  <data name="VaultDocumentChanged" xml:space="preserve"><value>Devam parçası için belgenin güncel metin özeti gerekli.</value></data>
+  <data name="QuoteArguments" xml:space="preserve"><value>Geçerli alıntı kimliği veya tek kaynak bölümüne sığan bir pasaj seçimi gerekli.</value></data>
+  <data name="QuoteApprovalNeeded" xml:space="preserve"><value>Bu bağlantı, alıcı, aktarım modu ve belge sürümü için güncel açık alıntı onayı gerekli.</value></data>
+  <data name="QuoteApprovalSave" xml:space="preserve"><value>Alıntı onayı seçilen yerel hedefe kaydedilemedi. Yeni bir dosya adı ve yazılabilir bir dizin seçin.</value></data>
+  <data name="QuoteNotice" xml:space="preserve"><value>Yalnız bu bağlantı için onaylanan alıntılar gösterilir.</value></data>
+  <data name="PublicSourceBrowserOnly" xml:space="preserve"><value>Bu kaynak tarayıcıda kullanılabilir. Açmak için resmî bağlantıyı kullanın.</value></data>
+  <data name="PublicSearchApproval" xml:space="preserve"><value>Canlı kamu sorgusu için yerel onay gerekli.</value></data>
+  <data name="AuditSearchFilters" xml:space="preserve"><value>Denetim raporu için auditCategory (genel-butce veya belediye) ve 2012 veya sonrası auditYear gerekir. Bu filtreler Sayıştay denetim raporlarına aittir.</value></data>
+  <data name="AuditSearchQuery" xml:space="preserve"><value>Sayıştay denetim raporu için kurum adını girin.</value></data>
+  <data name="AuditSearchResponse" xml:space="preserve"><value>Sayıştay rapor listesi, indirme bağlantısı veya rapor PDF künyesi doğrulanamadı.</value></data>
+  <data name="AuditPdfPartial" xml:space="preserve"><value>Rapor künyesi doğrulandı. PDF metni veya denetim bölümlerinin fiziksel sayfaları kısmen doğrulandı.</value></data>
+  <data name="AuditPdfUnavailable" xml:space="preserve"><value>Rapor künyesi resmî listeden alındı. PDF doğrulanamadı. Rapor sayfasını tarayıcıda açabilirsiniz.</value></data>
+  <data name="UyapStatuteQuery" xml:space="preserve"><value>UYAP Mevzuat’taki sayısal belge kimliğini ve lawNumber alanında kanun numarasını girin.</value></data>
+  <data name="UyapStatuteFilters" xml:space="preserve"><value>UYAP Mevzuat için en fazla on normal madde aralığı veya tek madde seçilebilir. Fıkra ve bent tek maddeyle kullanılır.</value></data>
+  <data name="UyapStatuteIdentity" xml:space="preserve"><value>UYAP belgesindeki kanun numarası onaylanan kanun numarasıyla eşleşmedi.</value></data>
+  <data name="UyapStatuteResponse" xml:space="preserve"><value>UYAP Mevzuat kanun künyesi veya madde biçimi doğrulanamadı.</value></data>
+  <data name="UyapStatuteBoundary" xml:space="preserve"><value>İstenen madde aralığının veya fıkra/bent sınırının tamamı doğrulanamadı. Resmî metni açın.</value></data>
+  <data name="UyapStatuteIncompleteText" xml:space="preserve"><value>Madde ağacındaki bazı maddelerin metni doğrulanamadı. Arama yalnız okunabilen maddeleri kapsar.</value></data>
+  <data name="CourtDecisionInput" xml:space="preserve"><value>Desteklenen karar kimliğini ve geçerli metin konumunu girin.</value></data>
+  <data name="CourtDecisionIdentity" xml:space="preserve"><value>Resmî kararın kimliği, numarası, birimi veya tarihi arama künyesiyle eşleşmedi.</value></data>
+  <data name="CourtDecisionResponse" xml:space="preserve"><value>Resmî karar metni beklenen yanıt biçiminde doğrulanamadı.</value></data>
+  <data name="CourtDecisionMedia" xml:space="preserve"><value>Kararın belge biçimi desteklenmiyor.</value></data>
+  <data name="CourtDecisionPrivacy" xml:space="preserve"><value>Bu karar için kamuya açık metin izni doğrulanamadı.</value></data>
+  <data name="CourtDecisionUnreadable" xml:space="preserve"><value>Kararda okunabilir metin doğrulanamadı.</value></data>
+  <data name="ReturnedPageMatches" xml:space="preserve"><value>Dönen sayfada {0} kayıttan {1} eşleşme doğrulandı.</value></data>
+  <data name="OfficialSupportDraft" xml:space="preserve"><value>Açık Dava Hukuk MCP destek taslağı
+Sürüm {0}
+Kaynak {1}
+Araç {2}
+Hata kodu {3}
+Gözlem zamanı {4}</value></data>
+  <data name="SupportRetryAt" xml:space="preserve"><value>Yeniden deneme zamanı {0}</value></data>
+  <data name="ElectronicSalesBrowserFind" xml:space="preserve"><value>Resmî portal kimlik doğrulaması gösterirse işlemi tarayıcıda kendiniz tamamlayın. Taşınır, taşınmaz veya taşıt aramasını il ya da alt kategoriyle daraltın.</value></data>
+  <data name="ElectronicSalesBrowserRead" xml:space="preserve"><value>Seçilen kayıtta satışı yapan birim, dosya numarası ve artırma aralığını karşılaştırın. Ayrıntı ekranında İhale Evrak Listesi bulunur.</value></data>
+  <data name="ElectronicSalesLocalEvidence" xml:space="preserve"><value>Resmî ilanı Örnek 53 PDF olarak kaydettiyseniz, kendi bilgisayarınızda onaylı PDF yolu, tam satış mercii ve dosya numarasıyla künyeyi doğrulayın.</value></data>
+  <data name="ProcurementLocalEvidence" xml:space="preserve"><value>Kurumun yayımladığı EKAP duyuru veya sonuç PDF’sini seçip tam DTN ile ilk sayfadaki künye alanlarını doğrulayın.</value></data>
+  <data name="DirectProcurementBrowserFind" xml:space="preserve"><value>EKAP v2 ekranında güvenlik kontrolü gösterilirse tarayıcıda kendiniz tamamlayın. Doğrudan temin yılını ve numarasını girerek yayımlanan kayıtları arayın.</value></data>
+  <data name="DirectProcurementBrowserRead" xml:space="preserve"><value>Alım kartında Duyuru Bilgileri bölümünü açın. Kurum yayımladıysa Sonuç Duyurusu da bu bölümde görünür.</value></data>
+  <data name="DirectProcurementPilotLink" xml:space="preserve"><value>EKAP v2 Doğrudan Teminler</value></data>
+  <data name="ProcurementBulletinBrowserRead" xml:space="preserve"><value>Yayımlayan kurumun tarayıcıda sunduğu Kamu İhale Bülteni nüshasını seçin.</value></data>
+  <data name="ProcurementBulletinLocalEvidence" xml:space="preserve"><value>Elinizdeki resmî bülten PDF’sini onaylı yerel kamu indeksine ekleyip public_local_search ile İKN veya metin arayın.</value></data>
+  <data name="TihekLocalEvidence" xml:space="preserve"><value>Resmî nüshayı yerelde seçip yayımcı bağlantısı, karar sayısı ve toplantı günüyle PDF künyesini doğrulayın.</value></data>
+  <data name="TurkPatentLocalEvidence" xml:space="preserve"><value>Yayımcıdan kaydettiğiniz marka veya tasarım bülteni PDF’sini seri, sayı ve yayım günüyle doğrulayın.</value></data>
+  <data name="ItalyLocalEvidence" xml:space="preserve"><value>İtalya Anayasa Mahkemesinin açık veri arşivini yerelde seçip tam COST ECLI ile karar künyesini doğrulayın.</value></data>
+  <data name="PressAgencySalesBrowserLink" xml:space="preserve"><value>Basın İlân Kurumu üzerinden yayımlanan UYAP e-Satış ilanları</value></data>
+  <data name="ThesisBrowserFind" xml:space="preserve"><value>MCP’de tam tez numarasını veya başlık: ile başlayan bir ifade kullanın. Daha geniş arama için Ulusal Tez Merkezi’nde Detaylı Tarama’yı açın.</value></data>
+  <data name="ThesisBrowserRead" xml:space="preserve"><value>Tez ayrıntısında künye ve İzin Durumu alanını kontrol edin. YÖK’ün izinli gösterdiği PDF için yok-thesis-pdf-download komutu kullanılabilir. Diğer tezler için üniversite kütüphanesinden TÜBESS yolunu inceleyin.</value></data>
+  <data name="YskBrowserFind" xml:space="preserve"><value>Genel karar aramasını YSK’nin Kararlar Sorgulama Modülü’nde açın. Resim doğrulamasını tarayıcıda kendiniz tamamlayın.</value></data>
+  <data name="YskBrowserRead" xml:space="preserve"><value>Bulduğunuz kararın numarasını ve yayımlanmış belge kimliğini veya Resmî Gazete yayım gününü MCP’de kullanabilirsiniz.</value></data>
+  <data name="NormlexBrowserRead" xml:space="preserve"><value>Ülke ve sözleşme numarasını NORMLEX’te seçin. Türkiye’de yürürlükteki sözleşmeler için ilave kaynak olarak Bakanlığın yayımladığı listeyi inceleyin veya ilo-tr-ministry kaynağıyla tam sözleşme kodunu sorgulayın.</value></data>
+  <data name="NormlexMinistryLink" xml:space="preserve"><value>Çalışma ve Sosyal Güvenlik Bakanlığının Türkiye ILO listesi</value></data>
+  <data name="NormlexCeacrLink" xml:space="preserve"><value>ILO’nun 2026 CEACR yıllık gözlem raporu</value></data>
+  <data name="NormlexRatificationsLink" xml:space="preserve"><value>NORMLEX Türkiye onay ve yürürlük durumları</value></data>
+  <data name="NormlexCountryCommentsLink" xml:space="preserve"><value>NORMLEX Türkiye denetim gözlemleri ve doğrudan talepleri</value></data>
+  <data name="WipoLexBrowserRead" xml:space="preserve"><value>WIPO Lex’in koşulları otomatik sorgulamayı yasaklıyor. Ülke ve belge türünü resmî tarayıcı aramasında seçin.</value></data>
+  <data name="CongressBrowserRead" xml:space="preserve"><value>Congress.gov API’si kayıt ve anahtar gerektirir. Teklifi resmî tarayıcıda arayın veya tam BILLSTATUS kimliğini govinfo-bill-status kaynağına girin.</value></data>
+  <data name="CongressGovInfoLink" xml:space="preserve"><value>GovInfo’nun kamuya açık BILLSTATUS XML dizini</value></data>
+  <data name="ConsumerCouncilQuery" xml:space="preserve"><value>Tüketici Konseyi için dört basamaklı bir yıl veya toplantı numarası girin. Örnek: 2026 veya toplantı 30.</value></data>
+  <data name="ConsumerCouncilUnverified" xml:space="preserve"><value>Tüketici Konseyi dizini veya belgenin toplantı künyesi doğrulanamadı.</value></data>
+  <data name="ConsumerCouncilLegacy" xml:space="preserve"><value>Bu kayıt eski Word biçiminde yayımlanmış. Dizin künyesi ve resmî bağlantı kullanılabilir.</value></data>
+  <data name="MasakGuideQuery" xml:space="preserve"><value>MASAK rehberi için sektör, belge kodu veya rehber başlığı girin.</value></data>
+  <data name="MasakGuideFilters" xml:space="preserve"><value>MASAK rehber kataloğunda yalnız tarih aralığı filtresi desteklenir.</value></data>
+  <data name="MasakGuideResponse" xml:space="preserve"><value>MASAK rehberinin PDF künyesi, sektörü ve yayımlanmış sürümü doğrulanamadı.</value></data>
+  <data name="PaymentLegislationQuery" xml:space="preserve"><value>Ödeme hizmetleri mevzuatı için bir belge numarası, yayım tarihi veya belge başlığı girin.</value></data>
+  <data name="PaymentLegislationFilters" xml:space="preserve"><value>Ödeme hizmetleri mevzuatı için yayım tarih aralığı veya Resmî Gazete sayısı kullanılabilir.</value></data>
+  <data name="PaymentLegislationResponse" xml:space="preserve"><value>Ödeme hizmetleri mevzuatının resmî künyesi ve metni doğrulanamadı.</value></data>
+  <data name="GibTaxQuery" xml:space="preserve"><value>GİB için yayımlanmış bir belge kimliği, kanun numarası veya uygun arama ifadesi girin.</value></data>
+  <data name="GibTaxFilters" xml:space="preserve"><value>GİB için seçilen belge türü, tarih filtresi veya sayfa doğrulanamadı.</value></data>
+  <data name="GibTaxResponse" xml:space="preserve"><value>GİB yayımlanmış vergi belgesinin resmî kimliği, künyesi veya metni doğrulanamadı.</value></data>
+  <data name="AgencyDecisionQuery" xml:space="preserve"><value>Kurum kararları için karar numarasını veya kamuya açık bir arama ifadesini ve gerekiyorsa karar tarih aralığını girin.</value></data>
+  <data name="AgencyDecisionFilters" xml:space="preserve"><value>Bu karar araması yalnız karar tarihi aralığı filtresini destekler.</value></data>
+  <data name="AgencyDecisionResponse" xml:space="preserve"><value>Kurum arama sonuçları veya seçilen karar belgesinin resmî künyesi doğrulanamadı.</value></data>
+  <data name="RegulatorDecisionQuery" xml:space="preserve"><value>Düzenleyici kurum için kamu karar numarası veya desteklenen arama ifadesini girin.</value></data>
+  <data name="RegulatorDecisionFilters" xml:space="preserve"><value>Seçili karar serisi için filtre veya sayfa desteklenmiyor.</value></data>
+  <data name="RegulatorDecisionResponse" xml:space="preserve"><value>Düzenleyici kurumun resmî karar dizini veya künye biçimi doğrulanamadı.</value></data>
+  <data name="IndustryPublicationQuery" xml:space="preserve"><value>Yayın serisini ve belge numarasını veya bir konu ifadesini girin.</value></data>
+  <data name="IndustryPublicationFilters" xml:space="preserve"><value>Bu kurum aramasında yalnız desteklenen yayın serileri ve tarih aralığı kullanılabilir.</value></data>
+  <data name="IndustryPublicationResponse" xml:space="preserve"><value>Kurumun resmî yayın dizini veya belge biçimi doğrulanamadı.</value></data>
+  <data name="IndustryPublicationIdentity" xml:space="preserve"><value>Resmî belgenin sayısı veya tarihi dizindeki künye ile doğrulanamadı.</value></data>
+  <data name="IndustryPublicationRegistry" xml:space="preserve"><value>Sicil kaydını kurumun resmî araştırma ekranından kontrol edin.</value></data>
+  <data name="IndustryBulletinScope" xml:space="preserve"><value>Bülten araması kurum sayfasının yayımladığı ilk sonuçlarla sınırlı. Arşivin tamamı için resmî bülten ekranını açın.</value></data>
+  <data name="MarketPublicationQuery" xml:space="preserve"><value>Yayın türüne göre yayımlanan belge sayısını veya konu ifadesini girin.</value></data>
+  <data name="MarketPublicationFilters" xml:space="preserve"><value>Bu kurum aramasında yalnız desteklenen sayfa ve tarih aralığı kullanılabilir.</value></data>
+  <data name="MarketPublicationResponse" xml:space="preserve"><value>Kurumun resmî yayın dizini veya belge biçimi doğrulanamadı.</value></data>
+  <data name="MarketPublicationIdentity" xml:space="preserve"><value>Yayımlanan belgenin künyesi ile dizin kaydı eşleştirilemedi.</value></data>
+  <data name="MarketPublicationScope" xml:space="preserve"><value>Sonuçlar kurumun yayımladığı seçili kayıtlarla sınırlı. Diğer kayıtlar için resmî dizini açın.</value></data>
+  <data name="LaborPublicationQuery" xml:space="preserve"><value>Kurumun yayımladığı mevzuat başlığını, genelge numarasını, standart kodunu veya sürüm yılını girin.</value></data>
+  <data name="LaborPublicationFilters" xml:space="preserve"><value>Kullanılabilir filtreler desteklenen kurum yayını ve tarih aralığıyla sınırlıdır.</value></data>
+  <data name="LaborPublicationResponse" xml:space="preserve"><value>Kurumun yayımladığı belge, dizin veya künye biçimi doğrulanamadı.</value></data>
+  <data name="LaborPublicationScope" xml:space="preserve"><value>Sonuçlar, kurumun doğrulanan kamu yayımlarıyla sınırlı.</value></data>
+  <data name="TradeRegistryQuery" xml:space="preserve"><value>Gazete sayısı, yayım tarihi, basılı sayfa ve ilan sıra numarası gerekli.</value></data>
+  <data name="TradeRegistryApproval" xml:space="preserve"><value>Yerelde önizlenen sicil ilanı için güncel ve açık paylaşım onayı gerekli.</value></data>
+  <data name="TradeRegistryPdf" xml:space="preserve"><value>Seçilen yerel Ticaret Sicili Gazetesi PDF’i okunamadı.</value></data>
+  <data name="TradeRegistryIdentity" xml:space="preserve"><value>Gazete sayısı, yayım tarihi, basılı sayfa ve ilan sıra numarası aynı sayfadan doğrulanamadı.</value></data>
+  <data name="TradeRegistryText" xml:space="preserve"><value>PDF’nin metin katmanı ilan kimliğini doğrulamak için yetersiz.</value></data>
+  <data name="OfficialSearchPayload" xml:space="preserve"><value>Resmî kaynağın yanıtı beklenen belge veya veri biçiminde okunamadı.</value></data>
+  <data name="TitckPublicationQuery" xml:space="preserve"><value>Yayımlanmış yönetmelik başlığını veya kılavuz adını ve varsa sürümünü girin.</value></data>
+  <data name="TitckPublicationFilters" xml:space="preserve"><value>TİTCK aramasında yalnız desteklenen seri, sayfa ve tarih aralığı kullanılabilir.</value></data>
+  <data name="TitckPublicationResponse" xml:space="preserve"><value>TİTCK’nin kamu sayfası veya belge künyesi doğrulanamadı.</value></data>
+  <data name="TitckPublicationScope" xml:space="preserve"><value>Sonuçlar yayımlanma bilgisi doğrulanan TİTCK belgeleriyle sınırlı.</value></data>
+  <data name="PublicInstitutionPublicationChanged" xml:space="preserve"><value>Resmî yayının başlığı, künyesi veya belge bağlantısı doğrulanamadı.</value></data>
+  <data name="PublicInstitutionPublicationQuery" xml:space="preserve"><value>Yayın numarası, en az iki karakterlik konu veya yayımlanan seçki için * girin.</value></data>
+  <data name="ReferencePublicationQuery" xml:space="preserve"><value>İlk sayfayı ve kaynağa uygun kimliği kullanın. EUR-Lex direktifi için CELEX, Kanada için kanun kodu, eCFR için başlık ve kısım numarasını arada boşlukla ve effectiveOn alanında tarih ile verin.</value></data>
+  <data name="ReferencePublicationFilters" xml:space="preserve"><value>Bu kaynak için verilen filtre desteklenmiyor. Yıllık belgelerde ve eCFR kaynağında effectiveOn kullanılabilir.</value></data>
+  <data name="ReferencePublicationResponse" xml:space="preserve"><value>Resmî kaynağın döndürdüğü yayın kimliği veya belge biçimi doğrulanamadı.</value></data>
+  <data name="EuTranspositionLocalEvidence" xml:space="preserve"><value>Resmî sayfayı tarayıcıda açıp PDF olarak kaydedin. Onaylı yerel kamu indeksiyle PDF içinde arayın ve atıfta EUR-Lex bağlantısını koruyun.</value></data>
+  <data name="PublicInstitutionPublicationFilters" xml:space="preserve"><value>Tarih aralığı yalnız gümrük, çalışma izni ve göç yayınlarında desteklenir. Diğer filtreler için belge numarasını veya konuyu arama alanına girin.</value></data>
+  <data name="TitckPublicationRevision" xml:space="preserve"><value>Kılavuz kapağındaki revizyon numarası ile kurumun PDF içi revizyon çizelgesi farklı. İki değer ayrı gösterildi.</value></data>
+  <data name="CivicPublicationQuery" xml:space="preserve"><value>Kaynağın yayımladığı karar sayısını, yıllık program yılını veya başvuru numarasını girin.</value></data>
+  <data name="CivicPublicationFilters" xml:space="preserve"><value>Kamu yayını için desteklenen sayfa ve filtreleri kullanın.</value></data>
+  <data name="CivicPublicationResponse" xml:space="preserve"><value>Resmî kaynağın yanıtı veya yayımlanan belge künyesi doğrulanamadı.</value></data>
+  <data name="CivicPublicationIdentity" xml:space="preserve"><value>Yayımlanan belge, aranan resmî künye ile eşleşmedi.</value></data>
+  <data name="CivicPublicationScope" xml:space="preserve"><value>Sonuçlar resmî kaynağın doğrulanabilen kamu yayımlarıyla sınırlı.</value></data>
+  <data name="TradeRemedyQuery" xml:space="preserve"><value>Soruşturma veya önlem türüyle tebliğ sayısını ya da ürün ve ülke ifadesini girin.</value></data>
+  <data name="TradeRemedyFilters" xml:space="preserve"><value>Ticaret politikası aramasında yalnız desteklenen sayfa ve tarih aralığı kullanılabilir.</value></data>
+  <data name="TradeRemedyResponse" xml:space="preserve"><value>Bakanlığın yayımladığı soruşturma veya önlem dizini doğrulanamadı.</value></data>
+  <data name="TradeRemedyScope" xml:space="preserve"><value>Sonuçlar kurumun yayımladığı seçili soruşturma ve önlemleri kapsar.</value></data>
+  <data name="TradeRemedyEvidence" xml:space="preserve"><value>Resmî Gazete belgesi, Bakanlık dizinindeki tebliğ künyesiyle doğrulanamadı.</value></data>
+  <data name="EuropeanPublicationQuery" xml:space="preserve"><value>CELEX veya ELI kimliğini ya da TED yayın numarasını ve desteklenen filtreleri girin.</value></data>
+  <data name="EuropeanPublicationFilters" xml:space="preserve"><value>Yayın için desteklenen dil, sürüm, tarih aralığı ve sayfayı kullanın.</value></data>
+  <data name="EuropeanPublicationResponse" xml:space="preserve"><value>Avrupa kamu kaynağının yanıtı veya belge künyesi doğrulanamadı.</value></data>
+  <data name="EuropeanPublicationIdentity" xml:space="preserve"><value>Yayımlanan nüsha, istenen kimlik, dil veya sürümle eşleşmedi.</value></data>
+  <data name="EuropeanPublicationScope" xml:space="preserve"><value>Sonuçlar kaynağın doğrulanabilen kamu yayımlarını kapsar.</value></data>
+  <data name="EuDecisionQuery" xml:space="preserve"><value>Tam dosya, ulusal karar veya sicil kimliğini girin.</value></data>
+  <data name="EuDecisionFilters" xml:space="preserve"><value>AB karar kaynağının desteklediği seçili filtreleri kullanın.</value></data>
+  <data name="EuDecisionResponse" xml:space="preserve"><value>Komisyon veya EDPB kamu kaydının biçimi doğrulanamadı.</value></data>
+  <data name="EuDecisionIdentity" xml:space="preserve"><value>Yayımlanan karar, istenen dosya veya kamu sürümüyle eşleşmedi.</value></data>
+  <data name="EuDecisionScope" xml:space="preserve"><value>Sonuçlar kaynağın doğrulanabilen kamu kararlarıyla sınırlı.</value></data>
+  <data name="HudocExecutionQuery" xml:space="preserve"><value>HUDOC-EXEC için tam AİHM başvuru numarasını girin.</value></data>
+  <data name="HudocExecutionFilters" xml:space="preserve"><value>Bu kaynakta desteklenen başvuru numarası ve sayfayı kullanın.</value></data>
+  <data name="HudocExecutionResponse" xml:space="preserve"><value>HUDOC-EXEC kaydı veya Bakanlar Komitesi yayın künyesi doğrulanamadı.</value></data>
+  <data name="HudocExecutionScope" xml:space="preserve"><value>İcra durumu, HUDOC-EXEC kaydında görünen son yayımlanmış bilgidir.</value></data>
+  <data name="CompetitionDatasetQuery" xml:space="preserve"><value>AT.40099 biçiminde tam Komisyon antitröst dosya numarası girin.</value></data>
+  <data name="CompetitionDatasetMissing" xml:space="preserve"><value>Yerel Komisyon verisi bulunamadı. Kullanıcı onayıyla competition-data-refresh komutunu çalıştırın.</value></data>
+  <data name="CompetitionDatasetInvalid" xml:space="preserve"><value>Komisyon açık veri nüshasının yapısı doğrulanamadı.</value></data>
+  <data name="CompetitionDatasetRefresh" xml:space="preserve"><value>Yerel güncelleme için competition-data-refresh --state-directory MUTLAK_YOL kullanın.</value></data>
+  <data name="CompetitionDatasetWrite" xml:space="preserve"><value>Komisyon veri nüshası yerel hedefe kaydedilemedi.</value></data>
+  <data name="UkLegislationQuery" xml:space="preserve"><value>ukpga/yıl/kanun/section/madde | original veya YYYY-MM-DD biçimini kullanın.</value></data>
+  <data name="UkLegislationFilters" xml:space="preserve"><value>Birleşik Krallık mevzuat bölümü araması ek filtre veya sayfalama kabul etmez.</value></data>
+  <data name="UkLegislationResponse" xml:space="preserve"><value>Birleşik Krallık mevzuat bölümünün resmî kimliği veya sürümü doğrulanamadı.</value></data>
+  <data name="UkLegislationScope" xml:space="preserve"><value>Resmî sürüm bağlantısını ve yayımcının tarih veya bölgesel kapsam notlarını inceleyin.</value></data>
+  <data name="EcliNlQuery" xml:space="preserve"><value>Tam bir Hollanda ECLI kimliği girin. Örnek ECLI:NL:HR:2016:764.</value></data>
+  <data name="EcliNlFilters" xml:space="preserve"><value>Hollanda ECLI sorgusu ek filtre veya sayfalama kabul etmez.</value></data>
+  <data name="EcliNlResponse" xml:space="preserve"><value>Hollanda yargısının ECLI künyesi doğrulanamadı.</value></data>
+  <data name="OhchrJurisQuery" xml:space="preserve"><value>OHCHR Jurisprudence resmî kayıt kimliğini veya İngilizce kayıt bağlantısını girin.</value></data>
+  <data name="OhchrJurisFilters" xml:space="preserve"><value>OHCHR Jurisprudence sorgusu ek filtre veya sayfalama kabul etmez.</value></data>
+  <data name="OhchrJurisResponse" xml:space="preserve"><value>OHCHR Jurisprudence karar künyesi doğrulanamadı.</value></data>
+  <data name="OhchrJurisScope" xml:space="preserve"><value>Sonuç, OHCHR’nin yayımlanan künye alanlarını ve resmî karar sayfası bağlantısını gösterir.</value></data>
+  <data name="InternationalDisputeQuery" xml:space="preserve"><value>Resmî uyuşmazlık veya karar numarasını girin.</value></data>
+  <data name="InternationalDisputeFilters" xml:space="preserve"><value>Bu kaynak tam kimlik araması için ek filtre veya sayfalama kabul etmez.</value></data>
+  <data name="InternationalDisputeResponse" xml:space="preserve"><value>Resmî uluslararası uyuşmazlık künyesi doğrulanamadı.</value></data>
+  <data name="GovInfoPublicationQuery" xml:space="preserve"><value>GovInfo yasa, teklif, rapor, Senato antlaşma belgesi, Constitution Annotated paketi veya Kongre tutanağı bölümünün tam kimliğini girin.</value></data>
+  <data name="GovInfoRecordBill" xml:space="preserve"><value>Seçilen Kongre tutanağı bölümünde bu teklif için yayımlanmış yapılandırılmış atıf doğrulanamadı.</value></data>
+  <data name="GovInfoPublicationFilters" xml:space="preserve"><value>GovInfo paket sorgusu ek filtre veya sayfalama kabul etmez.</value></data>
+  <data name="GovInfoPublicationResponse" xml:space="preserve"><value>GovInfo yayım künyesi ve belge sürümü doğrulanamadı.</value></data>
+  <data name="TreatyStatusQuery" xml:space="preserve"><value>Resmî antlaşma kimliğini ve ülke kodunu girin.</value></data>
+  <data name="IloUnTreatyQuery" xml:space="preserve"><value>Türkiye’nin BM tescil kaydı için C029, C058, C059, C087, C098, C100, C105, C111, C138, C155, C182 veya C187 kodunu girin. Fesih kaydı için C058 | denunciation veya C059 | denunciation kullanın.</value></data>
+  <data name="IloTurkeyMinistryQuery" xml:space="preserve"><value>Bakanlığın Türkiye listesinde aramak için C087 biçiminde tam ILO sözleşme kodunu girin.</value></data>
+  <data name="IloTurkeyMinistryScope" xml:space="preserve"><value>Durum, Bakanlığın bu sayfada yürürlükte gösterdiği Türkiye listesinden gelir. Yokluk bir statü göstermez. Tevdi ve yürürlüğe giriş tarihleri bu tabloda yayımlanmamıştır.</value></data>
+  <data name="TreatyStatusFilters" xml:space="preserve"><value>Antlaşma statüsü tam kimlik ve ülke sorgusudur. Ek filtre veya sayfalama kabul etmez.</value></data>
+  <data name="TreatyStatusResponse" xml:space="preserve"><value>Resmî antlaşma ve ülke statüsü doğrulanamadı.</value></data>
+  <data name="TreatyStatusScope" xml:space="preserve"><value>Antlaşmanın genel yürürlüğü, ülke kaydı ve varsa ikili yürürlük ayrı değerlendirilir.</value></data>
+  <data name="GovInfoBillStatusQuery" xml:space="preserve"><value>BILLSTATUS-118hr815 biçiminde tam federal teklif kimliğini girin.</value></data>
+  <data name="GovInfoBillStatusFilters" xml:space="preserve"><value>GovInfo teklif durumu sorgusu ek filtre veya sayfalama kabul etmez.</value></data>
+  <data name="GovInfoBillStatusResponse" xml:space="preserve"><value>GovInfo teklif durumunun resmî belge kimliği doğrulanamadı.</value></data>
+  <data name="CloutQuery" xml:space="preserve"><value>Tam CLOUT karar numarasını girin. Sayı tek başına CISG tablosunu arar. Bir belge ailesi için kodu başa yazın. LGIL, yayımlanmış tam ulusal dosya numarasını kabul eder.</value></data>
+  <data name="CloutFilters" xml:space="preserve"><value>CLOUT künye sorgusu ek filtre veya sayfalama kabul etmez.</value></data>
+  <data name="CloutResponse" xml:space="preserve"><value>UNCITRAL CLOUT kayıt künyesi doğrulanamadı.</value></data>
+  <data name="CloutGuideResponse" xml:space="preserve"><value>UNCITRAL LGIL dizininde ulusal dosya künyesi veya resmî PDF bağlantısı doğrulanamadı.</value></data>
+  <data name="CourtPublicationQuery" xml:space="preserve"><value>Bilinen Danıştay bülteninin yayım kimliğini veya AYM norm duyurusunun resmî kısa adresini girin.</value></data>
+  <data name="CourtPublicationFilters" xml:space="preserve"><value>Yargı yayımı tam kimlikle aranır. Ek filtre veya sayfalama kabul etmez.</value></data>
+  <data name="CourtPublicationResponse" xml:space="preserve"><value>Resmî yargı yayımının türü, tarihi veya belge kimliği doğrulanamadı.</value></data>
+  <data name="CourtPublicationScope" xml:space="preserve"><value>Bülten, basın duyurusu ve asıl karar ayrı kaynak türleridir.</value></data>
+  <data name="BoardDecisionFilters" xml:space="preserve"><value>Tarih aralığı RTÜK Üst Kurul kararlarında desteklenir. Filtreli RTÜK formu ilk sonuç sayfasıyla sınırlıdır.</value></data>
+  <data name="BoardDecisionQuery" xml:space="preserve"><value>Yayımlanan karar serisini, karar numarasını, dizin numarasını veya konu ifadesini girin.</value></data>
+  <data name="BoardDecisionResponse" xml:space="preserve"><value>Kurumun yayımladığı karar dizini veya belge biçimi doğrulanamadı.</value></data>
+  <data name="BoardDecisionIdentity" xml:space="preserve"><value>Yayımlanan belge, karar künyesiyle eşleştirilemedi.</value></data>
+  <data name="BoardDecisionPartial" xml:space="preserve"><value>Yayımlanan kararın metin katmanı okunamadı veya resmî nüsha kısmi bilgi içeriyor.</value></data>
+  <data name="RightsDecisionFilters" xml:space="preserve"><value>Bu kaynakta tarih aralığı dışında yapılandırılmış filtre desteklenmiyor.</value></data>
+  <data name="RightsDecisionQuery" xml:space="preserve"><value>Karar sayısını veya en az üç karakterli bir konu yazın.</value></data>
+  <data name="RightsDecisionResponse" xml:space="preserve"><value>Resmî karar dizini veya yayımlanan kararın künyesi doğrulanamadı.</value></data>
+  <data name="RightsDecisionPartial" xml:space="preserve"><value>Bu sonuç resmî dizindeki künye bilgilerine dayanıyor.</value></data>
+  <data name="TihekPreviewArguments" xml:space="preserve"><value>Yayımlanan TİHEK PDF bağlantısını, onaylı mutlak yerel PDF yolunu, karar sayısını ve toplantı gününü girin.</value></data>
+  <data name="RegulatorDocumentUnverified" xml:space="preserve"><value>Yayımlanan belgeyle karar sayısı ve tarihi güvenle eşleştirilemedi.</value></data>
+  <data name="EcliDeQuery" xml:space="preserve"><value>Almanya federal karar künyesi için tam ECLI:DE kimliği girin.</value></data>
+  <data name="EcliDeFilters" xml:space="preserve"><value>Almanya ECLI kaynağı tek kimliği, ek filtre ve sayfalama olmadan çözümler.</value></data>
+  <data name="EcliDeResponse" xml:space="preserve"><value>Federal karar kaynağındaki künye veya kimlik doğrulanamadı.</value></data>
+  <data name="EcliAtQuery" xml:space="preserve"><value>Avusturya RIS için Ra veya Ro serisinde, son ek dahil tam VwGH ECLI kimliğini girin.</value></data>
+  <data name="EcliAtFilters" xml:space="preserve"><value>Avusturya RIS tek VwGH ECLI kimliğini, ek filtre ve sayfalama olmadan çözümler.</value></data>
+  <data name="EcliAtResponse" xml:space="preserve"><value>Avusturya RIS yanıtındaki künye veya karar bağlantısı doğrulanamadı.</value></data>
+  <data name="EcliAtCandidateLimit" xml:space="preserve"><value>Avusturya RIS ilk sayfa sınırından fazla aday bildirdi. Karar kimliğini resmî dizinde kontrol edin.</value></data>
+  <data name="LegiArguments" xml:space="preserve"><value>Bir ila sekiz yerel DILA LEGI XML dosyasını veya özgün yayın adıyla tek bir LEGI tar.gz arşivini açıkça onaylayın. Tam LEGIARTI kimliğini ve bugünü geçmeyen YYYY-AA-GG tarihini belirtin.</value></data>
+  <data name="JudilibrePreviewArguments" xml:space="preserve"><value>Yerel Judilibre JSON dosyasının mutlak yolunu ve 24 küçük onaltılık haneden oluşan tam karar kimliğini onaylayın.</value></data>
+  <data name="JudilibrePreviewInvalid" xml:space="preserve"><value>Yerel dosyada desteklenen Cour de cassation karar veya dışa aktarım künyesi doğrulanamadı.</value></data>
+  <data name="JudilibrePreviewIdentity" xml:space="preserve"><value>Onaylanan Judilibre karar kimliği tam ve tekil olarak eşleşmedi.</value></data>
+  <data name="LegiInvalidXml" xml:space="preserve"><value>Yerel DILA LEGI makale XML yapısı veya sürüm künyesi doğrulanamadı.</value></data>
+  <data name="LegiInvalidArchive" xml:space="preserve"><value>Yerel LEGI arşivi okunamadı, bir okuma sınırını aştı veya seçili madde girdisi güvenli ve tekil değil.</value></data>
+  <data name="LegiConflict" xml:space="preserve"><value>Yerel LEGI sürüm kayıtları arasında bir çelişki bulundu.</value></data>
+  <data name="LegiMissingAnchor" xml:space="preserve"><value>İstenen LEGIARTI kimliğinin XML dosyası onaylanan yerel kaynakta bulunamadı.</value></data>
+  <data name="LegiDateOutsideArchive" xml:space="preserve"><value>İstenen tarih, onaylı LEGI XML arşivinin kayıtlı bir sürüm aralığıyla eşleşmedi.</value></data>
+  <data name="LegiMissingEdition" xml:space="preserve"><value>Bu tarih için sürüm çizelgesi {0} kimliğini gösteriyor. Onaylı arşiv bu dosyayı içermiyorsa ilgili XML dosyalarını ayrı seçin.</value></data>
+  <data name="SwedishCaseQuery" xml:space="preserve"><value>İsveç mahkeme künyesi için Domstolsverket tarafından yayımlanan tam karar UUID’sini girin.</value></data>
+  <data name="SwedishCaseFilters" xml:space="preserve"><value>İsveç karar kaynağı tek bir yayın kimliğini ek filtre ve sayfalama olmadan çözümler.</value></data>
+  <data name="SwedishCaseResponse" xml:space="preserve"><value>İsveç mahkeme kaynağındaki yayın kimliği veya künye doğrulanamadı.</value></data>
+  <data name="EcliBeQuery" xml:space="preserve"><value>Belçika Anayasa Mahkemesi için 2022 veya sonrası tam ECLI:BE:GHCC karar kimliğini girin.</value></data>
+  <data name="EcliBeFilters" xml:space="preserve"><value>Belçika Anayasa Mahkemesi araması tek bir ECLI kimliğini, ek filtre ve sayfalama olmadan çözümler.</value></data>
+  <data name="EcliBeResponse" xml:space="preserve"><value>Belçika Anayasa Mahkemesi karar PDF’sinde kimlik veya künye doğrulanamadı.</value></data>
+  <data name="EcliItGazetteQuery" xml:space="preserve"><value>İtalya Anayasa Mahkemesi için tam ECLI girin. Resmî Gazete künyesi için ISO yayım günü ve T- kodunu ekleyin.</value></data>
+  <data name="EcliItGazetteFilters" xml:space="preserve"><value>İtalya kararı tam yayım kimliğiyle tek künyede sunulur. Ek sayfa veya filtre alanı kullanılmaz.</value></data>
+  <data name="EcliItGazetteResponse" xml:space="preserve"><value>İtalya Resmî Gazete karar sayısı, tarihler, yayım kodu veya sayı bağlantısı doğrulanamadı.</value></data>
+  <data name="EcliItCourtRdfResponse" xml:space="preserve"><value>İtalya Anayasa Mahkemesi açık veri karar kimliği veya künye doğrulanamadı.</value></data>
+  <data name="EcliFiQuery" xml:space="preserve"><value>Finlex için ECLI:FI:KKO veya ECLI:FI:KHO ile başlayan tam emsal karar kimliğini girin.</value></data>
+  <data name="EcliFiFilters" xml:space="preserve"><value>Finlex emsal araması tek bir ECLI kimliğini ek filtre veya sayfalama olmadan çözümler.</value></data>
+  <data name="EcliFiResponse" xml:space="preserve"><value>Finlex emsal sayfasındaki karar kimliği veya tarihi doğrulanamadı.</value></data>
+  <data name="AnkaraUniversityThesisQuery" xml:space="preserve"><value>Ankara Üniversitesi açık arşivindeki tezin tam Handle kimliğini girin. Kimlik 20.500.12575/ ile başlar.</value></data>
+  <data name="AnkaraUniversityThesisFilters" xml:space="preserve"><value>Ankara Üniversitesi açık tez arşivi tek bir Handle kimliğini ek filtre ve sayfalama olmadan çözümler.</value></data>
+  <data name="AnkaraUniversityThesisResponse" xml:space="preserve"><value>Ankara Üniversitesi açık arşiv kayıt yanıtında kimlik veya tez künyesi doğrulanamadı.</value></data>
+  <data name="HacettepeThesisQuery" xml:space="preserve"><value>Hacettepe Üniversitesi açık tez kaydının 11655/ ile başlayan Handle kimliğini girin.</value></data>
+  <data name="HacettepeThesisFilters" xml:space="preserve"><value>Hacettepe Üniversitesi açık tez arşivi tek bir Handle kimliğini ek filtre ve sayfalama olmadan çözümler.</value></data>
+  <data name="HacettepeThesisResponse" xml:space="preserve"><value>Hacettepe Üniversitesi açık arşiv kayıt yanıtında kimlik veya tez künyesi doğrulanamadı.</value></data>
+  <data name="FinlexPrivacyQuery" xml:space="preserve"><value>Finlex’in yayımladığı veri koruma kararının API kimliğini yıl/sayı biçiminde girin.</value></data>
+  <data name="FinlexPrivacyFilters" xml:space="preserve"><value>Bu kaynak tek karar kimliğiyle, ek filtre ve sayfalama olmadan çalışır.</value></data>
+  <data name="FinlexPrivacyResponse" xml:space="preserve"><value>Finlex kararının kimliği, Fince sürümü veya künyesi doğrulanamadı.</value></data>
+  <data name="PublicFormRoute" xml:space="preserve"><value>Resmî kamu formu beklenen başvuru veya sonuç adresiyle eşleşmedi.</value></data>
+  <data name="PublicFormSession" xml:space="preserve"><value>Resmî kamu formunun anonim oturumu doğrulanamadı.</value></data>
+  <data name="YokThesisNumber" xml:space="preserve"><value>YÖK Ulusal Tez Merkezi’nin yayımlanmış tam tez numarasını girin.</value></data>
+  <data name="YokThesisFilters" xml:space="preserve"><value>YÖK başlık sorgusunda yıl, tür ve dili sorguya ekleyin. Tez numarası sorgusu künye döndürür. YÖK araması ilk sayfayı kapsar.</value></data>
+  <data name="YokThesisPdfArguments" xml:space="preserve"><value>Yerel hız sınırı dizinini, tam tez numarasını ve kaydedilecek yeni PDF’nin yerel mutlak yolunu açıkça onaylayın.</value></data>
+  <data name="YokThesisPdfPermission" xml:space="preserve"><value>YÖK’ün yayımladığı izinli PDF bağlantısı doğrulanamadı. İzin durumunu resmî tarayıcıdan kontrol edin.</value></data>
+  <data name="YokThesisPdfIdentity" xml:space="preserve"><value>İndirilen PDF’nin başlığı doğrulanan YÖK tez künyesiyle eşleşmedi.</value></data>
+  <data name="YokThesisPdfSave" xml:space="preserve"><value>Tez PDF’si onaylanan yerel hedefe kaydedilemedi. Dizinlerin mevcut olduğunu ve yazma iznini kontrol edin.</value></data>
+  <data name="YokThesisPdfTargetExists" xml:space="preserve"><value>Onaylanan hedef zaten var. Yeni bir PDF dosya adı seçin.</value></data>
+  <data name="YokThesisResponse" xml:space="preserve"><value>YÖK Ulusal Tez Merkezi’nin kamu formu, sonuç künyesi veya tez numarası doğrulanamadı.</value></data>
+  <data name="YokThesisTitleLimit" xml:space="preserve"><value>YÖK başlık aramasının ilk doğrulanmış künyeleri gösteriliyor. Daha dar başlık kullanın veya resmî arama ekranını açın.</value></data>
+  <data name="FinlexTreatyQuery" xml:space="preserve"><value>Finlex antlaşma serisindeki tam yayım kimliğini yıl/sayı biçiminde girin. Dijital seri için alt sınır 1999’dur.</value></data>
+  <data name="FinlexTreatyFilters" xml:space="preserve"><value>Finlex antlaşma serisinde tekil yayım kimliği kullanılır. Ek filtre ve sayfalama desteklenmez.</value></data>
+  <data name="FinlexTreatyResponse" xml:space="preserve"><value>Finlex antlaşma yayımının kimliği, Fince sürümü veya tarihi doğrulanamadı.</value></data>
+  <data name="MfaTreatyQuery" xml:space="preserve"><value>Dışişleri antlaşma kaydının sayısal kimliğini veya bir kamu arama terimini girin.</value></data>
+  <data name="MfaTreatyFilters" xml:space="preserve"><value>Dışişleri antlaşma kaynağında basit arama ve tekil kayıt desteklenir. Ek filtre ve sayfalama kullanılamaz.</value></data>
+  <data name="MfaTreatyResponse" xml:space="preserve"><value>Dışişleri antlaşma formu, sonuç tablosu veya seçilen kayıt doğrulanamadı.</value></data>
+  <data name="MfaTreatySearchLimit" xml:space="preserve"><value>İlk on resmî künye gösterildi. Daha dar terimle tekrar arayabilir veya resmî arama ekranına gidebilirsiniz.</value></data>
+  <data name="TurkPatentBulletinArguments" xml:space="preserve"><value>Onaylanan yerel PDF’nin mutlak yolunu, marka veya tasarim serisini, bülten sayısını ve ISO yayım tarihini girin.</value></data>
+  <data name="TurkPatentBulletinFileSize" xml:space="preserve"><value>Onaylanan bülten PDF’si boş olamaz ve 512 MiB sınırını aşamaz.</value></data>
+  <data name="TedCpvArguments" xml:space="preserve"><value>TED kod listesinin yerel .html dosyasını mutlak yoluyla onaylayın ve sekiz haneli CPV kodunu girin.</value></data>
+  <data name="TedCpvIdentity" xml:space="preserve"><value>Yerel TED CPV listesinin kimliği, sürümü veya seçili kaydı doğrulanamadı.</value></data>
+  <data name="TedCpvNotFound" xml:space="preserve"><value>Onaylanan TED CPV listesinde bu kod bulunamadı.</value></data>
+  <data name="OkasArchiveArguments" xml:space="preserve"><value>Sağlık Bilimleri Üniversitesi’nin yayımladığı OKAS PDF’sini mutlak yerel yoluyla onaylayın ve 8–10 haneli kodu girin.</value></data>
+  <data name="UyapSalePreviewArguments" xml:space="preserve"><value>Yerel Örnek 53 taşınmaz satış ilanı PDF’sini mutlak yoluyla, ilandaki tam satış merciini ve yıl/numara biçimindeki dosya numarasını verin.</value></data>
+  <data name="UyapSalePreviewIdentity" xml:space="preserve"><value>Yerel PDF’nin ilk sayfasındaki Örnek 53 başlığı, satış mercii, dosya numarası veya artırma tarihleri doğrulanamadı.</value></data>
+  <data name="OkasArchiveIdentity" xml:space="preserve"><value>Onaylı yerel PDF, kayıtlı üniversite yayımı veya beklenen sözlük satırıyla eşleşmedi.</value></data>
+  <data name="OkasCodeNotFound" xml:space="preserve"><value>Sağlık Bilimleri Üniversitesi’nin yayımladığı OKAS nüshasında bu kod bulunamadı.</value></data>
+  <data name="DilaCassPreviewArguments" xml:space="preserve"><value>DILA CASS XML dosyasını veya tek .tar.gz arşivini yerel mutlak yoluyla onaylayın ve tam JURITEXT kimliğini girin.</value></data>
+  <data name="DilaCassPreviewInvalid" xml:space="preserve"><value>Onaylanan XML içinde desteklenen Cour de cassation karar künyesi doğrulanamadı.</value></data>
+  <data name="DilaCassPreviewIdentity" xml:space="preserve"><value>Onaylanan CASS XML’inin JURITEXT kimliği istenen kararla eşleşmedi.</value></data>
+  <data name="ItalyEcliArguments" xml:space="preserve"><value>İtalya Anayasa Mahkemesi karar ZIP dosyasını yerel mutlak yoluyla onaylayın ve tam ECLI:IT:COST kimliğini girin.</value></data>
+  <data name="ItalyEcliArchiveInvalid" xml:space="preserve"><value>Onaylanan ZIP içinde İtalya Anayasa Mahkemesinin desteklenen karar arşivi yapısı ve bütünlüğü doğrulanamadı.</value></data>
+  <data name="ItalyEcliArchiveMissingYear" xml:space="preserve"><value>Onaylanan arşivde istenen ECLI yılına ait karar dosyası bulunamadı.</value></data>
+  <data name="ItalyEcliXmlInvalid" xml:space="preserve"><value>Yıllık karar XML'inde desteklenen künye yapısı doğrulanamadı.</value></data>
+  <data name="ItalyEcliIdentity" xml:space="preserve"><value>İstenen ECLI, karar yılı ve numarası tam ve tekil olarak eşleşmedi.</value></data>
+  <data name="ItalyEcliMissingDecision" xml:space="preserve"><value>Onaylanan arşiv yılının karar künyelerinde istenen ECLI bulunamadı.</value></data>
+  <data name="DilaCassInvalidArchive" xml:space="preserve"><value>Onaylanan CASS arşivinin biçimi, boyutu veya seçili XML girdisi doğrulanamadı.</value></data>
+  <data name="DilaCassMissingArchiveDecision" xml:space="preserve"><value>Seçilen CASS arşivinde tam kimlikli karar XML’i bulunamadı.</value></data>
+  <data name="IloCeacrPdfArguments" xml:space="preserve"><value>ILO 2026 CEACR İngilizce PDF’sinin mutlak yerel yolunu açıkça onaylayın ve C087 biçiminde bir sözleşme kodu girin.</value></data>
+  <data name="IloCeacrPdfUnverified" xml:space="preserve"><value>Yerel PDF’nin resmî 2026 CEACR İngilizce nüshasıyla aynı olduğu veya seçilen gözlemin sayfa künyesi doğrulanamadı.</value></data>
+  <data name="IloCeacrObservationMissing" xml:space="preserve"><value>Bu kod 2026 CEACR yıllık raporunun Türkiye gözlem dizininde bulunamadı.</value></data>
+</root>

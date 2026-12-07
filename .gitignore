@@ -1,0 +1,9 @@
+**/bin/
+**/obj/
+artifacts/
+paketler/
+work/
+network-journal/
+*.advault
+.env
+.env.*

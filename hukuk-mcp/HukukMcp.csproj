@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <Version>0.1.0</Version>
+    <PackageId>AcikDava.HukukMcp</PackageId>
+    <ToolCommandName>acik-dava-hukuk</ToolCommandName>
+    <Authors>Açık Dava</Authors>
+    <Description>Yerel stdio üzerinden resmî hukuk kaynakları ve izinli belge araştırması sunan MCP aracı.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="tests/**/*.cs" />
+    <None Update="README.md" Pack="true" PackagePath="/" />
+    <PackageReference Include="ModelContextProtocol" Version="2.3.1" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+    <PackageReference Include="AngleSharp" Version="1.9.1" />
+    <EmbeddedResource Include="../resmi-kaynak-katalogu.json" LogicalName="OfficialSources" />
+    <EmbeddedResource Include="../mcp-arac-sozlesmeleri.json" LogicalName="ToolContracts" />
+    <EmbeddedResource Include="../mevzuat-tarihce-katalogu.json" LogicalName="StatuteHistories" />
+    <EmbeddedResource Include="Research/PublicCacheCards.html" LogicalName="PublicCacheCards" />
+    <EmbeddedResource Update="ResearchMessages.resx" LogicalName="HukukMcp.ResearchMessages.resources" />
+  </ItemGroup>
+</Project>
