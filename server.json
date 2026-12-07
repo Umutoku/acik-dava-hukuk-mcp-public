@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.umutoku/acik-dava-hukuk-mcp",
+  "name": "io.github.Umutoku/acik-dava-hukuk-mcp",
   "title": "Açık Dava Hukuk MCP",
   "description": "Local Windows MCP for Turkish court decisions, legislation and approved document research.",
   "repository": {
