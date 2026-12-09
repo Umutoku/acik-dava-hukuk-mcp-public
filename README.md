@@ -1,14 +1,39 @@
 # Açık Dava Hukuk MCP
 
-Açık Dava Hukuk MCP ücretsiz, MIT lisanslı ve yerel çalışan bir hukuk araştırma aracıdır. Açık Dava masaüstü gerektirmez. Windows x64 tek dosya paketi ve .NET 10 aracı olarak çalışır. MCP istemcisine yerel stdio üzerinden bağlanır.
+Açık Dava Hukuk MCP, yapay zekâ asistanına resmî hukuk kaynaklarında arama, belge okuma ve atıf doğrulama araçları verir. Asistan Türkçe sorunu bir arama isteğine dönüştürür. Uygulama, onayladığın kaynaklardan bulduğu kayıtları künye, resmî bağlantı ve erişim durumuyla asistana iletir. Açık Dava masaüstü kurulumu gerektirmez. Ücretsiz ve MIT lisanslıdır. Windows x64 tek dosya paketi ve .NET 10 aracı olarak çalışır, uyumlu bir MCP istemcisine yerel `stdio` üzerinden bağlanır.
 
 - [Kurulum, istemci yapılandırması ve örnekler](hukuk-mcp/README.md)
+- [Türkçe hızlı başlangıç ve ilk sorular](hukuk-mcp/KULLANIM.md)
 - [İstek gönderilebilen resmî alan adları ve gönderilen alanlar](ag-istekleri.md)
 - [Kaynak matrisi ve erişim koşulları](resmi-kaynak-matrisi.md)
 - [Doğrulanan kabuller ve GitHub issue taslakları](kabul-ve-is-listesi.md)
 - [Filtre test matrisi ve ek resmî kaynak adayları](filtre-test-matrisi.md)
 
 ## Ne yapar?
+
+| İş | Uygulamada ne yapabilirsin? |
+|---|---|
+| **İçtihat araştırması** | Bedesten, Yargıtay, Danıştay, UYAP Emsal, AYM, Uyuşmazlık Mahkemesi ve Sayıştay kaynaklarında arama yapabilirsin. Daire, esas/karar numarası, tarih ve başvuru numarası filtreleri kaynağa göre değişir. Tam metin sunan rotalarda seçtiğin kararı ayrı onayla açabilirsin. |
+| **Mevzuat ve TBMM araştırması** | Kanun, yönetmelik ve tebliğlerde kaynağın desteklediği başlık, madde ve içerik aramalarını kullanabilirsin. Resmî Gazete’de tarih, sayı veya mükerrer nüsha, TBMM’de teklif, gerekçe, komisyon kaydı ve tutanak arayabilirsin. Tarihsel kapsamı doğrulanan maddelerde yürürlükteki eski metni ve değişiklik kaynağını inceleyebilirsin. |
+| **Birden fazla kaynakta arama** | Bir çağrıda en çok on iki farklı kaynak seçebilirsin. Bağımsız kaynaklar paralel ilerler. Kaynak devam sayfası bildirirse önceden onayladığın sayfalar da aranır ve yinelenen kayıtlar birleştirilir. |
+| **Atıf ve kurum kayıtları** | Karar künyelerini ve kanun maddelerini resmî kayıtla karşılaştırabilirsin. Desteklenen rotalarda değişiklik zincirine, AİHM ve AB kayıtlarına, KVKK veya Rekabet Kurumu kararlarına ve DergiPark makale künyelerine ulaşabilirsin. |
+| **Kendi dosyaların** | Seçtiğin klasörlerde veya izinli şifreli kasada belge arayabilir, iki dilekçeyi kıyaslayabilir ve onayladığın alıntıları kaynaklarıyla asistana verebilirsin. Yerel komutla Word/PDF raporu veya Word/PDF/UDF taslağı önizleyip seçtiğin yola kaydedebilirsin. |
+
+### Asistana Türkçe sorabileceğin örnekler
+
+- “Kira tespit davalarında emsal kira bedeliyle ilgili Yargıtay kararlarını bul. İki kararın esas ve karar numarasını, tarihini ve resmî bağlantısını ver.”
+- “6100 sayılı Kanun’un 43. maddesinin 1 Haziran 2024’te yürürlükte olan metnini ve dayandığı Resmî Gazete kaydını göster.”
+- “İzin verdiğim iki dilekçeyi kıyasla. Değişen talepleri ve bunların geçtiği kaynak sayfalarını göster.”
+
+Asistan, yanıtı ve değerlendirmeyi hazırlar. MCP ise erişebildiği belgeleri ve doğrulama kanıtlarını sağlar. [Kurulum ve ayrıntılı örnekler](hukuk-mcp/README.md)
+
+### İhale sorgusunda neler yapılabilir?
+
+KİK kurul kararını yayımlanmış kimliğiyle, EKAP ihale ilanını bilinen İKN ile, Kamu İhale Bülteni’ni ise onayladığın yerel PDF üzerinden sorgulayabilirsin. Bülten araması, doğrulayabildiği eşleşmelerde PDF sayfasını ve ilan türünü gösterir. Örneğin “İKN 2026/2311312 için yayımlanan ihale ilanını ve varsa iptal kaydını getir” diyebilirsin.
+
+“Önümüzdeki 15 günde Türkiye’deki tüm turizm ihalelerini getir” gibi ülke çapında sektör ve tarih taraması, bu sürümde doğrulanmış bir yetenek değildir. EKAP veya e-Devlet rotası erişilemezse MCP durumu bildirir ve varsa resmî tarayıcı yolunu gösterir. Çok kaynaklı bir istekte erişilebilen kaynakların sonuçları döner. [İhale arama yolları](hukuk-mcp/README.md#kik-ve-ekap-aramaları) · [Canlı erişim ve filtre testleri](filtre-test-matrisi.md)
+
+### MCP araç adları
 
 | Kullanım | Araçlar |
 |---|---|
@@ -34,7 +59,7 @@ Güncel tanımda **128 kaynak kartı**, **97 resmî HTTPS alan adı** ve **206 y
 | İhale | `ekap.kik.gov.tr`, `www.turkiye.gov.tr`, `diyarbakir.meb.gov.tr`. Desteklenen rotalarda KİK karar kimliği, tekil İKN veya doğrudan temin duyuru numarası. İlan ve kurul aramalarında rota bazındaki erişim durumunu kaynak kartı gösterir. Kamu İhale Bülteni için tarayıcı ve onaylı yerel PDF araması sunulur. |
 | Kurumlar, akademi ve uluslararası yayımlar | DergiPark, YÖK, SPK, KVKK, Rekabet Kurumu, AİHM, AB Yayınlar Ofisi, TED ve diğer envanter hedefleri. Kaynağa göre makale, karar, bülten, CELEX/ECLI, ihale veya mevzuat kimliği. |
 
-Uygulama aynı durum dizinini kullanan süreçlerde her hedefe ayrı bütçe uygular. Alan adı başına aynı anda en fazla bir istek ve iki başlangıç arasında en az dört saniye vardır. Bir kaynağın erişim beklemesi diğer kurumların beklemesini uzatmaz. `429`, `Retry-After` ve doğrulama gerektiren yanıtlar taşıma katmanında ele alınır.
+Uygulama aynı durum dizinini kullanan süreçlerde her hedefe ayrı bütçe uygular. Alan adı başına aynı anda en fazla bir istek vardır. Başlangıçlar arasındaki asgari süre genel olarak iki saniyedir. Doğrudan Yargıtay servisi, EKAP, EKAP v2 ve e-Devlet için dört saniyedir. Bir kaynağın erişim beklemesi diğer kurumların beklemesini uzatmaz. `429`, `Retry-After` ve doğrulama gerektiren yanıtlar taşıma katmanında ele alınır.
 
 ## Yerel veri ve gizlilik
 
@@ -57,15 +82,15 @@ Doğrudan NuGet bağımlılıkları resmî [MCP C# SDK](https://www.nuget.org/pa
 
 ## İndirme
 
-Windows x64 EXE .NET çalışma zamanını beraberinde getirir. NuGet paketi yerel .NET 10 aracı olarak kurulur. İkili dosyalar, SHA-256 sağlama toplamları, bağımlılık envanteri ve lisans bildirimleri GitHub sürümünde birlikte sunulur. [v0.1.0 dağıtım dosyaları](https://github.com/Umutoku/acik-dava-hukuk-mcp-public/releases/tag/v0.1.0) · [Kurulum ve MCP yapılandırması](hukuk-mcp/README.md#yerel-paket-kurulumu)
+Windows x64 EXE .NET çalışma zamanını beraberinde getirir. NuGet paketi yerel .NET 10 aracı olarak kurulur. İkili dosyalar, SHA-256 sağlama toplamları, bağımlılık envanteri ve lisans bildirimleri GitHub sürümünde birlikte sunulur. [v0.2.0 dağıtım dosyaları](https://github.com/Umutoku/acik-dava-hukuk-mcp-public/releases/tag/v0.2.0) · [Kurulum ve MCP yapılandırması](hukuk-mcp/README.md#yerel-paket-kurulumu)
 
 ### Windows MCP Bundle
 
-MCPB destekleyen istemcilerde Windows x64 yerel stdio kurulumu için aşağıdaki paketi kullanın. Paket ön kurulum veya API anahtarı gerektirmeyen ağsız kaynak kataloğuyla açılır. Canlı resmî sorgular için yerel onay yapılandırılır. [MCPB paketi](https://github.com/Umutoku/acik-dava-hukuk-mcp-public/releases/download/v0.1.0/AcikDava.HukukMcp-0.1.0-win-x64.mcpb) · [Resmî MCP Registry kaydı](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Umutoku%2Facik-dava-hukuk-mcp/versions/0.1.0) · [Paket SHA-256](server.json)
+MCPB destekleyen istemcilerde Windows x64 yerel stdio kurulumu için aşağıdaki paketi kullanın. Paket ön kurulum veya API anahtarı gerektirmeyen ağsız kaynak kataloğuyla açılır. Canlı resmî sorgular için yerel onay yapılandırılır. [MCPB paketi](https://github.com/Umutoku/acik-dava-hukuk-mcp-public/releases/download/v0.2.0/AcikDava.HukukMcp-0.2.0-win-x64.mcpb) · [Resmî MCP Registry kaydı](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Umutoku%2Facik-dava-hukuk-mcp/versions/0.2.0) · [Paket SHA-256](server.json)
 
 ## Dağıtım dosyalarının VirusTotal raporları
 
-7 Aralık 2026’da taranan Windows x64 EXE ve .NET araç paketinin SHA-256 değerleri raporlarla eşleşti.
+7 Aralık 2026’da taranan **v0.1.0** Windows x64 EXE ve .NET araç paketinin SHA-256 değerleri raporlarla eşleşti.
 
 | Dosya | Tespit | SHA-256 | Rapor |
 |---|---:|---|---|

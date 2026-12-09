@@ -10,6 +10,12 @@ internal static class CitationChecks
         var other = new CitationClaim("other", CitationRequest.Statute, "6098 madde 344");
         var decision = new CitationClaim("decision", CitationRequest.Decision, "bedesten:1", "Yargıtay 6. Hukuk Dairesi",
             "2014/10412", "2015/7871", "2015-10-05");
+        const string portalId = "yargitay-portal:3c4fb1d7-2efd-41e8-8484-e7fd09886e9c";
+        var exactPortal = JsonSerializer.SerializeToElement(
+            new { claims = new[] { new { key = "direct", kind = "decision", identifier = portalId,
+                court = decision.Court, esasNo = decision.EsasNo, kararNo = decision.KararNo, date = decision.Date } } });
+        if (CitationRequest.Parse(exactPortal).Claims.Single().Identifier != portalId)
+            throw new Exception("A readable and exact official court identity could not enter citation verification.");
         var eu = new CitationClaim("eu", CitationRequest.InfoCuria, "ECLI:EU:C:2020:559");
         var statute = new CitationEvidence(LegislativeSources.Law, "6100", "https://www.mevzuat.gov.tr/", "HMK", "", hash,
             "article", "TUR", "", Article: "madde 355", Body: "6098 sayılı Türk Borçlar Kanunu’nun 344 üncü maddesine göre.");
@@ -54,6 +60,24 @@ internal static class CitationChecks
             statute with { Article = "madde 35" })], []);
         if (differentArticle.Links.Length != 0)
             throw new Exception("A shorter article number was confused with the cited article.");
+
+        var reference = decision with { Key = "prior", Identifier = "bedesten:2" };
+        var prior = judgment with { Identifier = reference.Identifier, Body = "" };
+        var newer = judgment with
+        {
+            Body = "Dairece verilen 05.10.2015 tarihli ve 2014/10412 E., 2015/7871 K. sayılı ilamla hüküm bozmuştur."
+        };
+        var graphRequest = new CitationLink("decision", "prior");
+        if (SameChamber(newer, prior) is not { Status: "verified", Passage: { Length: > 0 } } ||
+            SameChamber(newer, prior with { Date = "2015-10-06" }).Status != "unresolved" ||
+            SameChamber(newer, prior with { Court = "7. Hukuk Dairesi" }).Status != "unresolved" ||
+            SameChamber(newer with { Body = newer.Body!.Replace("Dairece", "Mahkemece") }, prior).Status != "unresolved")
+            throw new Exception("Same-chamber links did not require the original court-relative wording and exact citations.");
+
         Console.WriteLine("Citation OK · exact evidence · disputed metadata/hash · bounded passage · absent links · cycles · translation status");
+
+        CitationEdge SameChamber(CitationEvidence from, CitationEvidence to) =>
+            CitationGraph.Build([PublicCitationVerifier.Compare(decision, from), PublicCitationVerifier.Compare(reference, to)],
+                [graphRequest]).Links.Single();
     }
 }

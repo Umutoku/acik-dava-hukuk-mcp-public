@@ -197,6 +197,8 @@ internal sealed class LaborStandardsSearchClient(OfficialTransport transport, Ti
         if (evidence?.ApprovalNumber is { Length: > 0 } approval) details["versionApprovalNumber"] = approval;
         if (evidence is { Verified: true, PageCount: { } pages })
             details["pageCount"] = pages.ToString(CultureInfo.InvariantCulture);
+        if (evidence?.AttachmentVerification is { } attachment)
+            details["attachmentVerification"] = attachment;
     }
 
     private static void AddDate(Dictionary<string, string> details, string key, DateOnly? date)

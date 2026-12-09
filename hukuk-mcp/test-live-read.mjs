@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
 import { resolve } from "node:path";
+import { performance } from "node:perf_hooks";
 import { setTimeout as delay } from "node:timers/promises";
 
 const [, , assembly, stateDirectory, ...selected] = process.argv;
@@ -79,24 +80,30 @@ for (const [index, name] of (selected.length ? selected : ["bedesten"]).entries(
 }
 
 async function verify(name, input) {
-    const chosen = await session(input, null, async call => {
+    const { chosen, searchMs } = await session(input, null, async call => {
+        const searchStarted = performance.now();
         const search = await call("public_search", input);
+        const searchMs = Math.round(performance.now() - searchStarted);
         const record = search.sources.find(source => source.id.startsWith(name + ":") && source.kararNo &&
             source.court && source.decisionDate && (name === "aym-individual" || source.esasNo));
         assert.ok(record, JSON.stringify({ name, status: search.status, records: search.sources.length }));
-        await call("public_read", { id: record.id }, "needs-review");
-        return record;
+        assert.equal(record.nextAction.approvalFlag, "--approve-read");
+        assert.equal(record.nextAction.approvalArguments, record.id);
+        await call(record.nextAction.tool, record.nextAction.arguments, "needs-review");
+        return { chosen: record, searchMs };
     });
     await delay(4100);
     await session(input, chosen.id, async call => {
         await call("public_read", { id: chosen.id }, "needs-review");
         const search = await call("public_search", input);
-        assert.ok(search.sources.some(source => source.id === chosen.id));
+        assert.deepEqual(search.sources.find(source => source.id === chosen.id)?.nextAction, chosen.nextAction);
         await delay(4100);
         let offset = 0, segments = 0;
+        let args = chosen.nextAction.arguments;
         let result;
+        const readStarted = performance.now();
         do {
-            result = await call("public_read", { id: chosen.id, offset });
+            result = await call(chosen.nextAction.tool, args);
             assert.equal(result.source.id, chosen.id);
             assert.equal(result.source.esasNo, chosen.esasNo);
             assert.equal(result.source.kararNo, chosen.kararNo);
@@ -110,14 +117,37 @@ async function verify(name, input) {
             assert.equal(link.protocol, "https:");
             assert.ok(officialHost(name, link.hostname));
             offset = result.nextOffset;
+            args = result.nextReadArguments;
+            assert.deepEqual(args, offset === null ? null : { id: chosen.id, offset });
             segments++;
             assert.ok(segments <= 16);
         } while (offset !== null);
-        const repeat = await call("public_read", { id: chosen.id });
+        const readMs = Math.round(performance.now() - readStarted);
+        const repeat = await call(chosen.nextAction.tool, chosen.nextAction.arguments);
         assert.equal(repeat.source.sha256, result.source.sha256);
+        let citationStatus = null;
+        let topicPassageStatus = null;
+        if (name === "aym-individual") {
+            assert.equal(repeat.citationVerifyArguments, null);
+        } else {
+            const certificate = await call("public_citation_verify", repeat.citationVerifyArguments);
+            citationStatus = certificate.checks[0].status;
+            assert.equal(citationStatus, "verified");
+            if (name === "uyap-emsal") {
+                const normalized = repeat.text.replace(/\s+/gu, " ");
+                const topic = /(?:kira|kiralanan)\s+[^.!?]{12,90}/iu.exec(normalized)?.[0];
+                if (topic) {
+                    const claim = { ...repeat.citationVerifyArguments.claims[0], passage: topic };
+                    const checked = await call("public_citation_verify", { claims: [claim] });
+                    topicPassageStatus = checked.checks[0].status;
+                    assert.equal(topicPassageStatus, "verified");
+                }
+            }
+        }
         console.log(JSON.stringify({ source: name, id: chosen.id, court: chosen.court, docket: chosen.esasNo,
             decision: chosen.kararNo, date: chosen.decisionDate, url: result.source.url,
-            characters: result.totalCharacters, segments, state: result.source.state }));
+            characters: result.totalCharacters, segments, state: result.source.state, citationStatus,
+            topicPassageStatus, searchMs, readMs }));
     });
 }
 

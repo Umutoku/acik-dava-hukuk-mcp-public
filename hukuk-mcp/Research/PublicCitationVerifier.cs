@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace AcikDava.HukukMcp;
@@ -75,14 +76,10 @@ internal sealed class PublicCitationVerifier(PublicSearch? search, PublicDecisio
         var result = await (search ?? throw Review()).Run(new(
             historical ? LegislativeSources.History : LegislativeSources.Law,
             claim.Identifier, 1, new(EffectiveOn: claim.AsOf)), token);
-        if (result.Sources.Count != 1)
+        if (!MatchesStatute(result, query, claim.AsOf))
             throw NoEvidence();
         var source = result.Sources[0];
         var observedAsOf = source.Details?.GetValueOrDefault(AsOfField);
-        if (source.EsasNo != query.Number || query.Article is not null &&
-            (historical ? observedAsOf != claim.AsOf || source.State != HistoricalVersion || string.IsNullOrWhiteSpace(source.Text)
-                : result.Article?.Address != query.Article))
-            throw NoEvidence();
         var article = result.Article;
         return Compare(claim, new CitationEvidence(source.Source, query.Number!, source.Url, source.Title, source.DecisionDate,
             source.Sha256, historical ? HistoricalVersion : article is null ? Metadata : "article",
@@ -91,13 +88,53 @@ internal sealed class PublicCitationVerifier(PublicSearch? search, PublicDecisio
             EndPage: article?.EndPage, Details: source.Details, Stale: result.Stale, Body: article?.Text ?? source.Text));
     }
 
+    internal static JsonElement? StatuteArguments(SearchRequest request, PublicSearchResult result)
+    {
+        if (request.Source is not (LegislativeSources.Law or LegislativeSources.History) ||
+            request.Page != 1 || request.LegislationType != "kanun" || request.SearchIn != "title" ||
+            result.Status != "ok" || result.Stale)
+            return null;
+
+        var query = LawQuery.Parse(request.Query);
+        var asOf = request.Filters.EffectiveOn;
+        if (query.Article is null || !MatchesStatute(result, query, asOf))
+            return null;
+
+        var source = result.Sources[0];
+        if (!LocalEvidenceFile.IsLowerSha256(source.Sha256))
+            return null;
+
+        var claim = new Dictionary<string, string>
+        {
+            ["key"] = CitationRequest.Statute,
+            ["kind"] = CitationRequest.Statute,
+            ["identifier"] = request.Query,
+            ["sha256"] = source.Sha256
+        };
+        if (asOf is not null)
+            claim[AsOfField] = asOf;
+        return JsonSerializer.SerializeToElement(new { claims = new[] { claim } });
+    }
+
+    private static bool MatchesStatute(PublicSearchResult result, LawQuery query, string? asOf)
+    {
+        if (result.Sources is not [{ } source] || source.EsasNo != query.Number)
+            return false;
+        if (query.Article is null)
+            return true;
+        return asOf is null
+            ? result.Article?.Address == query.Article
+            : source.Details?.GetValueOrDefault(AsOfField) == asOf && source.State == HistoricalVersion &&
+              !string.IsNullOrWhiteSpace(source.Text);
+    }
+
     private async Task<CitationCheck> Institution(CitationClaim claim, CancellationToken token)
     {
         var identifier = claim.Kind == CitationRequest.EurLex ? CitationRequest.EurLexIdentifier(claim.Identifier) : claim.Identifier;
         var result = await (institutions ?? throw Review()).Run(new(claim.Kind, identifier), token);
         var documents = new[] { result.Document }.Concat(result.RelatedDocuments ?? []).ToArray();
-        if (claim.Kind == CitationRequest.InfoCuria && documents.Any(item => item.Ecli == identifier && item.Kind != InfoCuriaClient.SummaryKind))
-            documents = documents.Where(item => item.Kind != InfoCuriaClient.SummaryKind).ToArray();
+        if (claim.Kind == CitationRequest.InfoCuria)
+            documents = InfoCuriaClient.VerifiableDocuments(identifier, documents).ToArray();
         var matches = documents
             .Where(item => (claim.Date is null || item.Date == claim.Date) && (claim.Language is null || item.Language == claim.Language))
             .ToArray();

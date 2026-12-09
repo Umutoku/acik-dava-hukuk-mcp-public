@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <PackageId>AcikDava.HukukMcp</PackageId>
     <ToolCommandName>acik-dava-hukuk</ToolCommandName>
     <Authors>Açık Dava</Authors>
@@ -16,8 +16,10 @@
   <ItemGroup>
     <Compile Remove="tests/**/*.cs" />
     <None Update="README.md" Pack="true" PackagePath="/" />
+    <None Update="KULLANIM.md" Pack="true" PackagePath="/" />
     <PackageReference Include="ModelContextProtocol" Version="2.3.1" />
     <PackageReference Include="PdfPig" Version="0.1.16" />
+    <PackageReference Include="System.Drawing.Common" Version="10.0.13" />
     <PackageReference Include="AngleSharp" Version="1.9.1" />
     <EmbeddedResource Include="../resmi-kaynak-katalogu.json" LogicalName="OfficialSources" />
     <EmbeddedResource Include="../mcp-arac-sozlesmeleri.json" LogicalName="ToolContracts" />

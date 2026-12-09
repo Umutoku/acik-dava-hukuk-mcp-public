@@ -83,7 +83,7 @@ internal static class EGovernmentTenderReader
 
         SearchDocument Record(string id, string name, string date, Dictionary<string, string> metadata) =>
             new($"{source}:edevlet:{registration}:{id}", source, name, address, authority, registration, "", date,
-                observedAt, digest) { Details = metadata };
+                observedAt, digest) { Details = metadata, NextAction = ProcurementHandoffs.Bulletin(registration, date) };
     }
 
     private static Dictionary<string, string> ReadDetails(IElement scope)

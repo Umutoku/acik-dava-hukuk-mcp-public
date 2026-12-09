@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "ictihat-kira-baslik-pasaj",
+      "category": "ictihat",
+      "question": "Kira bedeli tespitine konu emsal ve ilgili pasaj hangi kayıtlarda?",
+      "requests": [
+        { "source": "yargitay", "query": "kira bedeli" },
+        { "source": "yargitay-portal", "query": "kira bedeli" }
+      ],
+      "observations": [
+        { "id": "bedesten:101", "source": "yargitay", "title": "Tebligatın usulsüzlüğü", "text": "Ek listede kira, kira, kira ibareleri bulunur." },
+        { "id": "bedesten:102", "source": "yargitay", "title": "Vekâlet ücretinin hesabı", "text": "Taraf, araç kira sözleşmesinin eki olan makbuzu sundu." },
+        { "id": "fixture-ictihat-a", "source": "yargitay-portal", "title": "İşçilik alacağında bilirkişi raporu" },
+        { "id": "fixture-ictihat-b", "source": "yargitay-portal", "title": "Dava şartı ve dava ehliyeti" },
+        { "id": "bedesten:103", "source": "yargitay", "title": "Yargı yolu itirazı" },
+        { "id": "bedesten:104", "source": "yargitay", "title": "Konut uyuşmazlığında bilirkişi", "text": "Bu dosyada kira bedeli belirlenirken emsal sözleşmelerin incelenmesi gerekir." },
+        { "id": "fixture-ictihat-c", "source": "yargitay-portal", "title": "Kira bedeli tespiti ve emsal incelemesi" }
+      ],
+      "expectedRelevantIds": ["bedesten:104", "fixture-ictihat-c"],
+      "minimumHitsAt5": 2,
+      "expectedFirstId": "fixture-ictihat-c"
+    },
+    {
+      "id": "ictihat-esas-karar-daire",
+      "category": "ictihat",
+      "question": "3. Hukuk Dairesinin E. 2040/555, K. 2040/150 sayılı 8 Aralık kararına git.",
+      "requests": [
+        { "source": "yargitay", "query": "kira bedeli", "filters": { "court": "3. Hukuk Dairesi", "esasNo": "2040/555", "kararNo": "2040/150", "from": "2040-12-08", "to": "2040-12-08" } },
+        { "source": "yargitay-portal", "query": "kira bedeli", "filters": { "court": "3. Hukuk Dairesi", "esasNo": "2040/555", "kararNo": "2040/150", "from": "2040-12-08", "to": "2040-12-08" } }
+      ],
+      "observations": [
+        { "id": "bedesten:211", "source": "yargitay", "title": "Kira bedeli", "court": "13. Hukuk Dairesi", "esasNo": "2040/555", "kararNo": "2040/150", "decisionDate": "08.12.2040" },
+        { "id": "fixture-ictihat-d", "source": "yargitay-portal", "title": "Kira bedeli", "court": "3. Hukuk Dairesi", "esasNo": "2040/555", "kararNo": "2040/150", "decisionDate": "07.12.2040" },
+        { "id": "fixture-ictihat-e", "source": "yargitay-portal", "title": "Kira bedeli", "court": "3. Hukuk Dairesi", "esasNo": "2040/555", "kararNo": "2040/151", "decisionDate": "08.12.2040" },
+        { "id": "bedesten:212", "source": "yargitay", "title": "Karar künyesi", "court": "3. Hukuk Dairesi", "esasNo": "2040/555", "kararNo": "2040/150", "decisionDate": "08.12.2040" }
+      ],
+      "expectedRelevantIds": ["bedesten:212"],
+      "minimumHitsAt5": 1,
+      "expectedFirstId": "bedesten:212"
+    },
+    {
+      "id": "mevzuat-madde-kunyesi",
+      "category": "mevzuat",
+      "question": "6098 sayılı Türk Borçlar Kanunu’nun 49. maddesine git.",
+      "requests": [{ "source": "kanun", "query": "6098 madde 49" }],
+      "observations": [
+        { "id": "kanun:6098:fixture-149", "source": "kanun", "title": "6098 sayılı Kanun · 149. madde", "esasNo": "6098", "articleAddress": "madde 149", "text": "Sentetik ve konu dışı pasaj." },
+        { "id": "kanun:6100:fixture-49", "source": "kanun", "title": "6100 sayılı Kanun · 49. madde", "esasNo": "6100", "articleAddress": "madde 49", "text": "Sentetik ve konu dışı pasaj." },
+        { "id": "kanun:6098:fixture-49", "source": "kanun", "title": "6098 sayılı Kanun · 49. madde", "esasNo": "6098", "articleAddress": "madde 49", "text": "Sentetik madde pasajı." }
+      ],
+      "expectedRelevantIds": ["kanun:6098:fixture-49"],
+      "minimumHitsAt5": 1,
+      "expectedFirstId": "kanun:6098:fixture-49"
+    },
+    {
+      "id": "mevzuat-yonetmelik-konu",
+      "category": "mevzuat",
+      "question": "Çalışma izniyle ilgili yönetmelik hangisi?",
+      "requests": [
+        { "source": "kanun", "query": "çalışma izni", "filters": { "legislationType": "yonetmelik" } }
+      ],
+      "observations": [
+        { "id": "fixture-m-1", "source": "kanun", "title": "Enerji izni başvuru yönetmeliği" },
+        { "id": "fixture-m-2", "source": "kanun", "title": "Çalışma süreleri hakkında yönetmelik" },
+        { "id": "fixture-m-3", "source": "kanun", "title": "Liman işletme belgesi yönetmeliği" },
+        { "id": "fixture-m-4", "source": "kanun", "title": "Eğitim kurumlarının çalışma esasları" },
+        { "id": "fixture-m-5", "source": "kanun", "title": "Yangın güvenliği hakkında yönetmelik" },
+        { "id": "fixture-m-6", "source": "kanun", "title": "Yabancı çalışanlar için çalışma izni yönetmeliği" }
+      ],
+      "expectedRelevantIds": ["fixture-m-6"],
+      "minimumHitsAt5": 1,
+      "expectedFirstId": "fixture-m-6"
+    },
+    {
+      "id": "ihale-numara-ilan-turleri",
+      "category": "ihale",
+      "question": "2040/717171 kayıt numaralı ihalenin ilk ilanı ve düzeltmesi hangileri?",
+      "requests": [{ "source": "ekap-tenders", "query": "edevlet: 2040/717171" }],
+      "observations": [
+        { "id": "fixture-p-1", "source": "ekap-tenders", "title": "Benzer başlıklı mal alımı", "esasNo": "2040/717170" },
+        { "id": "fixture-p-2", "source": "ekap-tenders", "title": "Ayrı işin düzeltme ilanı", "esasNo": "2040/717172" },
+        { "id": "fixture-p-3", "source": "ekap-tenders", "title": "Taşıma hizmeti ilk ilanı", "esasNo": "2040/717173" },
+        { "id": "fixture-p-4", "source": "ekap-tenders", "title": "Aynı idarenin başka ilanı", "esasNo": "2040/717174" },
+        { "id": "fixture-p-5", "source": "ekap-tenders", "title": "Farklı yıla ait ilan", "esasNo": "2039/717171" },
+        { "id": "fixture-p-6", "source": "ekap-tenders", "title": "2040/717171 ilk ilanı", "esasNo": "2040/717171" },
+        { "id": "fixture-p-7", "source": "ekap-tenders", "title": "2040/717171 düzeltme ilanı", "esasNo": "2040/717171" }
+      ],
+      "expectedRelevantIds": ["fixture-p-6", "fixture-p-7"],
+      "minimumHitsAt5": 2,
+      "expectedFirstId": "fixture-p-6"
+    },
+    {
+      "id": "ihale-kurul-karar-varianti",
+      "category": "ihale",
+      "question": "2040/UM.IV-999991 numaralı KİK kurul kararını bulun.",
+      "requests": [{ "source": "kik-decisions", "query": "2040/UM.IV-999991" }],
+      "observations": [
+        { "id": "fixture-kik-1", "source": "kik-decisions", "title": "Numarası yakın kurul kararı", "kararNo": "2040/UM.IV-999992" },
+        { "id": "fixture-kik-2", "source": "kik-decisions", "title": "Farklı kurul numarası", "kararNo": "2040/UM.III-999991" },
+        { "id": "fixture-kik-3", "source": "kik-decisions", "title": "Tam numaralı kurul kararı", "kararNo": "2040/UM.IV-999991" }
+      ],
+      "expectedRelevantIds": ["fixture-kik-3"],
+      "minimumHitsAt5": 1,
+      "expectedFirstId": "fixture-kik-3"
+    }
+  ]
+}

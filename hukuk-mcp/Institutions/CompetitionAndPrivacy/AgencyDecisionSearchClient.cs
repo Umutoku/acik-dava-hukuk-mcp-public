@@ -133,7 +133,12 @@ internal sealed class AgencyDecisionSearchClient(OfficialTransport transport, Ti
             details["decisionType"] = decisionType;
         return new($"{source}:{entry.Number}", source, entry.Title, entry.Document.AbsoluteUri,
             competition ? "Rekabet Kurulu" : "Kişisel Verileri Koruma Kurulu", "", entry.Number, entry.Date,
-            clock.GetUtcNow(), sha256) { Details = details };
+            clock.GetUtcNow(), sha256)
+        {
+            Details = details,
+            NextAction = InstitutionResearchHandoffs.AgencyPreview(source, entry.Document,
+                competition ? "decision-pdf-preview" : "summary")
+        };
     }
 
     internal static ResearchFailure Changed() =>

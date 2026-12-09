@@ -20,12 +20,14 @@ internal static partial class BulletinQuery
             (source != BulletinSources.Insurance && filters.BulletinSeries is not null) ||
             filters with { BulletinSeries = null, BulletinText = null } != new SearchFilters())
             throw new ResearchFailure(UnsupportedFilter, ResearchMessages.Get(ResearchMessages.InstitutionBulletinFilter));
-        if (!(source == BulletinSources.Spk ? SpkIssue().IsMatch(query) : Issue().IsMatch(query)) ||
+        if (!(source == BulletinSources.Spk ? IsSpkIssue(query) : Issue().IsMatch(query)) ||
             filters.BulletinSeries is not (null or BulletinSources.Newsletter or BulletinSources.Journal) ||
             filters.BulletinText is not null && (!SearchRequest.IsPublicQuery(filters.BulletinText) ||
                 BulletinText.Normalize(filters.BulletinText).Length == 0))
             throw new ResearchFailure(InvalidQuery, ResearchMessages.Get(ResearchMessages.InstitutionBulletinQuery));
     }
+
+    internal static bool IsSpkIssue(string value) => SpkIssue().IsMatch(value);
 
     [GeneratedRegex(@"\A20[0-9]{2}/[1-9][0-9]{0,3}\z")]
     private static partial Regex SpkIssue();

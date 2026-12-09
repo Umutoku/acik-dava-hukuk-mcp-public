@@ -34,7 +34,7 @@ internal static class UyapSaleNoticePreviewChecks
             identity.Windows[0].StartsAt == new DateTime(2026, 3, 3, 13, 43, 0) &&
             identity.Windows[1].EndsAt == new DateTime(2026, 4, 7, 13, 43, 0), "dates and round boundaries");
         const string issuerWithOrdinal = "HATAY 4. (SULH HUKUK MAH.) SATIS MEMURLUGU";
-        var alternate = Page.Replace("SAKARYA\nSULH HUKUK MAHKEMELERI SATIS MEMURLUGU",
+        var alternate = Page.ReplaceLineEndings("\n").Replace("SAKARYA\nSULH HUKUK MAHKEMELERI SATIS MEMURLUGU",
             "HATAY\n4. (SULH HUKUK MAH.) SATIS MEMURLUGU", StringComparison.Ordinal);
         Require(UyapSaleNoticeEvidence.ReadFirstPage(alternate, issuerWithOrdinal, CaseNumber).Issuer == issuerWithOrdinal,
             "documented court abbreviation and ordinal");
@@ -73,7 +73,8 @@ internal static class UyapSaleNoticePreviewChecks
         var font = builder.AddStandard14Font(Standard14Font.Helvetica);
         var page = builder.AddPage(PageSize.A4);
         var y = 750;
-        foreach (var line in text.Split('\n'))
+        using var lines = new StringReader(text);
+        while (lines.ReadLine() is { } line)
         {
             page.AddText(line, 12, new PdfPoint(30, y), font);
             y -= 24;

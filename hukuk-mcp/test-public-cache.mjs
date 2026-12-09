@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
+import { setTimeout as delay } from "node:timers/promises";
 
 const [, , appDll, testDll] = process.argv;
 assert.ok(appDll && testDll, "Usage: node test-public-cache.mjs APP_DLL TEST_DLL");
@@ -23,14 +24,26 @@ async function session(args, verify) {
     const timeout = setTimeout(() => server.kill(), 20_000);
     const send = message => server.stdin.write(JSON.stringify({ jsonrpc: "2.0", ...message }) + "\n");
     let id = 0;
+    let cancelledId;
     async function request(method, params) {
-        send({ id: ++id, method, params });
-        const line = await lines.next();
-        assert.equal(line.done, false);
-        const response = JSON.parse(line.value);
-        assert.equal(response.id, id);
-        assert.ok(response.result, line.value);
-        return response.result;
+        const requestId = ++id;
+        send({ id: requestId, method, params });
+        for (;;) {
+            const line = await lines.next();
+            assert.equal(line.done, false);
+            const response = JSON.parse(line.value);
+            if (cancelledId !== undefined && response.id === cancelledId)
+                continue;
+            assert.equal(response.id, requestId);
+            assert.ok(response.result, line.value);
+            return response.result;
+        }
+    }
+    async function cancel(name, args, waitForStart) {
+        cancelledId = ++id;
+        send({ id: cancelledId, method: "tools/call", params: { name, arguments: args } });
+        await waitForStart();
+        send({ method: "notifications/cancelled", params: { requestId: cancelledId } });
     }
     try {
         await request("initialize", { protocolVersion: "2025-11-25", capabilities: {},
@@ -39,7 +52,7 @@ async function session(args, verify) {
         await verify(async (name, args = {}) => {
             const result = await request("tools/call", { name, arguments: args });
             return { data: JSON.parse(result.content[0].text), structured: result.structuredContent, error: result.isError === true };
-        });
+        }, cancel);
         server.stdin.end();
         assert.equal((await exited)[0], 0);
     } finally {
@@ -82,7 +95,9 @@ async function populate(state) {
             assert.equal(changed.data.counts.failedSources, 2);
             assert.doesNotMatch(JSON.stringify(changed.data), /SUPPRESSED-(?:AUDIT-FORM|MALFORMED-STATUTE)-SENTINEL/);
         }
-        assert.equal((await call("public_search", searchArgs)).data.sources.length, 2);
+        const search = await call("public_search", searchArgs);
+        assert.equal(search.data.sources.length, 2);
+        assert.deepEqual(search.structured, search.data);
         if (state === "state-1") {
             const malformed = await call("public_read", { id: "bedesten:12" });
             assert.equal(malformed.error, true);
@@ -98,10 +113,15 @@ async function populate(state) {
             assert.equal(badPdf.data.code, "source-changed");
             assertIssueDraft(badPdf.data.issueDraft, "public_official_preview", "competition", "source-changed");
         }
-        const content = await call("public_read", { id: "bedesten:11" });
+        const content = await call("public_read", { id: search.structured.sources[0].id });
         assert.equal(content.error, false);
+        assert.deepEqual(content.structured, content.data);
         assert.equal(content.data.text, "METIN-KALICI-OLMAMALI SENTETIK", JSON.stringify(content.data));
         assert.match(content.data.source.sha256, /^[a-f0-9]{64}$/);
+        const citation = await call("public_citation_verify", content.structured.citationVerifyArguments);
+        assert.equal(citation.error, false);
+        assert.equal(citation.structured.checks[0].status, "verified");
+        assert.deepEqual(citation.structured, citation.data);
         assert.equal((await call(list)).data.length, 2);
     });
 }
@@ -117,7 +137,7 @@ function assertIssueDraft(value, tool, source, code) {
     assert.doesNotMatch(JSON.stringify(value), /sentetik hata|SUPPRESSED|67e8ddfb|bedesten:12|https?:\/\//);
 }
 
-const faultCases = [["tls", "unavailable"], ["timeout", "timeout"], ["404", "not-found"],
+const faultCases = [["dns", "unavailable"], ["tls", "unavailable"], ["timeout", "timeout"], ["404", "not-found"],
     ["401", "blocked"], ["403", "blocked"], ["429", "rate-limited"]];
 await Promise.all(faultCases.map(([fault, code]) =>
     session([resolve(testDll), "--cache-fixture-server", join(root, "fault-cache-" + fault),
@@ -126,6 +146,7 @@ await Promise.all(faultCases.map(([fault, code]) =>
         const failed = await call("public_search", failedSource);
         assert.equal(failed.error, true);
         assert.equal(failed.data.code, code);
+        assert.equal(failed.data.failureKind, fault === "dns" ? "dns-failure" : undefined);
         assertIssueDraft(failed.data.issueDraft, "public_search", failedSource.source, code);
         assert.doesNotMatch(JSON.stringify(failed.data), /SUPPRESSED/);
         if (["401", "403", "429"].includes(fault)) {
@@ -138,10 +159,41 @@ await Promise.all(faultCases.map(([fault, code]) =>
             assert.equal(failed.data.issueDraft.retryAt, null);
             assert.doesNotMatch(failed.data.issueDraft.text, /Yeniden deneme zamanı/);
         }
+        if (fault === "dns") {
+            const fallback = await call("public_search_batch", { searches: [{ ...failedSource, query: "sentetik toplu hata" }, searchArgs] });
+            assert.equal(fallback.data.status, "partial");
+            assert.equal(fallback.data.runs[0].status, "unavailable");
+            assert.equal(fallback.data.runs[0].failureKind, "dns-failure");
+            assert.equal(fallback.data.continuation.deferred[0].failureKind, "dns-failure");
+            assert.equal(fallback.data.runs[1].returned, 2);
+            assert.equal(fallback.data.runs[1].failureKind, undefined);
+        }
         const after = await call("public_search", searchArgs);
         assert.equal(after.error, false);
         assert.equal(after.data.sources.length, 2);
     })));
+
+await session([resolve(testDll), "--cache-fixture-server", join(root, "blocked-batch-cache"),
+    join(root, "blocked-batch-state"), "403"], async call => {
+    const source = { source: "aym-norm", query: "sentetik hata" };
+    const batch = await call("public_search_batch", { searches: [source, searchArgs] });
+    assert.equal(batch.error, false);
+    assert.equal(batch.data.status, "partial");
+    const [blocked, healthy] = batch.data.runs;
+    assert.equal(blocked.status, "blocked");
+    assert.ok(Date.parse(blocked.retryAt) > Date.now());
+    assert.equal(blocked.guidance.action, "browser-link");
+    assert.equal(healthy.status, "ok");
+    assert.equal(healthy.returned, 2);
+    assert.equal(batch.data.continuation.arguments, null);
+    assert.deepEqual(batch.data.continuation.exhausted, [searchArgs.source]);
+    assert.deepEqual(batch.data.continuation.deferred, [
+        { source: source.source, page: 1, status: "blocked", retryAt: blocked.retryAt }
+    ]);
+    const duringWait = await call("public_search", { ...source, query: "sentetik toplu hata" });
+    assert.equal(duringWait.data.code, "rate-limited");
+    assert.equal(duringWait.data.retryAt, blocked.retryAt);
+});
 
 await session([resolve(testDll), "--cache-fixture-server", join(root, "agency-cache"),
     join(root, "agency-state"), "agency"], async call => {
@@ -353,3 +405,90 @@ await session([app, ...allowed], async call => {
 });
 assert.equal(readdirSync(cache).filter(name => name.endsWith(".tmp")).length, 1);
 console.log("Public cache OK · malformed statute and decision isolated · actual MCP restart · metadata only · corrupt and interrupted files · repair · scoped and revocable reference");
+
+await session([resolve(testDll), "--batch-fixture-server", join(root, "batch-budget")], async call => {
+    const searches = ["yargitay", "aym-norm", "danistay"].map(source => ({ source, query: "sentetik" }));
+    searches[0].filters = { court: "3. Daire" };
+    const invalid = await call("public_search_batch", { searches, maxPages: 0 });
+    assert.equal(invalid.data.code, "invalid-parameters");
+
+    const { data, structured, error } = await call("public_search_batch", { searches, maxPages: 2 });
+    assert.equal(error, false);
+    assert.deepEqual(structured, data);
+    assert.equal(data.status, "partial");
+    assert.deepEqual(data.runs.map(({ source, page, status }) => [source, page, status]), [
+        ["yargitay", 1, "page-filter-empty"], ["yargitay", 2, "ok"],
+        ["aym-norm", 1, "rate-limited"], ["danistay", 1, "ok"]
+    ]);
+    assert.ok(Date.parse(data.runs[2].retryAt) > Date.now());
+    assert.deepEqual(data.runs[0].nextSearchArguments, { ...searches[0], page: 2 });
+    assert.deepEqual(data.runs[1].nextSearchArguments, { ...searches[0], page: 3 });
+    assert.equal(data.runs[3].hasMore, false);
+    assert.deepEqual(data.counts, {
+        requestedSources: 3, completedSources: 2, failedSources: 1,
+        returnedRecords: 2, uniqueRecords: 2, mergedRecords: 0
+    });
+    const next = { ...searches[0], page: 3 };
+    assert.deepEqual(data.continuation.arguments, { searches: [next], maxPages: 2 });
+    assert.deepEqual(data.continuation.exhausted, ["danistay"]);
+    assert.deepEqual(data.continuation.deferred, [
+        { source: "aym-norm", page: 1, status: "rate-limited", retryAt: data.runs[2].retryAt }
+    ]);
+
+    const resumed = await call("public_search_batch", data.continuation.arguments);
+    assert.deepEqual(resumed.data.runs.map(({ source, page, status }) => [source, page, status]),
+        [["yargitay", 3, "needs-review"]]);
+    assert.equal(resumed.data.continuation.arguments, null);
+    assert.deepEqual(resumed.data.continuation.approvalArguments, { searches: [next], maxPages: 1 });
+
+    const repeated = await call("public_search_batch", {
+        searches: [{ source: "danistay", query: "tekrar" }], maxPages: 3
+    });
+    assert.equal(repeated.data.status, "partial");
+    assert.deepEqual(repeated.data.runs.map(({ page, status }) => [page, status]), [[1, "ok"], [2, "repeated-page"]]);
+    assert.equal(repeated.data.continuation.arguments, null);
+    assert.deepEqual(repeated.data.continuation.deferred, [
+        { source: "danistay", page: 2, status: "repeated-page", retryAt: null }
+    ]);
+    assert.equal((await call("public_source_list")).error, false);
+});
+console.log("Batch stdio OK · independent hosts overlap · shared host serialized · approved next page · missing approval zero HTTP · Retry-After isolated");
+
+const cancelledBudget = join(root, "cancelled-batch-budget");
+const cancelledJournal = join(cancelledBudget, "network-journal");
+function networkAttempts() {
+    if (!existsSync(cancelledJournal))
+        return [];
+    return readdirSync(cancelledJournal)
+        .filter(name => name.endsWith(".json"))
+        .map(name => JSON.parse(readFileSync(join(cancelledJournal, name), "utf8")));
+}
+async function waitForOutcome(outcome) {
+    const deadline = Date.now() + 5_000;
+    while (Date.now() < deadline) {
+        if (networkAttempts().some(attempt => attempt.outcome === outcome))
+            return;
+        await delay(25);
+    }
+    assert.fail("Missing journal entry: " + outcome);
+}
+await session([resolve(testDll), "--batch-fixture-server", cancelledBudget], async (call, cancel) => {
+    await cancel("public_search_batch", {
+        searches: ["yargitay", "danistay"].map(source => ({ source, query: "sentetik iptal" }))
+    }, () => waitForOutcome("started"));
+    await waitForOutcome("cancelled");
+
+    const after = await call("public_search_batch", {
+        searches: [{ source: "yargitay", query: "sentetik devam" }, { source: "danistay", query: "sentetik boş sonuç" }]
+    });
+    assert.equal(after.error, false);
+    assert.equal(after.data.status, "ok");
+    assert.deepEqual(after.data.runs.map(({ source, status, returned, hasMore }) => [source, status, returned, hasMore]), [
+        ["yargitay", "ok", 1, false], ["danistay", "no-results", 0, false]
+    ]);
+    assert.deepEqual(after.data.continuation.exhausted, ["yargitay", "danistay"]);
+    assert.deepEqual(after.data.continuation.deferred, []);
+    assert.equal(after.data.continuation.arguments, null);
+    assert.deepEqual(networkAttempts().map(attempt => attempt.outcome).sort(), ["cancelled", "succeeded", "succeeded"]);
+});
+console.log("Batch cancellation OK · in-flight request cancelled · queued sibling sends zero HTTP · same-host recovery · genuine empty result");

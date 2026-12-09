@@ -14,6 +14,11 @@ internal static class InfoCuriaClient
 
     internal static bool IsInfoCuriaId(string id) => Regex.IsMatch(id, @"\A(?:" + EcliPattern + "|" + EuCasePattern + @")\z");
 
+    internal static IEnumerable<OfficialPublicDocument> VerifiableDocuments(string identifier, OfficialPublicDocument[] documents) =>
+        documents.Any(item => item.Ecli == identifier && item.Kind != SummaryKind)
+            ? documents.Where(item => item.Kind != SummaryKind)
+            : documents;
+
     internal static string InfoCuriaUrl(string id)
     {
         var key = id.StartsWith("ECLI:", StringComparison.Ordinal) ? "ecli" : "ref";

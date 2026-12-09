@@ -30,7 +30,9 @@ internal static partial class ProcurementDecisionCopyReader
         if (number.Length == 0 || date.Length == 0 || decision.Index + decision.Length == text.Length)
             throw Unrecognized();
 
-        var ikn = TenderReference().Match(text, start, decision.Index - start).Groups[1].Value;
+        var registrations = TenderReference().Matches(text[start..decision.Index]).Select(match => match.Groups[1].Value)
+            .Distinct(StringComparer.Ordinal).Take(2).ToArray();
+        var ikn = registrations is [var registration] ? registration : "";
         var body = text[start..].Trim();
         var document = new OfficialPublicDocument(ResearchMessages.Get(ResearchMessages.ProcurementDecisionTitle),
             DecisionKind, number, Date(date, ["d.M.yyyy"]), "TUR", PreviewCoverage, Preview(body), address);
@@ -45,7 +47,7 @@ internal static partial class ProcurementDecisionCopyReader
             details[ReportedOkasCode] = selection.Code;
             details[ReportedOkasDescription] = selection.Description;
         }
-        return details.Count == 0 ? document : document with { Details = details };
+        return details.Count == 0 ? document : document with { Details = details, NextAction = ProcurementHandoffs.Tender(ikn) };
     }
 
     [GeneratedRegex(@"KAMU\s+İHALE\s+KURULU\s+KARARI", RegexOptions.CultureInvariant, 100)]

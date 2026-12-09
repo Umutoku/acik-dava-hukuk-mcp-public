@@ -3,6 +3,7 @@ namespace AcikDava.HukukMcp;
 internal static class OfficialBudgetHosts
 {
     internal const string Bedesten = "bedesten.adalet.gov.tr";
+    internal const string Yargitay = "karararama-services.yargitay.gov.tr";
     internal const string Mevzuat = "www.mevzuat.gov.tr";
     internal const string ConsumerCouncil = "tuketici.ticaret.gov.tr";
     internal const string MasakPublicDocuments = "ms.hmb.gov.tr";
@@ -75,7 +76,7 @@ internal static class OfficialBudgetHosts
     {
         Bedesten,
         Mevzuat,
-        "karararama-services.yargitay.gov.tr",
+        Yargitay,
         "kyb.uyap.gov.tr",
         Aym,
         AymPolitical,

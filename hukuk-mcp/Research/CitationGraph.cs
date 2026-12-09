@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace AcikDava.HukukMcp;
@@ -63,7 +64,7 @@ internal static class CitationGraph
         if (string.IsNullOrWhiteSpace(from.Body))
             return null;
         var text = Normalize(from.Body);
-        var pattern = LinkPattern(to);
+        var pattern = LinkPattern(from, to);
         if (pattern is null)
             return null;
         try
@@ -77,7 +78,7 @@ internal static class CitationGraph
         }
     }
 
-    private static string? LinkPattern(CitationEvidence to)
+    private static string? LinkPattern(CitationEvidence from, CitationEvidence to)
     {
         if (to.Ecli is { } ecli)
             return Bounded(Regex.Escape(ecli));
@@ -96,7 +97,16 @@ internal static class CitationGraph
             var courtLabel = string.Join(@"[\s.]+", parts.Select(Regex.Escape));
             var docketPattern = NumberLabel(docket, "esas", "e");
             var decisionPattern = NumberLabel(decision, "karar", "k");
-            return Bounded($@"{courtLabel}[^;]{{0,120}}?{docketPattern}[\s,;–-]*{decisionPattern}");
+            var explicitCourt = $@"{courtLabel}[^;]{{0,120}}?{docketPattern}[\s,;–-]*{decisionPattern}";
+            if (from.Source != to.Source || from.Court is not { Length: > 0 } citingCourt ||
+                NormalizeCourt(citingCourt) != NormalizeCourt(court) ||
+                !SearchSourceCards.TryDecisionDate(to.Date, out var date))
+                return Bounded(explicitCourt);
+
+            // Published decisions sometimes identify their own prior ruling by chamber-relative wording.
+            var dateLabel = Regex.Escape(date.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture));
+            var sameChamber = $@"dairece\s+verilen\s+{dateLabel}\s+tarihli\s+ve\s+{docketPattern}[\s,–-]*{decisionPattern}";
+            return Bounded($@"{explicitCourt}|{sameChamber}");
         }
         if (to.Article is not { } address || to.Source is not (LegislativeSources.Law or LegislativeSources.History))
             return null;

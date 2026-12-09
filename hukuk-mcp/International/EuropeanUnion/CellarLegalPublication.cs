@@ -252,6 +252,12 @@ internal static partial class CellarLegalPublication
         return new(LegislationSource + ":" + locator.Celex + ":" + locator.Language,
             LegislationSource, item.Title, item.Item.AbsoluteUri, Publisher, "", locator.Celex,
             item.Date, retrieved, Convert.ToHexStringLower(SHA256.HashData(bytes)),
-            excerpt.ToString().TrimEnd(), "verified-extraction") { Details = details };
+            excerpt.ToString().TrimEnd(), "verified-extraction")
+        {
+            Details = details,
+            NextAction = locator.Version is null
+                ? InstitutionResearchHandoffs.EuTextCitation(locator.Celex, locator.Language, item.Date)
+                : null
+        };
     }
 }

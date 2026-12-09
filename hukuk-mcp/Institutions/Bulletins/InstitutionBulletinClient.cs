@@ -18,9 +18,9 @@ internal sealed class InstitutionBulletinClient(OfficialTransport transport, Tim
         var directory = BulletinSources.Directory(input);
         using var directoryRequest = new HttpRequestMessage(HttpMethod.Get, directory);
         var html = await transport.Fetch(directoryRequest, MaximumIndexBytes, BulletinSources.Html, token, authorize);
-        var selected = BulletinIndex.Read(html, directory, input);
-        if (selected is null)
-            return new SearchPage([], 0, 1, SearchScope: input.Source);
+        var index = BulletinIndex.Read(html, directory, input);
+        if (index.Issue is not { } selected)
+            return new SearchPage([], 0, 1, SearchScope: input.Source, TotalKnown: !index.HasMore, HasMore: index.HasMore);
 
         using var download = new HttpRequestMessage(HttpMethod.Get, selected.Address);
         var bytes = await transport.FetchFollowing(directory, download, MaximumPdfBytes, BulletinSources.Pdf, token);

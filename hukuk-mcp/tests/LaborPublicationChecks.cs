@@ -68,7 +68,10 @@ internal static class LaborPublicationChecks
         var circular = LaborPublicationAddresses.SgkSelected.Single(row => row.Number == "2022/14");
         var markup = LaborPublicationEvidence.Normalize("Sosyal Güvenlik Kurumu Başkanlığı Tarih: 07.07.2022 GENELGE 2022/14");
         if (!LaborPublicationEvidence.VerifyHeader(source, circular, "hash", markup).Verified ||
-            LaborPublicationEvidence.VerifyHeader(source, circular, "hash", "").Verified)
+            LaborPublicationEvidence.VerifyHeader(source, circular, "hash", "") is not
+                { Verified: false, AttachmentVerification: LaborPublicationEvidence.NoHeaderText } ||
+            LaborPublicationEvidence.VerifyHeader(source, circular, "hash", "genelge 2022/14") is not
+                { Verified: false, AttachmentVerification: LaborPublicationEvidence.HeaderIdentityIncomplete })
             throw new Exception("SGK’s scan or matching circular had an incorrect evidence classification.");
         ExpectFailure("identity-unverified", () => LaborPublicationEvidence.VerifyHeader(source, circular, "hash",
             markup.Replace("2022/14", "2022/15", StringComparison.Ordinal)));

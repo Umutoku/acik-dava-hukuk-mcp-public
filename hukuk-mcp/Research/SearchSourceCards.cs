@@ -1,10 +1,13 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 namespace AcikDava.HukukMcp;
 
-internal sealed record SourceObservation(string RequestedSource, SearchDocument Document);
-internal sealed record SearchSourceCard(SearchDocument Document, IReadOnlyList<SourceObservation> Evidence);
+internal sealed record SourceObservation(string RequestedSource, SearchDocument Document,
+    [property: JsonIgnore] StatuteArticle? Article = null);
+internal sealed record SearchSourceCard(SearchDocument Document, IReadOnlyList<SourceObservation> Evidence,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SearchRelevance? Relevance = null);
 
 internal static partial class SearchSourceCards
 {
@@ -12,31 +15,74 @@ internal static partial class SearchSourceCards
 
     internal static IReadOnlyList<SearchSourceCard> Build(IEnumerable<SourceObservation> observations)
     {
-        var groups = new List<List<SourceObservation>>();
+        var groups = new List<List<IndexedObservation>>();
+        var bySourceId = new Dictionary<(string Source, string Id), HashSet<List<IndexedObservation>>>();
+        var byCitation = new Dictionary<DecisionCitation, HashSet<List<IndexedObservation>>>();
         foreach (var item in observations)
         {
-            // A record with missing evidence must not join two groups with conflicting evidence.
-            var matching = groups.Where(group => group.All(member => Equivalent(member.Document, item.Document))).Take(2).ToArray();
-            if (matching.Length == 1)
-                matching[0].Add(item);
-            else
-                groups.Add([item]);
+            var indexed = new IndexedObservation(item, Citation(item.Document));
+            var sourceId = (item.Document.Source, item.Document.Id);
+            IEnumerable<List<IndexedObservation>> candidates = bySourceId.GetValueOrDefault(sourceId) ?? [];
+            if (indexed.Citation is { } citation && byCitation.TryGetValue(citation, out var sameCitation))
+                candidates = candidates.Concat(sameCitation).Distinct();
+
+            var group = UniqueMatch(candidates, indexed);
+            if (group is null)
+            {
+                group = [];
+                groups.Add(group);
+            }
+            group.Add(indexed);
+            Register(bySourceId, sourceId, group);
+            if (indexed.Citation is { } fullCitation)
+                Register(byCitation, fullCitation, group);
         }
-        return groups.Select(group => new SearchSourceCard(
-            group.Select(item => item.Document).FirstOrDefault(document => DecisionReadRequest.IsBedestenId(document.Id)) ?? group[0].Document,
-            group)).ToArray();
+        return groups.Select(CreateCard).ToArray();
     }
 
-    private static bool Equivalent(SearchDocument first, SearchDocument second)
+    private static List<IndexedObservation>? UniqueMatch(IEnumerable<List<IndexedObservation>> candidates, IndexedObservation observation)
     {
+        List<IndexedObservation>? match = null;
+        foreach (var candidate in candidates)
+        {
+            if (!candidate.All(member => Equivalent(member, observation)))
+                continue;
+            // Incomplete evidence may match multiple conflicting groups.
+            if (match is not null)
+                return null;
+            match = candidate;
+        }
+        return match;
+    }
+
+    private static void Register<TKey>(Dictionary<TKey, HashSet<List<IndexedObservation>>> index,
+        TKey key, List<IndexedObservation> group) where TKey : notnull
+    {
+        if (!index.TryGetValue(key, out var matches))
+        {
+            matches = [];
+            index.Add(key, matches);
+        }
+        matches.Add(group);
+    }
+
+    private static SearchSourceCard CreateCard(List<IndexedObservation> group)
+    {
+        var evidence = group.Select(item => item.Observation).ToArray();
+        var preferred = evidence.FirstOrDefault(item => DecisionReadRequest.IsBedestenId(item.Document.Id));
+        return new((preferred ?? evidence[0]).Document, evidence);
+    }
+
+    private static bool Equivalent(IndexedObservation left, IndexedObservation right)
+    {
+        var first = left.Observation.Document;
+        var second = right.Observation.Document;
         if (first.Sha256.Length > 0 && second.Sha256.Length > 0 &&
             !first.Sha256.Equals(second.Sha256, StringComparison.OrdinalIgnoreCase))
             return false;
-        var firstCitation = Citation(first);
-        var secondCitation = Citation(second);
         if (first.Source == second.Source && first.Id == second.Id)
-            return firstCitation is null || secondCitation is null || firstCitation == secondCitation;
-        return firstCitation is not null && firstCitation == secondCitation;
+            return left.Citation is null || right.Citation is null || left.Citation == right.Citation;
+        return left.Citation is not null && left.Citation == right.Citation;
     }
 
     private static DecisionCitation? Citation(SearchDocument document)
@@ -58,6 +104,7 @@ internal static partial class SearchSourceCards
     }
 
     private sealed record DecisionCitation(string Family, string Court, string Docket, string Decision, DateOnly Date);
+    private sealed record IndexedObservation(SourceObservation Observation, DecisionCitation? Citation);
 
     internal static bool TryDecisionDate(string value, out DateOnly date) =>
         DateOnly.TryParseExact(value, DateFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out date);

@@ -18,6 +18,8 @@ internal static class ApplicationStartup
         TedCpvPreview.Command => Task.FromResult(TedCpvPreview.Run(args, Console.Out, Console.Error)),
         OkasDictionaryPreview.Command => Task.FromResult(OkasDictionaryPreview.Run(args, Console.Out, Console.Error)),
         DirectProcurementPdfPreview.Command => Task.FromResult(DirectProcurementPdfPreview.Run(args, Console.Out, Console.Error)),
+        DenizliTenderNoticePreview.Command => Task.FromResult(DenizliTenderNoticePreview.Run(args, Console.Out, Console.Error)),
+        CesmeTenderNoticePreview.Command => Task.FromResult(CesmeTenderNoticePreview.Run(args, Console.Out, Console.Error)),
         UyapSaleNoticePreview.Command => Task.FromResult(UyapSaleNoticePreview.Run(args, Console.Out, Console.Error)),
         YokThesisPdfCommand.Command or CompetitionOpenDataset.RefreshCommand or StatuteHistoryCorpus.Command =>
             PublicMaintenanceCommands.Run(args),

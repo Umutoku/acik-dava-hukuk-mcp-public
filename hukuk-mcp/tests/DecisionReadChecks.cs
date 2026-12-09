@@ -65,6 +65,61 @@ internal static class DecisionReadChecks
         Console.WriteLine("Read OK · search and exact approval · shared host limit · paging · HTML and footer exclusion");
 
         await CourtDecisionIdentity(directory, clock);
+        await ApprovedBedestenReference(directory, clock);
+    }
+
+    private static async Task ApprovedBedestenReference(string directory, ManualClock clock)
+    {
+        const string id = "bedesten:123";
+        const string date = "2024-11-28";
+        const string approvalJson = """
+            {"id":"bedesten:123","court":"3. Hukuk Dairesi","esasNo":"2024/257","kararNo":"2024/3926","date":"2024-11-28"}
+            """;
+        var path = Path.Combine(directory, "bedesten-reference");
+        var options = ResearchMcpOptions.Parse(["--state-directory", path, BedestenReferenceApproval.Flag, approvalJson]);
+        var approval = options.BedestenReferences.Single();
+        var handler = new StubHandler(request =>
+        {
+            var address = request.RequestUri!;
+            if (address.Host != OfficialBudgetHosts.Bedesten || address.AbsolutePath != "/emsal-karar/getDocumentContent")
+                throw new Exception("The direct reference used a route outside Bedesten.");
+
+            const string text = """
+                <p>3. Hukuk Dairesi&nbsp;&nbsp; 2024/257 E. , 2024/3926 K.</p>
+                <div>"İçtihat Metni"</div><p>Kira bedelinin tespiti konusundaki temyiz istemi incelendi.</p>
+                <p>28.11.2024 tarihinde oy birliğiyle karar verildi.</p>
+                """;
+            var payload = JsonSerializer.Serialize(new
+            {
+                data = new { content = Convert.ToBase64String(Encoding.UTF8.GetBytes(text)), mimeType = "text/html" }
+            });
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(payload, Encoding.UTF8, "application/json")
+            };
+        });
+        using var http = new HttpClient(handler);
+        var transport = new OfficialTransport(http, new RequestBudget(path, clock), clock);
+        var official = new OfficialDecisionClient(transport, clock);
+        var search = new PublicSearch(new OfficialSearchClient(transport, clock), [], clock);
+        var reader = new PublicDecisionReader(official, search, [], approvedReferences: [approval]);
+        await ExpectFailure(reader, new("bedesten:124", 0), "needs-review");
+        await ExpectFailure(reader, new(id, 1), "invalid-parameters");
+        if (handler.Calls != 0) throw new Exception("Out-of-scope reference dispatched a request.");
+
+        var first = await Call(reader, new(id, 0));
+        var same = await Call(reader, new(id, 0));
+        if (handler.Calls != 1 || first.GetRawText() != same.GetRawText() ||
+            first.GetProperty("source").GetProperty("url").GetString() != BedestenSource.DecisionPortal + "123" ||
+            first.GetProperty("citationVerifyArguments").GetProperty("claims")[0].GetProperty("date").GetString() != date)
+            throw new Exception("Approved reference did not return anchored court and citation evidence.");
+
+        clock.Now += RequestBudget.MinimumInterval;
+        var wrongDate = new PublicDecisionReader(official, search, [], approvedReferences: [approval with { Date = "2024-11-29" }]);
+        await ExpectFailure(wrongDate, new(id, 0), "identity-unverified");
+        await ExpectFailure(wrongDate, new(id, 0), "needs-review");
+        if (handler.Calls != 2) throw new Exception("A failed decision identity was cached or its approval was reused.");
+        Console.WriteLine("Bedesten reference OK · exact local scope, official heading and date, bounded transport, verified citation handoff");
     }
 
     private static async Task<JsonElement> Call(PublicDecisionReader reader, DecisionReadRequest request) =>
@@ -94,7 +149,7 @@ internal static class DecisionReadChecks
         var privateApplication = true;
         var handler = new StubHandler(request =>
         {
-            clock.Now += RequestBudget.MinimumInterval;
+            clock.Now += RequestBudget.IntervalFor(request.RequestUri!.Host);
             object payload = request.RequestUri?.AbsolutePath switch
             {
                 "/api/kararlar/karar/" + selected => new

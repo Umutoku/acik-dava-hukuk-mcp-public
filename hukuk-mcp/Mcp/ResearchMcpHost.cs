@@ -27,7 +27,8 @@ internal static class ResearchMcpHost
             new PublicSearch(new OfficialSearchClient(transport, clock, new CompetitionOpenDataset(options.StateDirectory, clock)),
                 options.SearchApprovals, clock, publicCache);
         var reader = transport is null || search is null ? null :
-            new PublicDecisionReader(new OfficialDecisionClient(transport, clock), search, options.ReadApprovals, publicCache);
+            new PublicDecisionReader(new OfficialDecisionClient(transport, clock), search, options.ReadApprovals,
+                publicCache, options.BedestenReferences);
         var institutionReader = transport is null ? null : new InstitutionReader(transport, clock, options.InstitutionApprovals, publicCache);
         var publicIndex = options.PublicManifest is null ? null : new LocalSearchIndex(options.PublicManifest, LocalCorpus.Public);
         var tradeRegistry = options.TradeRegistryApproval is null ? null : new TradeRegistryGazetteTools(options.TradeRegistryApproval, clock);
@@ -36,7 +37,8 @@ internal static class ResearchMcpHost
         using var stdout = Console.OpenStandardOutput();
         await using var server = McpServer.Create(
             new StreamServerTransport(stdin, stdout, AppInfo.PublicMcpName),
-            PublicCatalogServer.CreateOptions(search, reader, institutionReader, publicIndex, new(publicCache, options.ReferenceApproval, clock), tradeRegistry));
+            PublicCatalogServer.CreateOptions(search, reader, institutionReader, publicIndex, new(publicCache, options.ReferenceApproval, clock),
+                tradeRegistry, options.InteractivePublicApproval));
 
         await server.RunAsync();
         return 0;

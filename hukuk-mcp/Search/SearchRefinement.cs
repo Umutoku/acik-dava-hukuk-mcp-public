@@ -10,8 +10,11 @@ internal static class SearchRefinement
     private static readonly CompareInfo Turkish = CultureInfo.GetCultureInfo("tr-TR").CompareInfo;
     private static readonly Regex Spaces = new(@"\s+", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
 
-    internal static object Preview(SearchBatchInput batch)
+    internal static object Preview(SearchBatchInput batch, OfficialSourceGuidance? guidance = null)
     {
+        if (batch.Mode == SearchBatchInput.ExpandMode)
+            return SearchExpansion.Preview(batch, guidance);
+
         var changes = batch.Searches.Select(before =>
         {
             var after = Refine(before, batch.Focus, batch.Mode);
@@ -26,13 +29,13 @@ internal static class SearchRefinement
             {
                 before = SearchBatchInput.ToWire(change.Before), after = SearchBatchInput.ToWire(change.After), change.Changed
             }),
-            arguments = new { searches = changes.Select(change => SearchBatchInput.ToWire(change.After)) },
+            arguments = SearchBatchInput.ToBatchWire(changes.Select(change => change.After), batch.MaxPages),
             localApprovalArgs = changes.Where(change => change.Changed)
                 .SelectMany(change => new[] { ApprovalFlag, SearchBatchInput.ToWire(change.After).GetRawText() })
         };
     }
 
-    private static SearchRequest Refine(SearchRequest before, string? focus, string mode)
+    internal static SearchRequest Refine(SearchRequest before, string? focus, string mode)
     {
         SearchRequest candidate;
         if (BulletinSources.Supports(before.Source))

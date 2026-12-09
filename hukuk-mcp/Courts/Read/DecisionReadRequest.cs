@@ -4,6 +4,8 @@ namespace AcikDava.HukukMcp;
 
 internal sealed record DecisionReadRequest(string Id, int Offset)
 {
+    internal const string ApprovalFlag = "--approve-read";
+
     internal static bool ValidId(string? value) => value is not null && SourceOf(value) is not null;
 
     internal static bool IsBedestenId(string? value) => value is not null && SourceOf(value) == BedestenSource.Id;

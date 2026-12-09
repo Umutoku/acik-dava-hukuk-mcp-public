@@ -2,6 +2,14 @@ namespace AcikDava.HukukMcp;
 
 internal sealed class OfficialDecisionClient(OfficialTransport transport, TimeProvider clock)
 {
+    internal async Task<SearchDocument> ReadReference(BedestenReferenceApproval reference, Action authorize,
+        CancellationToken token)
+    {
+        var document = await Read(reference.Document(clock.GetUtcNow()), authorize, token);
+        BedestenDecisionEvidence.VerifyReference(document);
+        return document with { Details = new Dictionary<string, string> { ["identityVerification"] = "official-decision-text" } };
+    }
+
     internal Task<SearchDocument> Read(SearchDocument source, Action authorize, CancellationToken token) =>
         DecisionReadRequest.SourceOf(source.Id) switch
         {

@@ -118,7 +118,7 @@ internal static class CourtPortalChecks
             decision is not { EsasNo: "2025/42", KararNo: "2026/7" })
             throw new InvalidOperationException("Direct Yargıtay response lost the verified decision or citation.");
 
-        clock.Now += RequestBudget.MinimumInterval;
+        clock.Now += RequestBudget.IntervalFor(OfficialBudgetHosts.Yargitay);
         try
         {
             await client.Search(query with { Page = 2 }, () => { }, CancellationToken.None);

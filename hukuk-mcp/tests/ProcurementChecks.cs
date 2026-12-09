@@ -34,7 +34,7 @@ internal static class ProcurementChecks
             {
                 if (body.RootElement.GetProperty("iknSayi").GetInt32() != 1621650)
                     throw new Exception("Wrong public tender identifier.");
-                clock.Now += RequestBudget.MinimumInterval;
+                clock.Now += RequestBudget.IntervalFor(ProcurementSources.PortalHost);
                 response = """{"totalCount":1,"list":[{"id":42,"ikn":"2026/1621650","ihaleAdi":"Örnek ihale"}]}""";
             }
             else if (message.RequestUri?.AbsoluteUri == ProcurementSources.NoticeService)
@@ -53,9 +53,10 @@ internal static class ProcurementChecks
         using var http = new HttpClient(handler);
         var client = new OfficialSearchClient(new OfficialTransport(http, new RequestBudget(directory, clock), clock), clock);
         var board = await client.Search(new(ProcurementSources.Decisions, "2026/UM.IV-2866", 1, new()), () => { }, CancellationToken.None);
-        if (board.Documents.Single().KararNo != "2026/UM.IV-2866")
+        if (board.Documents.Single() is not { KararNo: "2026/UM.IV-2866", NextAction: { } tenderAction } ||
+            SearchRequest.Parse(tenderAction.Arguments) is not { Source: ProcurementSources.Tenders, Query: "edevlet: 2026/1621650" })
             throw new Exception("Board citation was not parsed.");
-        clock.Now += RequestBudget.MinimumInterval;
+        clock.Now += RequestBudget.IntervalFor(ProcurementSources.PortalHost);
         var notice = await client.Search(new(ProcurementSources.Tenders, "2026/1621650", 1, new()), () => { }, CancellationToken.None);
         if (notice.Documents.Single().Details?["noticeId"] != "7" || handler.Calls != 3)
             throw new Exception("Initial notice must be kept separate from outcome.");
@@ -88,7 +89,10 @@ internal static class ProcurementChecks
         var notice = result.Documents.Single();
         if (result.TotalKnown || result.SearchScope != BulletinArchiveReader.PartialScope ||
             notice.Details?["noticeType"] != BulletinNoticeClassifier.Unverified ||
-            notice.Details?["bulletinSection"] != "ilan" || notice.Details["matchPage"] != "2" || notice.EsasNo != ikn)
+            notice.Details?["bulletinSection"] != "ilan" || notice.Details["matchPage"] != "2" || notice.EsasNo != ikn ||
+            notice.NextAction is not { Tool: LocalSearchRequest.Tool } action ||
+            LocalSearchRequest.Parse(action.Arguments) is not { Mode: LocalSearchRequest.Exact, Sha256: { } digest, Page: 2 } ||
+            digest != notice.Sha256)
             throw new Exception("A capped outcome document hid the verified notice.");
 
         try

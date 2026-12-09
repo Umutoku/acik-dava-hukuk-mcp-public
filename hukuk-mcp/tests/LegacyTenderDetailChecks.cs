@@ -45,7 +45,9 @@ internal static class LegacyTenderDetailChecks
         if (record.EsasNo != Registration || record.Title != "Örnek kamu alımı" || record.DecisionDate.Length != 0 ||
             record.State != "metadata" || record.Url != expectedUri || record.Details is not { } details ||
             details["tenderApprovalDate"] != "2026-11-12" || details["okas"] != "60170000" ||
-            details["initialNoticeDates"] != "2026-11-18" || details.ContainsKey("noticeDate"))
+            details["initialNoticeDates"] != "2026-11-18" || details.ContainsKey("noticeDate") ||
+            record.NextAction is not { Tool: LocalSearchRequest.Tool } action ||
+            LocalSearchRequest.Parse(action.Arguments).SourceLabel != "Kamu İhale Bülteni 2026-11-18")
             throw new InvalidOperationException("Legacy tender evidence and the limits of that evidence must match the published summary.");
 
         await ExpectChanged(Fixture.Replace(Registration, "2026/789000", StringComparison.Ordinal), locator);

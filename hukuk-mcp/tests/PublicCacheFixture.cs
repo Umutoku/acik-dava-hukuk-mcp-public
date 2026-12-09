@@ -151,6 +151,8 @@ internal static class PublicCacheFixture
 
     private static HttpResponseMessage Fault(string? fault)
     {
+        if (fault == "dns")
+            throw new HttpRequestException(HttpRequestError.NameResolutionError, ErrorSentinel);
         if (fault == "tls")
             throw new HttpRequestException(ErrorSentinel, new AuthenticationException(ErrorSentinel));
         if (fault == "timeout")

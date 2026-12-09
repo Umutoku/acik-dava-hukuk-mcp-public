@@ -1,5 +1,7 @@
 # Açık Dava Hukuk MCP
 
+[Türkçe hızlı başlangıç, onay ve örnek sorular](KULLANIM.md)
+
 Bağımsız yerel stdio uygulaması. .NET 10 ve resmî Model Context Protocol C# SDK 2.3.1 kullanır. Açık Dava masaüstü kurulumuna ihtiyaç duymaz. `public_source_list` ağsız katalog, `public_search` onaylı Bedesten ve Mevzuat araması, `public_read` onaylı Bedesten karar metni sağlar.
 
 Proje derleme sırasında bu klasörün bir üstündeki `resmi-kaynak-katalogu.json` ve `mcp-arac-sozlesmeleri.json` dosyalarını gömer. Kaynağı taşırken ikisini proje diziniyle birlikte koruyun.
@@ -50,18 +52,18 @@ Stdio istemcisinde komut olarak `dotnet`, tek argüman olarak derlenen `HukukMcp
 
 ## Yerel paket kurulumu
 
-Yerel 0.1.0 çıktıları `paketler` klasöründedir. Windows x64 için `win-x64/HukukMcp.exe` dosyası .NET 10.0.15 çalışma zamanını içerir. Dosyayı seçtiğiniz yerel klasöre kopyalayın. MCP istemcisinin `command` alanına EXE’nin mutlak yolunu ve gerekiyorsa onay argümanlarını verin. `--version` sürümü gösterir. Kaldırmak için MCP oturumunu kapatıp kopyaladığınız EXE’yi silin. [Microsoft tek dosyalı dağıtım](https://learn.microsoft.com/en-us/dotnet/core/deploying/single-file/overview)
+Yerel 0.2.0 çıktıları `paketler` klasöründedir. Windows x64 için `win-x64/HukukMcp.exe` dosyası .NET 10.0.15 çalışma zamanını içerir. Dosyayı seçtiğiniz yerel klasöre kopyalayın. MCP istemcisinin `command` alanına EXE’nin mutlak yolunu ve gerekiyorsa onay argümanlarını verin. `--version` sürümü gösterir. Kaldırmak için MCP oturumunu kapatıp kopyaladığınız EXE’yi silin. [Microsoft tek dosyalı dağıtım](https://learn.microsoft.com/en-us/dotnet/core/deploying/single-file/overview)
 
 Yerel NuGet aracı için .NET 10 SDK ve çalışma zamanı gerekir. `NuGet.offline.config`, paket klasöründeki `nuget` dizinini tek kaynak olarak seçer. Proje klasöründe yerel araç bildirimi oluşturup aşağıdaki komutları çalıştırın. `$sourceConfig` paket klasöründeki yapılandırmanın mutlak yoludur. [Microsoft yerel araç kurulumu](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-tool-install)
 
 ~~~powershell
 dotnet new tool-manifest
-dotnet tool install AcikDava.HukukMcp --local --version 0.1.0 --configfile $sourceConfig
+dotnet tool install AcikDava.HukukMcp --local --version 0.2.0 --configfile $sourceConfig
 dotnet tool run acik-dava-hukuk -- --version
 dotnet tool uninstall AcikDava.HukukMcp --local
 ~~~
 
-Yerel manifestle MCP başlatırken `dotnet` komutunun argümanları `["tool","run","acik-dava-hukuk","--"]` olur ve çalışma dizini manifestin bulunduğu projedir. Çalışma dizini ayarı sunmayan istemcilerde `dotnet tool install AcikDava.HukukMcp --tool-path C:/HukukMcp/arac --version 0.1.0 --configfile $sourceConfig` ile kurup aynı dizindeki `acik-dava-hukuk.exe` yolunu kullanın. Kaldırma komutu `dotnet tool uninstall AcikDava.HukukMcp --tool-path C:/HukukMcp/arac` olur. [Microsoft araç kaldırma](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-tool-uninstall)
+Yerel manifestle MCP başlatırken `dotnet` komutunun argümanları `["tool","run","acik-dava-hukuk","--"]` olur ve çalışma dizini manifestin bulunduğu projedir. Çalışma dizini ayarı sunmayan istemcilerde `dotnet tool install AcikDava.HukukMcp --tool-path C:/HukukMcp/arac --version 0.2.0 --configfile $sourceConfig` ile kurup aynı dizindeki `acik-dava-hukuk.exe` yolunu kullanın. Kaldırma komutu `dotnet tool uninstall AcikDava.HukukMcp --tool-path C:/HukukMcp/arac` olur. [Microsoft araç kaldırma](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-tool-uninstall)
 
 Paket sürümü, doğrudan ve dolaylı bağımlılıklar, SHA-256 dosya özetleri ve çalışma zamanı lisansları paket klasöründedir. `Build-LocalPackages.ps1` kilitli bağımlılıklarla iki çıktıyı yeniden üretir. `Test-WindowsPackages.ps1` yeni bir çalışma dizini ve ayrı NuGet önbelleği kullanarak çevrimdışı kurulum ile stdio kabulünü tekrarlar. Test için `tests/HukukMcp.Tests.csproj` derleme klasörünü ve paket klasörünü hedef Windows ortamına aktarın. `-ClientAssembly` argümanında test DLL’sinin, `-PackageDirectory` argümanında paket klasörünün yolunu verin.
 
@@ -85,7 +87,7 @@ Canlı sorgu açarken MCP sunucu argümanlarına, DLL yolunun ardından, ortak y
 
 İstemci `public_search` çağrısını aynı kaynak, sorgu, sayfa ve filtrelerle gönderir. Her `--approve-search` bir dış istek yetkisi verir. Aynı oturumda on dakika süreyle onaylı tekrarlar bellekteki sayfayı kullanabilir. Ayrı filtrelerle verilen onaylar aynı kaynak/sorgu/sayfa yanıtını paylaşabilir. Kalıcı istemci profiline geçici izin eklemek, profil her başlatıldığında o izni yeniden verir. Yalnız kamu sorguları girin.
 
-Aynı makinedeki MCP istemcileri aynı yerel `--state-directory` yolunu kullandığında her resmî alan adının kilidi ve bekleme zamanı süreçler arasında korunur. Hedef başına tek etkin istek ve başlangıçlar arasında en az dört saniye uygulanır. Her alan adı kendi bütçesiyle ilerler. Geliştirme denemeleri ayrı yerel durum dizini kullanır ve resmî kaynağın `Retry-After` süresini uygular.
+Aynı makinedeki MCP istemcileri aynı yerel `--state-directory` yolunu kullandığında her resmî alan adının kilidi ve bekleme zamanı süreçler arasında korunur. Hedef başına tek etkin istek vardır. İstek başlangıçları arasında en az iki saniye, doğrudan Yargıtay servisi, EKAP, EKAP v2 ve e-Devlet için en az dört saniye beklenir. Her alan adı kendi bütçesiyle ilerler. Geliştirme denemeleri ayrı yerel durum dizini kullanır ve resmî kaynağın `Retry-After` süresini uygular.
 
 Kamu ağ günlüğü aynı dizindeki `network-journal` alt klasöründe tutulur. Her HTTP denemesi için bir JSON dosyası UTC başlangıç zamanı, resmî alan adı, HTTP yöntemi, sonuç ve varsa sayısal durum kodunu içerir. URL yolu, sorgu, istek ve yanıt gövdesi, başlıklar, belge kimlikleri ve hata metinleri yazılmaz. Özel kasa ve alıntı profilleri ağ günlüğünü kullanmaz. Başlangıç kaydı yazılamazsa istek gönderilmez. İşlem kesilirse veya sonuç kaydı yazılamazsa mevcut kayıt `started` durumunda kalabilir.
 
@@ -278,6 +280,16 @@ acik-dava-hukuk ekap-direct-procurement-preview --approve-pdf 'C:\Hukuk\ekap-duy
 acik-dava-hukuk ekap-direct-procurement-preview --approve-pdf 'C:\Hukuk\ekap-sonuc.pdf' --dtn 24DT1269314
 ~~~
 
+### Yerel Denizli Büyükşehir Belediyesi ihale ilanı
+
+`denizli-tender-notice-preview` tarayıcıdan HTML olarak kaydettiğiniz bir Denizli Büyükşehir Belediyesi hizmet alımı ilanını açar. Tam İKN’yi denetler ve ihale saatiyle son teklif saatini ayrı alanlarda döndürür. Son teklif zamanı, açıkça yazılmış bir tarih alanından ya da tekliflerin ihale saatine kadar gönderileceğini belirten maddeden alınır. Bu kanıt eksikse `submissionDeadlineLocal` ve `submissionDeadlineEvidence` alanları `null` döner.
+
+Komut seçtiğiniz dosyanın SHA-256 özetini ve verdiğiniz resmî ilan bağlantısını döndürür. Çevrimdışı çalışır ve ilan gövdesini çıktıdan çıkarır. Bu komut tekil Denizli hizmet alımı ilanı içindir. [Doğrulanan resmî ilan](https://www.denizli.bel.tr/haber-detay-25740?tip=ihale)
+
+~~~powershell
+acik-dava-hukuk denizli-tender-notice-preview --approve-html 'C:\Hukuk\denizli-ihale.html' --source-url 'https://www.denizli.bel.tr/haber-detay-25740?tip=ihale' --ikn 2026/2311312
+~~~
+
 ### Yerel İtalya Anayasa Mahkemesi ECLI
 
 `italy-ecli-preview` kullanıcının seçtiği resmî dönem arşivi ya da tek yıllık ZIP içinden tam ECLI ile karar künyesini seçer. Arşiv diske açılmaz. Çıktı karar ve kaleme bırakılma tarihlerini, yıllık XML SHA-256 özetini, resmî bağlantıyı ve varsa yayımcının tarih çelişkisini içerir. Komut karar gövdesini döndürmez. [Açık veri ve CC BY-SA 3.0 koşulları](https://dati.cortecostituzionale.it/Scarica_i_dati/Scarica_i_dati)
@@ -310,6 +322,8 @@ TOBB portalındaki ücretsiz gazete görüntülemesi oturum gerektirir. Kullanı
 Yargıtay portalı için `yargitay-portal`, Danıştay portalı için `danistay-portal`, UYAP Emsal için `uyap-emsal`, Kanun Yararına Bozma için `kyb` kullanın. `yargitay` ve `danistay` Bedesten arama kapsamları olarak kullanılabilir. Yargıtay, Danıştay ve UYAP Emsal’de esas/karar numarası ve tarih aralığı sunucuya gönderilir. Danıştay ve UYAP Emsal ortak Bedesten form servisinin ilk sonuç kümesini getirir. Daire filtresi dönen sayfada doğrulanır. Yargıtay portalı ve KYB sayfalama destekler. KYB formu ile sonuç listesi iki bütçeli istektir. Portal doğrulama isterse işlem durur.
 
 `public_read` için aramada çıkan tam kimliği `--approve-read` ile ayrıca onaylayın ve yeni oturumun ilk aramasında seçili kararı tekrar görüntüleyin. Yargıtay kendi tekil karar servisini, Danıştay ve UYAP Emsal ortak Bedesten karar servisini, AYM kendi kamu karar servisini kullanır. Araç aramada gösterilen künye ile gelen kararın kimliğini karşılaştırır. Kimlik veya kaynak yanıtı doğrulanamazsa yapılandırılmış hata ve resmî bağlantı döner. `node test-live-read.mjs ASSEMBLY STATE_DIRECTORY [source ...]` seçili kamu kararlarını dener.
+
+Kullanıcının elinde resmî Bedesten bağlantısı ve tam künye varsa `--approve-bedesten-reference` ile tam `id`, `court`, `esasNo`, `kararNo` ve ISO `date` taşıyan tek bir JSON argümanı verebilir. `public_read` yalnız bu kimliği Bedesten üzerinden okur. Asıl metindeki karar başlığı ve hüküm tarihi onaylı künye ile eşleşirse metin ve atıf girdisi döner. Kaynak başına bekleme süresi bu çağrıda da geçerlidir.
 
 Stdio kabul testini proje dizininde `node test-stdio.mjs` ile çalıştırabilirsiniz. Node.js yalnız test için gerekir. Farklı bir derleme konumu kullanıyorsanız DLL yolunu teste tek argüman olarak verin.
 
@@ -402,7 +416,19 @@ SPK yıllık dizininde `page` portalın dizin sayfasını seçer. Reklam Kurulu 
 
 ### Çok kaynaklı arama ve yeniden arama
 
-`public_search_batch` en çok beş farklı kaynak için `searches` dizisi alır. Her eleman tekli `public_search` ile aynı kaynak, sorgu, sayfa ve filtre sözleşmesini kullanır. Her kaynağın onayı ayrı değerlendirilir. Kaynak çağrıları sıralıdır. Yalnız hedef alan adının kalan kısa istek aralığı varsa beklenir. Önbellekteki tekrarlar kendi kaynağında ağsız döner. Tarayıcı yoluna yönlendirilen bir kaynak kendi satırında `manual-source` döndürür ve diğer kaynaklar işlenir.
+Bir soruyu birkaç farklı ifadeyle araştırmak için `public_search_refine` aracına `"mode":"expand"` verin. İsteğe bağlı `topics` her turda ayrıca aranacak ifadeleri belirtir. Yanıttaki `arguments` ilk arama, `rounds[].arguments` ek arama çağrılarıdır. Yeni sorgu ilk sayfadan başlar. Esas/karar filtreleri, kesin mevzuat ve ihale kimlikleri korunur. İncelediğiniz turları aynı süreçte onaylamak için `--approve-search-batch` seçeneğini her tur için ayrı ayrı kullanabilirsiniz.
+
+Bir toplu aramanın `continuation.arguments` alanı, devam sayfası olan kaynakların hazır `public_search_batch` girdisidir. Tamamlanan kaynaklar `exhausted` alanındadır. Yeni bir sayfa için izin eksikse araç `continuation.approvalArguments` ile onaylanacak kesin sayfayı gösterir. Kaynak beklemesi, tarayıcı erişimi ve yinelenen sayfa `deferred` altında görünür. Bu durumlardaki kaynaklar devam çağrısına otomatik eklenmez.
+
+Sonuçsuz biten bir kaynak için `refinement`, aynı filtrelerle güvenli bir yeni ifade bulursa önceki ve yeni sorguyu verir. Sayfalama devam ediyorsa sıradaki sayfayı kullanın. `refinement.arguments` önceden onaylanmış yeni sorguları taşır. `refinement.approvalArguments` için ayrı onay gerekir. İsterseniz toplu aramada `"autoRefine":true` verin. MCP aynen önceden onaylanmış yeni sorguları ilk sayfada bir kez çalıştırır ve sonucu `refinement.executed` altında gösterir. Yayımcının bekleme süresi ve kaynak başına istek aralığı ek turda da geçerlidir.
+
+Araştırmaya hangi kaynaklardan başlayacağınızı bilmiyorsanız, `public_source_list` aracına `{"query":"Yargıtay kira bedeli"}` verin. İsterseniz `intent` ile araştırma alanını belirtin. Bu çağrı ağ kullanmaz. Öneride her kaynağın kapsamı, filtreleri ve erişim biçimi görünür. `arguments` varsa yerel onayla `public_search_batch` girdisi olarak kullanılabilir. Kimlik, yerel belge veya tarayıcı gerektiren rotalar ayrıca gösterilir. Aracı boş çağırmak tam kataloğu getirir.
+
+Arama, toplu arama, sorgu önizlemesi, karar okuma, kurum künyesi ve atıf doğrulama yanıtları MCP istemcisine `structuredContent` ile sunulur. Metin bloğu aynı JSON verisini içerir. `nextSearchArguments` doğrudan `public_search` girdisidir. Bir kayıtta `nextAction` varsa `tool`, `arguments` ve `coverage` alanları sonraki adımı ve sunabileceği kanıtı gösterir. `approvalFlag` ve `approvalArguments` gerekli yerel onayın kapsamını belirtir. Yerel belge yolu kullanıcı tarafından seçilir.
+
+`public_search_batch` en çok on iki farklı kaynak için `searches` dizisi alır. Her eleman tekli `public_search` ile aynı kaynak, sorgu, başlangıç sayfası ve filtre sözleşmesini kullanır. Farklı alan adları paralel ilerler. Aynı alan adına giden çağrılar sıraya girer ve o alan adının kalıcı hız sınırına uyar. `Retry-After`, erişim kısıtı ve tarayıcı yönlendirmesi ilgili kaynak için döner. Önbellekteki tekrarlar ağsızdır.
+
+`maxPages` her kaynak için başlangıç sayfası dahil aranabilecek sayfa sayısıdır. Varsayılanı 1, üst sınırı 10’dur. Örneğin `"maxPages": 3` ile arama, kaynak `hasMore` bildirdikçe en çok üç sayfa ilerler. İlk sayfada yerel filtreye uyan kayıt olmasa da devam sinyali değerlendirilir. Sayfaları ayrı ayrı `--approve-search` ile veya başlangıçta `--approve-search-batch` seçeneğine aynı toplu arama JSON’unu vererek birlikte onaylayabilirsin. Onay her sayfada kaynak, sorgu ve filtreyle eşleşir. Tarayıcıya yönlendirilen kaynak için ağ onayı gerekmez. Onaysız sayfa ağ isteği çıkarmadan `needs-review` döner. `runs` her denenen sayfayı kaynak ve sayfa sırasıyla gösterir, `cards` bütün başarılı sayfalardaki kayıtları tekilleştirir.
 
 NORMLEX (`ilo`), WIPO Lex (`wipo-lex`) ve Congress.gov (`congress-bills`) sorguları resmî tarayıcı bağlantısı ve kullanım açıklaması döndürür. Türkiye ILO yürürlük listesi için `ilo-tr-ministry`, seçili BM tescilleri için `ilo-unts`, ABD teklif durumu için `govinfo-bill-status` ayrı onayla kullanılabilir.
 
@@ -426,9 +452,15 @@ Toplu aramanın `runs` alanı kaynak bazında sonuç, upstream toplam, sayfa, ö
 
 `node test-live-research.mjs ASSEMBLY STATE_DIRECTORY` canlı toplu aramayı, ağsız önizlemeyi, yeni onay kontrolünü ve önbellek tekrarını sınar.
 
+`node test-adaptive-search.mjs TEST_DLL` otomatik ek turu, onay sınırını ve tek tur davranışını sentetik yanıtlarla sınar. `node test-live-adaptive-search.mjs APP_DLL STATE_DIRECTORY` resmî TSPB arşivinde aynı akışı iki onaylı HTTPS isteğiyle doğrular.
+
 ### Atıf doğrulama
 
-`public_citation_verify` tek çağrıda en çok altı künye alır. `decision` için aynı oturumda `public_search` ile bulunan Bedesten kimliği ve `--approve-read` gerekir. Sonuç künyesindeki daire, esas, karar ve ISO tarih gönderilir. `statute` için `--approve-search` ile tam kanun/madde sorgusu, tarihsel hüküm için aynı onaya `effectiveOn` filtresi gerekir. `eurlex` CELEX ve ELI adresini veya sonekini, `infocuria` ECLI ve AB dava numarasını kabul eder. Bu ikisi için `--approve-official` kullanılır. ELI adresi için yerel onayda `reg/2016/679/oj` gibi sonek kullanın.
+`public_citation_verify` tek çağrıda en çok altı künye alır. `decision` için aynı oturumdaki aramada gösterilen okunabilir kamu kararının kimliği ve `--approve-read` gerekir. Sonuç künyesinde daire, esas, karar ve ISO tarih bulunmalıdır. Önceki araç `citationVerifyArguments` veriyorsa bu girdiyi kullanın. `statute` için `--approve-search` ile tam kanun/madde sorgusu, tarihsel hüküm için aynı onaya `effectiveOn` filtresi gerekir. `eurlex` CELEX ve ELI adresini veya sonekini, `infocuria` ECLI ve AB dava numarasını kabul eder. Bu ikisi için `--approve-official` kullanılır. ELI adresi için yerel onayda `reg/2016/679/oj` gibi sonek kullanın.
+
+Bir karar okunurken `nextReadArguments` varsa sonraki parçaya geçmek için doğrudan `public_read` girdisi olarak kullanılabilir. Okunan Bedesten kararının künyesi uygunsa `citationVerifyArguments` alanı, tek kararın `public_citation_verify` girdisini hazır verir.
+
+Doğrulanabilir kanun maddesi sonuçlarında aynı alan tekli aramadan veya toplu aramanın ilgili `runs` satırından alınabilir. Tarihsel sonuçta istenen yürürlük tarihi ve kaynak özeti korunur. Künye araması, güncelliği doğrulanmamış çıktı veya doğrulanamayan madde bu alanı sunmaz.
 
 ~~~json
 {"claims":[{"key":"madde","kind":"statute","identifier":"6098 madde 49"},{"key":"ab","kind":"eurlex","identifier":"32016R0679","language":"ENG"}]}
@@ -479,7 +511,15 @@ Her izin listesinde `scope` alanı `public` veya `private` olur. `documents` diz
 {"query":"görev","mode":"vector","limit":5,"sourceLabel":"Mevzuat"}
 ~~~
 
-Varsayılan `lexical` Türkçe karakterleri katlayarak sözcük eşleştirir. İsteğe bağlı `vector` üç karakterli dizilerin kosinüs benzerliğini kullanır. Her iki mod `modelEnabled: false` döndürür ve ağ isteği yapmaz. Sonuçta kapsam, kaynak etiketi, ilgili pasaj, çıkarılmış metindeki karakter konumu ve belge hash’i bulunur. `sourceLabel` sorgu alanı isteğe bağlı tam etiket filtresidir.
+Varsayılan `lexical` Türkçe karakterleri katlayarak sözcük eşleştirir. `vector` üç karakterli dizilerin kosinüs benzerliğini, `exact` ise ifade sınırları içinde tam eşleşmeyi kullanır. Tüm modlar `modelEnabled: false` döndürür ve ağ isteği yapmaz. `sourceLabel` tam etikete, `sha256` onaylı belge özetine, `exact` modundaki `page` fiziksel PDF sayfasına sınırlar. Sayfa seçildiğinde karakter konumu o sayfanın çıkarılan metnine göredir.
+
+EKAP bültenlerini tarih aralığında taramak için seçili resmî ZIP arşivlerini EKAP v2’deki Sorgulamalar sayfasının Kamu İhale Bülteni bölümünden indirin. PDF’leri özgün dosya adı ve SHA-256 özetiyle kamu izin dosyasına ekleyin. `sourceUrl` için güncel resmî ekranı veya önceki EKAP bülten adresini kullanın. [EKAP v2 sorgulamaları](https://ekapv2.kik.gov.tr/sorgulamalar) · [Önceki bülten adresi](https://ekap.kik.gov.tr/ekap/ilan/bultenindirme.aspx)
+
+~~~json
+{"query":"2023/22977","mode":"exact","bulletin":{"from":"2023-01-11","to":"2023-01-31"}}
+~~~
+
+Konu sorgusunda `mode` değeri `lexical` olur ve terimler aynı ilan gövdesinde aranır. Tarih aralığı iki uç dahil en çok 31 gün olabilir. `editions` hangi nüshaların ve sayfaların tarandığını, `uncoveredDates` okunabilen nüshası bulunmayan günleri gösterir. Sonuçlar İKN, ilan türü, fiziksel PDF sayfası ve belge özetini içerir.
 
 Her kapsamda en çok 32 adet UTF-8 TXT, Markdown, DOCX ana metni veya metin katmanlı PDF desteklenir. Belge başına 4 MiB dosya ve 120.000 karakter indeksleme sınırı vardır. Dizin dışına çıkan yollar ve yeniden ayrıştırma noktaları reddedilir. İndeks bellekte tutulur. Bir belgenin iznini iptal etmek için izin listesindeki girdisini kaldırın. Bir sonraki sorgu listeyi yeniden okur ve kaldırılan girdiyi bellekten düşürür. Dosya değişirse yeni hash ile tekrar onaylanana kadar sonuçtan çıkarılır.
 
@@ -512,6 +552,12 @@ dotnet HukukMcp.dll private-vault-mcp $vault --private-vault-scope $scope --appr
 ~~~
 
 İstemcinizi aynı komut ve argümanlarla çalıştırın. `--approve-private-mcp-output`, izinli belge metninin bağlanan istemciye verilebilmesi için açık kullanıcı onayıdır. Bu ayrı stdio profili `case_list`, `document_search`, `document_read` ve `petition_compare` araçlarını sunar. Dava izinleri ve kasa sürümü her çağrıda denetlenir. İzin dosyasını kaldırarak açık süreçteki erişimi iptal edebilirsiniz. `document_read` ilk parçadan sonraki çağrıda `nextOffset` ve aynı yanıttan `textHash` değerini ister.
+
+Türkçe taramalar için özel kasa komutuna `--private-vault-ocr <mutlak-onay-dosyası>` ekleyin. Onay dosyasında güvenilir yerel Tesseract çalıştırılabilir dosyası ile `tur.traineddata` için mutlak yolları ve küçük harfli SHA-256 değerlerini belirtin. Motor, dil modeli ve motorun kendi DLL’leri ayrı yerel bileşenlerdir. MCP, onaylı kasanın metinsiz ve tek tam sayfa JPEG görüntüsü içeren sayfalarını bellekte dönüştürüp yerel motorun standart girdisine verir. Çıkarılan metin `pdf-ocr` olarak işaretlenir ve fiziksel sayfaya bağlanır. Dava ve çıktı izinleri aynen uygulanır. [Tesseract kurulum belgeleri](https://tesseract-ocr.github.io/tessdoc/Installation.html)
+
+~~~json
+{"enginePath":"C:/Hukuk/OCR/tesseract.exe","engineSha256":"<küçük-harfli-64-haneli-özet>","turkishModelPath":"C:/Hukuk/OCR/tessdata/tur.traineddata","turkishModelSha256":"<küçük-harfli-64-haneli-özet>"}
+~~~
 
 Seçilen klasörlerdeki dosya değişiklikleri şifreli kopyaya kendiliğinden yansımaz. Güncel SHA-256 ile seçim dosyasını yenileyip `private-vault-replace <kasa> <seçim> <beklenen-kasa-sürümü>` çalıştırın. Sonuçtaki yeni sürüm için MCP izin dosyasını güncelleyin. Örnek oturum bitince `Remove-Item Env:ACIK_DAVA_VAULT_PASSWORD` ile PowerShell süreç ortamını temizleyebilirsiniz.
 

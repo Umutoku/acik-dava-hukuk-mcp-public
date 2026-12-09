@@ -17,7 +17,7 @@ internal static partial class BulletinIndex
     private const string InsuranceDocumentsFolder = "/content/CmsFiles/";
     private const string DateFormat = "yyyy-MM-dd";
 
-    internal static BulletinIssue? Read(byte[] html, Uri directory, SearchRequest input)
+    internal static BulletinIndexPage Read(byte[] html, Uri directory, SearchRequest input)
     {
         using var index = new HtmlParser().ParseDocument(Encoding.UTF8.GetString(html));
         var host = input.Source switch { BulletinSources.Spk => BulletinSources.SpkHost, BulletinSources.Advertising => BulletinSources.CommerceHost, _ => BulletinSources.InsuranceHost };
@@ -25,8 +25,9 @@ internal static partial class BulletinIndex
         var container = input.Source == BulletinSources.Advertising ? index.QuerySelector(AdvertisingContent) : index.Body;
         if (container is null)
             throw Changed();
+        var links = container.QuerySelectorAll(PdfSelector);
         var matches = new List<BulletinIssue>();
-        foreach (var anchor in container.QuerySelectorAll(PdfSelector))
+        foreach (var anchor in links)
         {
             var address = PdfAddress(anchor, directory, host, path);
             if (address is null)
@@ -42,8 +43,16 @@ internal static partial class BulletinIndex
                 matches.Add(issue);
         }
         var unique = matches.DistinctBy(candidate => candidate.Address.AbsoluteUri).ToArray();
-        return unique.Length > 1 ? throw Changed() : unique.SingleOrDefault();
+        if (unique.Length > 1)
+            throw Changed();
+        var hasMore = unique.Length == 0 && input.Source == BulletinSources.Spk && input.Page < SearchRequest.MaximumPage &&
+            HasNextSpkPage(links, directory, BulletinSources.Directory(input with { Page = input.Page + 1 }));
+        return new(unique.SingleOrDefault(), hasMore);
     }
+
+    private static bool HasNextSpkPage(IEnumerable<IElement> links, Uri directory, Uri nextPage) =>
+        links.Any(link => Uri.TryCreate(directory, link.GetAttribute("href"), out var address) &&
+            address.AbsoluteUri == nextPage.AbsoluteUri);
 
     private static Uri? PdfAddress(IElement anchor, Uri directory, string host, string path)
     {
@@ -117,3 +126,4 @@ internal static partial class BulletinIndex
 }
 
 internal sealed record BulletinIssue(Uri Address, string Title, string? Date);
+internal sealed record BulletinIndexPage(BulletinIssue? Issue, bool HasMore);

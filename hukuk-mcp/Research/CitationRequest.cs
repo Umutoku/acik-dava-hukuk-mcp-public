@@ -49,7 +49,7 @@ internal sealed record CitationRequest(CitationClaim[] Claims, CitationLink[]? L
             return false;
 
         if (claim.Kind == Decision)
-            return DecisionReadRequest.IsBedestenId(id) && claim.Court is { } court && SearchRequest.IsPublicQuery(court) &&
+            return DecisionReadRequest.ValidId(id) && claim.Court is { } court && SearchRequest.IsPublicQuery(court) &&
                 CourtPortalSearchClient.IsCitation(claim.EsasNo ?? "") && CourtPortalSearchClient.IsCitation(claim.KararNo ?? "") &&
                 claim.Date is not null && claim.AsOf is null;
         if (claim.Court is not null || claim.EsasNo is not null || claim.KararNo is not null)

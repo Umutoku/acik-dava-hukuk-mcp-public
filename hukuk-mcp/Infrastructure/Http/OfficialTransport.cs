@@ -1,10 +1,15 @@
+using System.Collections.Concurrent;
 using static AcikDava.HukukMcp.OfficialResponsePolicy;
 
 namespace AcikDava.HukukMcp;
 
-internal sealed class OfficialTransport(HttpClient http, RequestBudget budget, TimeProvider clock, PublicNetworkJournal? journal = null)
+internal sealed class OfficialTransport(HttpClient http, RequestBudget budget, TimeProvider clock, PublicNetworkJournal? journal = null,
+    bool queueByHost = false)
 {
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(25);
+    private readonly ConcurrentDictionary<string, SemaphoreSlim>? hostQueues = queueByHost ? new(StringComparer.Ordinal) : null;
+
+    internal OfficialTransport WithHostQueues() => new(http, budget, clock, journal, queueByHost: true);
 
     internal Task<byte[]> FetchFollowing(
         Uri previousAddress, HttpRequestMessage request, int maxBytes, string mediaType,
@@ -24,13 +29,20 @@ internal sealed class OfficialTransport(HttpClient http, RequestBudget budget, T
         OfficialFormSession? formSession = null)
     {
         cancellation.ThrowIfCancellationRequested();
+        var host = OfficialBudgetHosts.Resolve(request.RequestUri);
+        var queue = hostQueues?.GetOrAdd(host, _ => new SemaphoreSlim(1));
+        if (queue is not null)
+            await queue.WaitAsync(cancellation);
+
         PublicNetworkJournal.Attempt? attempt = null;
         var outcome = PublicNetworkJournal.Outcome.Failed;
         int? httpStatus = null;
         try
         {
             // All callers construct fixed official URLs. The network handler disallows redirects.
-            using var permit = budget.Acquire(OfficialBudgetHosts.Resolve(request.RequestUri));
+            using var permit = queue is null
+                ? budget.Acquire(host)
+                : await RequestBudget.RunAfterSpacing(() => Task.FromResult(budget.Acquire(host)), clock, cancellation);
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
             deadline.CancelAfter(requestTimeout ?? RequestTimeout);
             var token = deadline.Token;
@@ -38,6 +50,7 @@ internal sealed class OfficialTransport(HttpClient http, RequestBudget budget, T
             attempt = journal?.Begin(request.RequestUri, request.Method, clock.GetUtcNow());
             authorize?.Invoke();
             formSession?.Prepare(request);
+            permit.MarkDispatched();
             using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
             var status = response.StatusCode;
             httpStatus = (int)status;
@@ -71,9 +84,12 @@ internal sealed class OfficialTransport(HttpClient http, RequestBudget budget, T
             outcome = PublicNetworkJournal.Outcome.Cancelled;
             throw;
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException error)
         {
-            throw new ResearchFailure("unavailable", ResearchMessages.Get(ResearchMessages.HttpUnavailable));
+            throw new ResearchFailure("unavailable", ResearchMessages.Get(ResearchMessages.HttpUnavailable))
+            {
+                FailureKind = error.HttpRequestError == HttpRequestError.NameResolutionError ? ResearchFailure.DnsFailure : null
+            };
         }
         catch (IOException)
         {
@@ -85,7 +101,8 @@ internal sealed class OfficialTransport(HttpClient http, RequestBudget budget, T
         }
         finally
         {
-            attempt?.Complete(outcome, httpStatus);
+            try { attempt?.Complete(outcome, httpStatus); }
+            finally { queue?.Release(); }
         }
     }
 }

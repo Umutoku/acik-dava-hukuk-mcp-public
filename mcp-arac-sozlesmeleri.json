@@ -2,10 +2,16 @@
   {
     "profile": "research",
     "name": "public_source_list",
-    "description": "Resmî kamu kaynaklarını ve kapsamı listeler.",
+    "description": "Query ile ağsız kaynak planı al. Belge dönemi için from/to, yürürlük sürümü için effectiveOn kullan. Yerel onaydan sonra arguments ile public_search_batch çağır veya adayın nextAction alanındaki aracı kullan. Boş çağrı tam kaynak kataloğunu getirir.",
     "inputSchema": {
       "type": "object",
-      "properties": {},
+      "properties": {
+        "query": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "intent": { "type": "string", "enum": ["case-law", "legislation", "parliament", "procurement", "institutions", "international"] },
+        "from": { "type": "string", "format": "date", "description": "Aranacak belge döneminin ilk günü." },
+        "to": { "type": "string", "format": "date", "description": "Aranacak belge döneminin son günü." },
+        "effectiveOn": { "type": "string", "format": "date", "description": "Kanun maddesinin yürürlük sürümü için tarih. from veya to ile birlikte kullanma." }
+      },
       "required": [],
       "additionalProperties": false
     },
@@ -14,13 +20,34 @@
       "destructiveHint": false,
       "openWorldHint": false
     },
-    "expectedResponse": "Katalog ve kaynak dizini.",
+    "expectedResponse": "Boş çağrıda katalog. İfadeli çağrıda ağsız kaynak önerileri ve doğrudan çalışabilen aramaların taslağı.",
     "status": "implemented-in-first-slice"
   },
   {
     "profile": "research",
     "name": "public_search",
-    "description": "Yerel onayla resmî karar, mevzuat ve yasama kaynaklarını arar. tbmm-komisyon için ifade veya sıra sayısı, mevzuat-surum ve resmigazete-zincir için katalogdaki kanun ve maddeyi girin. Sürümde filters.effectiveOn gerekir. resmigazete için yayım tarihi veya arşiv sayısı, tbmm-teklif için ifade veya esas no, tbmm-gerekce için teklif UUID’si, tbmm-tutanak için ifade girin. yargitay ve danistay Bedesten kapsamları, yargitay-portal ve danistay-portal kurum aramalarıdır. kanun için başlık, numara veya «6098 madde 49» kullanılabilir. Özel veri göndermeyin.",
+    "description": "Tek resmî kaynağı onaylı sorgu, sayfa ve filtreyle ara. Bir künyede nextAction varsa belirtilen aracı hazır arguments ve gerekli onayla çağır. Sonraki sayfa nextSearchArguments içindedir. Kaynak seçmek için public_source_list kullan. Özel veri gönderme.",
+    "outputSchema": {
+      "type": "object",
+      "required": ["status", "message", "sources", "searchScope", "hasMore", "cached", "total"],
+      "properties": {
+        "status": {"type": "string"},
+        "message": {"type": "string"},
+        "sources": {"type": "array", "items": {"type": "object", "required": ["id", "source", "title", "url"], "properties": {
+          "id": {"type": "string"}, "source": {"type": "string"}, "title": {"type": "string"}, "url": {"type": "string"},
+          "nextAction": {"type": "object", "required": ["tool", "arguments", "coverage"], "properties": {
+            "tool": {"type": "string"}, "arguments": {"type": "object"}, "coverage": {"type": "string"},
+            "approvalFlag": {"type": "string"}, "approvalArguments": {"type": ["object", "string"]}
+          }}
+        }}},
+        "searchScope": {"type": "string"},
+        "hasMore": {"type": "boolean"},
+        "cached": {"type": "boolean"},
+        "total": {"type": ["integer", "null"]},
+        "citationVerifyArguments": { "type": "object", "required": ["claims"] },
+        "nextSearchArguments": {"type": "object", "required": ["source", "query", "page", "filters"], "properties": {"source": {"type": "string"}, "query": {"type": "string"}, "page": {"type": "integer"}, "filters": {"type": "object"}}}
+      }
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -311,14 +338,98 @@
   {
     "profile": "research",
     "name": "public_search_batch",
-    "description": "En çok beş farklı kamu kaynağını yerel onay ve ortak istek bütçesiyle sırayla arar. Her öğe public_search sözleşmesidir.",
+    "description": "En çok 12 resmî kaynağı paralel ara. continuation kalan sayfaları, refinement sonuçsuz kalan kaynaklar için yeni sorguları verir. autoRefine ile önceden aynen onaylanan yeni sorguları bir kez çalıştır. Karttaki nextAction varsa belirtilen araç ve onayı kullan.",
+    "outputSchema": {
+      "type": "object",
+      "required": ["status", "runs", "cards", "counts", "continuation", "refinement"],
+      "properties": {
+        "status": {"type": "string"},
+        "continuation": {
+          "type": "object",
+          "required": ["arguments", "approvalArguments", "deferred", "exhausted"],
+          "properties": {
+            "arguments": { "type": ["object", "null"], "description": "Sonraki sayfaların public_search_batch girdisi. Mevcut yerel onay denetimi sürer." },
+            "approvalArguments": { "type": ["object", "null"], "description": "Bir sonraki adımda onay bekleyen kesin kaynak, sorgu ve sayfa girdisi." },
+            "deferred": { "type": "array", "items": { "type": "object", "required": ["source", "page", "status"] } },
+            "exhausted": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "refinement": {
+          "type": "object",
+          "required": ["status", "candidates", "arguments", "approvalArguments", "localApprovalArgs", "executed"],
+          "properties": {
+            "status": { "type": "string", "enum": ["ready", "needs-review", "mixed-approval", "continue-first", "source-deferred", "no-safe-alternative", "not-needed"] },
+            "candidates": { "type": "array", "items": { "type": "object",
+              "required": ["source", "reason", "status", "before", "after"],
+              "properties": {
+                "source": { "type": "string" }, "reason": { "type": "string", "enum": ["no-results", "page-filter-empty"] },
+                "status": { "type": "string", "enum": ["ready", "needs-review"] },
+                "before": { "type": "object" }, "after": { "type": "object" }
+              }
+            }},
+            "arguments": { "type": ["object", "null"], "description": "Aynı oturumda daha önce onaylanmış tekrar aramalarının public_search_batch girdisi." },
+            "approvalArguments": { "type": ["object", "null"], "description": "Ağ isteğinden önce ayrıca onaylanacak yeni sorgular." },
+            "localApprovalArgs": { "type": "array", "items": { "type": "string" } },
+            "executed": { "type": ["object", "null"], "required": ["status", "runs", "cards", "continuation", "counts"],
+              "description": "autoRefine ile çalıştırılan tek ek turun sonuçları. İlk turun sonuçları üst düzeyde kalır." }
+          }
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["source", "page", "status", "returned", "hasMore"],
+            "properties": {
+              "source": { "type": "string" },
+              "page": { "type": "integer" },
+              "status": { "type": "string" },
+              "returned": { "type": "integer" },
+              "hasMore": { "type": "boolean" },
+              "failureKind": { "type": "string" },
+              "nextSearchArguments": { "type": "object", "required": ["source", "query", "page", "filters"] },
+              "citationVerifyArguments": { "type": "object", "required": ["claims"] }
+            }
+          }
+        },
+        "cards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["document", "evidence", "relevance"],
+            "properties": {
+              "document": { "type": "object", "required": ["id", "source", "title", "url"], "properties": {
+                "nextAction": { "type": "object", "required": ["tool", "arguments", "coverage"], "properties": {
+                  "tool": { "type": "string" }, "arguments": { "type": "object" }, "coverage": { "type": "string" },
+                  "approvalFlag": { "type": "string" }, "approvalArguments": { "type": ["object", "string"] }
+                }}
+              }},
+              "evidence": { "type": "array", "items": { "type": "object" } },
+              "relevance": {
+                "type": "object",
+                "required": ["score", "level", "basis", "matchedSource", "signals"],
+                "properties": {
+                  "score": { "type": "integer", "minimum": 0 },
+                  "level": { "type": "string", "enum": ["exact-identifier", "phrase", "terms", "filters", "publisher-order"] },
+                  "basis": { "type": "string", "enum": ["metadata", "passage"] },
+                  "matchedSource": { "type": "string" },
+                  "signals": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        },
+        "counts": {"type": "object"}
+      }
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
+        "maxPages": { "type": "integer", "minimum": 1, "maximum": 10, "default": 1 },
+        "autoRefine": { "type": "boolean", "default": false, "description": "Sonuçsuz biten kaynaklarda aynen önceden onaylanmış bir ek sorgu turunu çalıştır." },
         "searches": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 5,
+          "maxItems": 12,
           "items": {
             "type": "object",
             "properties": {
@@ -481,14 +592,28 @@
   {
     "profile": "research",
     "name": "public_search_refine",
-    "description": "Sorgu değişikliklerinin ağsız önizlemesini oluşturur. narrow ifadeyi ekler, replace serbest arama ifadesini değiştirir. Kimlikler korunur.",
+    "description": "Sonuç azsa narrow ile daralt, replace ile ifadeyi değiştir, expand ile ayrı arama turları hazırla. expand için topics alanına ek araştırma ifadelerini verebilirsin. Araç ağ isteği yapmaz. Kimlik ve filtreler korunur. Yerel onaydan sonra arguments ve rounds[].arguments değerleri public_search_batch girdisidir.",
+    "outputSchema": {
+      "type": "object",
+      "required": ["status", "networkRequested", "changes", "arguments", "localApprovalArgs"],
+      "properties": {
+        "status": {"type": "string"},
+        "networkRequested": {"type": "boolean"},
+        "changes": {"type": "array", "items": {"type": "object"}},
+        "arguments": {"type": "object", "required": ["searches"], "properties": {"searches": {"type": "array", "items": {"type": "object", "required": ["source", "query", "page", "filters"], "properties": {"source": {"type": "string"}, "query": {"type": "string"}, "page": {"type": "integer"}, "filters": {"type": "object"}}}}, "maxPages": {"type": "integer"}}},
+        "localApprovalArgs": {"type": "array", "items": {"type": "string"}},
+        "rounds": { "type": "array", "items": { "type": "object", "required": ["number", "arguments"] } },
+        "preservedSources": { "type": "array", "items": { "type": "string" } }
+      }
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
+        "maxPages": { "type": "integer", "minimum": 1, "maximum": 10, "default": 1 },
         "searches": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 5,
+          "maxItems": 12,
           "items": {
             "type": "object",
             "properties": {
@@ -639,11 +764,17 @@
           "minLength": 1,
           "maxLength": 160
         },
+        "topics": {
+          "type": "array", "minItems": 1, "maxItems": 12,
+          "description": "expand için her biri ayrı aranacak kamu araştırması ifadeleri.",
+          "items": { "type": "string", "minLength": 1, "maxLength": 160 }
+        },
         "mode": {
           "type": "string",
           "enum": [
             "narrow",
-            "replace"
+            "replace",
+            "expand"
           ]
         }
       },
@@ -663,7 +794,21 @@
   {
     "profile": "research",
     "name": "public_read",
-    "description": "Desteklenen resmî kaynaklardan bu oturumda gösterilen ve kimliği ayrıca yerelde onaylanan kamu kararını 20.000 karakterlik parçalarla okur.",
+    "description": "Bu oturumdaki aramada bulunan desteklenen resmî kararın id değerini kullanarak tam metni parça parça oku. İlk parçayı offset 0 ile açmak için ayrı yerel belge onayı gerekir. Devam için nextReadArguments, uygun Bedesten atfı için citationVerifyArguments kullan.",
+    "outputSchema": {
+      "type": "object",
+      "required": ["source", "text", "offset", "nextOffset", "totalCharacters", "untrustedContent"],
+      "properties": {
+        "source": {"type": "object", "required": ["id", "source", "title", "url"], "properties": {"id": {"type": "string"}, "source": {"type": "string"}, "title": {"type": "string"}, "url": {"type": "string"}}},
+        "text": {"type": "string"},
+        "offset": {"type": "integer"},
+        "nextOffset": {"type": ["integer", "null"]},
+        "totalCharacters": {"type": "integer"},
+        "untrustedContent": {"type": "boolean"},
+        "nextReadArguments": {"anyOf": [{"type": "object", "required": ["id", "offset"], "properties": {"id": {"type": "string"}, "offset": {"type": "integer"}}}, {"type": "null"}]},
+        "citationVerifyArguments": {"anyOf": [{"type": "object", "required": ["claims"], "properties": {"claims": {"type": "array", "items": {"type": "object"}}}}, {"type": "null"}]}
+      }
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -693,7 +838,7 @@
   {
     "profile": "research",
     "name": "public_article_metadata",
-    "description": "DergiPark kimliğiyle künye.",
+    "description": "DergiPark makale numarası biliniyorsa articleId ile DOI, tarih ve resmî bağlantıyı getir. Yerel kimlik onayı gerektirir.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -718,7 +863,18 @@
   {
     "profile": "research",
     "name": "public_eu_legislation_metadata",
-    "description": "Tek AB mevzuat kimliğiyle künye.",
+    "description": "Onaylı CELEX veya ELI ile AB mevzuatının künyesini getir. Özgün metin için document.nextAction, künyeyi resmî kaynaktan doğrulamak için document.citationVerifyArguments varsa kullan.",
+    "outputSchema": {
+      "type": "object",
+      "required": ["url", "sha256", "document", "networkUsed"],
+      "properties": {
+        "url": {"type": "string"}, "sha256": {"type": "string"}, "networkUsed": {"type": "boolean"},
+        "document": {"type": "object", "required": ["kind", "number", "coverage"], "properties": {
+          "nextAction": {"type": "object", "required": ["tool", "arguments", "coverage"]},
+          "citationVerifyArguments": {"type": "object", "required": ["claims"]}
+        }}
+      }
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -743,7 +899,19 @@
   {
     "profile": "research",
     "name": "public_court_metadata",
-    "description": "HUDOC veya ABAD kimliğiyle künye.",
+    "description": "Onaylı HUDOC kimliğiyle AİHM, dava no veya ECLI ile ABAD künyesi getir. Uygun HUDOC kaydı nextAction ile PDF önizlemesine, uygun ABAD kaydı citationVerifyArguments ile atıf denetimine geçer.",
+    "outputSchema": {
+      "type": "object",
+      "required": ["url", "sha256", "document", "networkUsed"],
+      "properties": {
+        "url": {"type": "string"}, "sha256": {"type": "string"}, "networkUsed": {"type": "boolean"},
+        "document": {"type": "object", "required": ["kind", "number", "coverage"], "properties": {
+          "nextAction": {"type": "object", "required": ["tool", "arguments", "coverage"]},
+          "citationVerifyArguments": {"type": "object", "required": ["claims"]}
+        }},
+        "relatedDocuments": {"type": ["array", "null"], "items": {"type": "object"}}
+      }
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -777,7 +945,17 @@
   {
     "profile": "research",
     "name": "public_official_preview",
-    "description": "Yerelde onaylanan HUDOC, KVKK, Rekabet ve TBMM yayımını kimlikle, KİK kamu kararını 64 haneli belge kimliğiyle, TCMB gösterge kurunu tarih ve döviz koduyla açar.",
+    "description": "Onaylı resmî kimlikle HUDOC, KVKK, Rekabet, TBMM, TCMB veya KİK belgesini aç. KİK için 64 haneli KararId ver. Dönen coverage alanı önizlemenin kapsamını, varsa nextAction sonraki aracı gösterir.",
+    "outputSchema": {
+      "type": "object",
+      "required": ["url", "sha256", "document", "networkUsed"],
+      "properties": {
+        "url": {"type": "string"}, "sha256": {"type": "string"}, "networkUsed": {"type": "boolean"},
+        "document": {"type": "object", "required": ["kind", "number", "coverage"], "properties": {
+          "nextAction": {"type": "object", "required": ["tool", "arguments", "coverage"]}
+        }}
+      }
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -801,7 +979,16 @@
   {
     "profile": "research",
     "name": "public_citation_verify",
-    "description": "Yerelde önceden onaylanan Bedesten kararını, Mevzuat hükmünü veya AB künyesini doğrular. Gönderilen belgeler arasındaki atıfları kaynak pasajıyla gösterir.",
+    "description": "Tam künyeli kamu kararını, mevzuat maddesini veya desteklenen AB künyesini resmî kanıtla doğrula. Önceki araç citationVerifyArguments verirse kullan. Doğrulanmış ve çözümlenemeyen atıflar ayrıdır. Yerel izinler geçerlidir.",
+    "outputSchema": {
+      "type": "object",
+      "required": ["checks", "graph", "untrustedContent"],
+      "properties": {
+        "checks": {"type": "array", "items": {"type": "object", "required": ["claim", "status"], "properties": {"claim": {"type": "object"}, "status": {"type": "string"}}}},
+        "graph": {"type": "object", "required": ["links"], "properties": {"links": {"type": "array", "items": {"type": "object"}}}},
+        "untrustedContent": {"type": "boolean"}
+      }
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -814,8 +1001,8 @@
             "properties": {
               "key": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,24}$" },
               "kind": { "type": "string", "enum": ["decision", "statute", "eurlex", "infocuria"] },
-              "identifier": { "type": "string", "minLength": 1, "maxLength": 160, "description": "Bedesten kimliği, sayısal kanun veya madde konumu, CELEX, ELI adresi veya soneki, ECLI veya AB dava numarası." },
-              "court": { "type": "string", "description": "Bedesten kararı için resmî künyedeki kurum/daire adı." },
+              "identifier": { "type": "string", "minLength": 1, "maxLength": 160, "description": "Okunabilir kamu karar kimliği, sayısal kanun veya madde konumu, CELEX, ELI, ECLI veya AB dava numarası." },
+              "court": { "type": "string", "description": "Kamu kararı için resmî künyedeki kurum veya daire adı." },
               "esasNo": { "type": "string" },
               "kararNo": { "type": "string" },
               "date": { "type": "string", "format": "date" },
@@ -863,15 +1050,31 @@
   {
     "profile": "research",
     "name": "public_local_search",
-    "description": "Yerelde açıkça onaylanan kamu belgelerinde sözcük veya vektör benzerliği arar. Kaynak etiketi, pasaj, konum ve belge hash'i döndürür.",
+    "description": "Onaylı yerel kamu belgelerinde ağsız ara. Tam ifade için exact, sözcük için lexical, benzerlik için vector seç. EKAP PDF’lerinde birden fazla gün için bulletin.from ve bulletin.to ver. Bülten modunda İKN için exact, konu için lexical seç.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "query": { "type": "string", "minLength": 1, "maxLength": 240 },
-        "mode": { "type": "string", "enum": ["lexical", "vector"], "default": "lexical" },
+        "mode": { "type": "string", "enum": ["lexical", "vector", "exact"], "default": "lexical" },
         "limit": { "type": "integer", "minimum": 1, "maximum": 10, "default": 5 },
-        "sourceLabel": { "type": "string", "minLength": 1, "maxLength": 80 }
+        "sourceLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "sha256": { "type": "string", "pattern": "^[A-Fa-f0-9]{64}$" },
+        "page": { "type": "integer", "minimum": 1, "maximum": 600, "description": "Exact modda fiziksel belge sayfasına sınırla." },
+        "bulletin": { "type": "object", "required": ["from", "to"], "additionalProperties": false,
+          "description": "Yalnız onaylı yerel EKAP PDF’leri. Başlangıç ve bitiş dahil en çok 31 gün.",
+          "properties": {
+            "from": {"type": "string", "format": "date"},
+            "to": {"type": "string", "format": "date"}
+          }
+        }
       },
+      "allOf": [
+        { "if": {"required": ["page"]}, "then": {"required": ["mode"], "properties": {"mode": {"const": "exact"}}} },
+        { "if": {"required": ["bulletin"]}, "then": {
+          "properties": {"mode": {"enum": ["exact", "lexical"]}},
+          "not": {"required": ["page"]}
+        } }
+      ],
       "required": ["query"],
       "additionalProperties": false
     },
@@ -886,7 +1089,7 @@
   {
     "profile": "research",
     "name": "public_local_reference",
-    "description": "Bağlantıya onaylanmış yerel resmî kaynak künyeleri.",
+    "description": "Daha önce yerelde önizlenip bu bağlantı için onaylanan kamu künyesi paketini ağsız getir. Belge gövdesi içermez.",
     "inputSchema": {
       "type": "object",
       "properties": {},
@@ -904,7 +1107,7 @@
   {
     "profile": "research",
     "name": "public_cache_list",
-    "description": "Yerel kamu önbelleği künyeleri.",
+    "description": "Yerel önbellekteki kamu künyelerini ağsız ara. Künyenin kayıt zamanını kontrol et. Güncel resmî arama gerekiyorsa public_search çağır.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -932,7 +1135,7 @@
   {
     "profile": "research",
     "name": "public_trade_registry_read",
-    "description": "Yerelde onaylanan Ticaret Sicili Gazetesi PDF'sinde sayı, yayım tarihi, basılı sayfa ve ilan numarası eşleşmesinin künyesini döndürür. Yerel seçimi terminalden yapın.",
+    "description": "Yerelde seçilip onaylanan Ticaret Sicili Gazetesi PDF dosyasında ilan numarası, nüsha ve sayfayı eşleştir. Çıktı yerel PDF’nin yayımlanan nüsha künyesidir.",
     "inputSchema": {
       "type": "object",
       "properties": {},
@@ -950,7 +1153,7 @@
   {
     "profile": "private",
     "name": "case_list",
-    "description": "İzin verilen yerel davalar.",
+    "description": "Özel yerel kasa profilinde izinli davaları listele. Seçilen davanın id değerini document_search aracına caseId olarak ver.",
     "inputSchema": {
       "type": "object",
       "properties": {},
@@ -968,7 +1171,7 @@
   {
     "profile": "private",
     "name": "document_search",
-    "description": "İzinli davalarda yerel metin araması.",
+    "description": "İzin verilen yerel davalarda metin ara. Biliniyorsa caseId ile sınırla. Sonuçtaki evrak id değerini document_read veya petition_compare aracına ver.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -998,7 +1201,7 @@
   {
     "profile": "private",
     "name": "document_read",
-    "description": "İzinli evrakın sayfalı okuması.",
+    "description": "İzinli yerel evrakı document_search sonucundaki id ile oku. Devamında nextOffset ve önceki yanıttaki metin hash değerini expectedTextHash olarak kullan.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1032,7 +1235,7 @@
   {
     "profile": "private",
     "name": "petition_compare",
-    "description": "İzinli iki yerel evrakı kıyaslar.",
+    "description": "İzinli iki yerel belgenin leftId ve rightId değerlerini kullanarak sürümleri ve değişen pasajları karşılaştır. Belge kimliklerini document_search ile bul.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1062,7 +1265,7 @@
   {
     "profile": "quotes",
     "name": "quote_list",
-    "description": "Önceden izin verilmiş pasaj künyeleri.",
+    "description": "Bu oturum için izin verilen seçili pasajların kimliklerini ve kaynak konumlarını listele. Seçilen quoteId ile quote_read çağır.",
     "inputSchema": {
       "type": "object",
       "properties": {},
@@ -1080,7 +1283,7 @@
   {
     "profile": "quotes",
     "name": "quote_read",
-    "description": "Onaylı, sürüme bağlı birebir pasaj.",
+    "description": "quote_list sonucundaki quoteId ile yalnız onaylı pasajı ve kaynak kanıtını getir. Kaynak sürümü veya paylaşım izni değiştiğinde araç durumu bildirir.",
     "inputSchema": {
       "type": "object",
       "properties": {

@@ -21,6 +21,7 @@ internal static class BudgetChecks
         await CheckIndependentHosts(Path.Combine(root, "independent-hosts"));
         await CheckOldState(Path.Combine(root, "legacy"));
         await CheckFollowing(Path.Combine(root, "following"));
+        await CheckDispatchSpacing(Path.Combine(root, "dispatch"));
         Console.WriteLine($"Budget OK · {ExpectedHostCount} independent HTTPS hosts · cross-process same-host lock · isolated 429 and Retry-After · continuations");
     }
 
@@ -40,7 +41,12 @@ internal static class BudgetChecks
             var directory = Path.Combine(root, i.ToString(CultureInfo.InvariantCulture));
             var address = Address(hosts[i]);
             await CheckFetch(directory, clock, address, Ok, null, Success, 1);
-            await CheckFetch(directory, clock, address, Limited, Start + RequestBudget.MinimumInterval, Success);
+            var restricted = hosts[i] is "karararama-services.yargitay.gov.tr" or "ekapv2.kik.gov.tr" or
+                "ekap.kik.gov.tr" or "www.turkiye.gov.tr";
+            var interval = TimeSpan.FromSeconds(restricted ? 4 : 2);
+            await CheckFetch(directory, clock, address, Limited, Start + interval, Success);
+            clock.Now += interval;
+            await CheckFetch(directory, clock, address, Ok, null, Success, 1);
         }
         var rejected = new[] { "https://example.invalid/", "http://" + OfficialBudgetHosts.Bedesten + "/",
             "https://" + OfficialBudgetHosts.Bedesten + ":444/" };
@@ -162,6 +168,21 @@ internal static class BudgetChecks
         await transport.FetchFollowing(first.RequestUri!, second, 128, "application/json", timeout.Token);
         if (handler.Calls != 3 || Stopwatch.GetElapsedTime(started) < RequestBudget.MinimumInterval - TimeSpan.FromMilliseconds(50))
             throw new Exception("A same-host continuation skipped the request interval.");
+    }
+
+    private static async Task CheckDispatchSpacing(string root)
+    {
+        var clock = new ManualClock { Now = Start };
+        var handler = new StubHandler(_ => Success());
+        using var http = new HttpClient(handler);
+        var transport = new OfficialTransport(http, new(root, clock), clock);
+        var address = Address(OfficialBudgetHosts.Bedesten);
+        var dispatchedAt = Start.AddMilliseconds(750);
+        using var request = new HttpRequestMessage(HttpMethod.Get, address);
+        await transport.Fetch(request, 128, "application/json", CancellationToken.None, () => clock.Now = dispatchedAt);
+        await CheckFetch(root, new() { Now = Start + RequestBudget.MinimumInterval }, address, Limited,
+            dispatchedAt + RequestBudget.MinimumInterval, Success);
+        await CheckFetch(root, new() { Now = dispatchedAt + RequestBudget.MinimumInterval }, address, Ok, null, Success, 1);
     }
 
     private static async Task Child(string directory, string address, DateTimeOffset now, string code, DateTimeOffset? retry, int calls = 0,

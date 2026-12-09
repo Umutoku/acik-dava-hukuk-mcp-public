@@ -130,7 +130,8 @@ internal static class DirectProcurementPdfPreviewChecks
         var font = builder.AddStandard14Font(Standard14Font.Helvetica);
         var page = builder.AddPage(PageSize.A4);
         var y = 750;
-        foreach (var line in firstPage.Split('\n'))
+        using var lines = new StringReader(firstPage);
+        while (lines.ReadLine() is { } line)
         {
             page.AddText(line, 12, new PdfPoint(30, y), font);
             y -= 24;

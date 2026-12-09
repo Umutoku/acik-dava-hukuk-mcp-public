@@ -47,11 +47,14 @@ internal static partial class LegacyTenderDetailReader
         if (approval.Length > 0)
             details["tenderApprovalDate"] = IsoDate(approval);
         var initialNoticeDates = document.QuerySelectorAll(InitialNoticeDateLinks).Select(link => Clean(link.TextContent))
-            .Where(label => label.Length > 0).Select(IsoDate).Distinct(StringComparer.Ordinal);
+            .Where(label => label.Length > 0).Select(IsoDate).Distinct(StringComparer.Ordinal).ToArray();
         Add(details, "initialNoticeDates", string.Join(", ", initialNoticeDates));
+        var nextAction = initialNoticeDates is [var initialNoticeDate]
+            ? ProcurementHandoffs.Bulletin(registration, initialNoticeDate)
+            : null;
 
         return new($"{ProcurementSources.TenderDetail}:{registration}", ProcurementSources.TenderDetail, title,
-            locator.Address.AbsoluteUri, authority, registration, "", "", observedAt) { Details = details };
+            locator.Address.AbsoluteUri, authority, registration, "", "", observedAt) { Details = details, NextAction = nextAction };
     }
 
     private static string Field(ILookup<string, string> rows, string label) => rows[label].Distinct(StringComparer.Ordinal).Take(2).ToArray() switch

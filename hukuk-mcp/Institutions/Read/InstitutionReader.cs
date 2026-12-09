@@ -48,8 +48,9 @@ internal sealed class InstitutionReader(OfficialTransport transport, TimeProvide
             };
             using var message = new HttpRequestMessage(HttpMethod.Get, uri);
             var bytes = await transport.Fetch(message, maximum, media, token, () => approvals.Remove(input));
-            var documents = Parse(input, address, bytes, token);
-            var result = new OfficialPublicReadResult(address, Convert.ToHexStringLower(SHA256.HashData(bytes)),
+            var hash = Convert.ToHexStringLower(SHA256.HashData(bytes));
+            var documents = InstitutionResearchHandoffs.Attach(input, Parse(input, address, bytes, token), hash);
+            var result = new OfficialPublicReadResult(address, hash,
                 clock.GetUtcNow().ToString("O"), documents[0], true, documents.Length > 1 ? documents[1..] : null);
             cache.Add(input, result);
             if (publicCache is not null)

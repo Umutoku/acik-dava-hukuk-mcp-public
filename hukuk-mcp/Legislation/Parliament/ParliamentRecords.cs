@@ -46,11 +46,16 @@ internal static class ParliamentRecords
         if (!link.StartsWith(BillPath, StringComparison.Ordinal) || !Guid.TryParseExact(link.AsSpan(BillPath.Length), "D", out var id))
             throw Changed();
         var docket = Field(row, "esasNo");
-        return Record("tbmm-teklif", id.ToString("D"), SegmentAfter(marker) is { Length: > 0 } title ? title : $"Kanun teklifi {docket}",
+        var identifier = id.ToString("D");
+        return Record("tbmm-teklif", identifier, SegmentAfter(marker) is { Length: > 0 } title ? title : $"Kanun teklifi {docket}",
             Parliament + link, docket, Date(Field(row, "baskanligaGelisTarihi"), "d/M/yyyy"), new()
             {
                 ["periodAndYear"] = Field(row, "donemiVeYasamaYili")
-            }, clock);
+            }, clock) with
+        {
+            NextAction = ResearchToolHandoff.ForSearch(new(LegislativeSources.Rationale, identifier, 1, new()),
+                "official-document-excerpt")
+        };
     }
 
     internal static SearchDocument Minute(JsonElement row, TimeProvider clock)

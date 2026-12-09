@@ -96,7 +96,7 @@ internal static class EGovernmentBoardChecks
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage message, CancellationToken cancellationToken)
         {
             Hits++;
-            clock.Now += RequestBudget.MinimumInterval + TimeSpan.FromMilliseconds(1);
+            clock.Now += RequestBudget.IntervalFor(ProcurementSources.EGovernmentHost) + TimeSpan.FromMilliseconds(1);
             var cookie = message.Headers.TryGetValues("Cookie", out var values) ? values.Single() : "";
             if (Hits == 1 && message.Method == HttpMethod.Get && cookie.Length == 0 &&
                 message.RequestUri?.AbsoluteUri == ProcurementSources.EGovernmentBoardPortal)

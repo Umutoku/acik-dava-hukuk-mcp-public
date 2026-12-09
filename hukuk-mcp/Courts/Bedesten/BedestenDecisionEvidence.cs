@@ -17,6 +17,18 @@ internal static partial class BedestenDecisionEvidence
             throw CourtDecisionEvidence.Mismatch();
     }
 
+    internal static void VerifyReference(SearchDocument document)
+    {
+        var header = SearchText.FoldTurkish(document.Text[..Math.Min(document.Text.Length, HeaderCharacters)]);
+        var compact = CompactHeading().Match(header);
+        if (!compact.Success ||
+            !CourtDecisionEvidence.SameCourt(Whitespace().Replace(compact.Groups["court"].Value, " "), document.Court) ||
+            Whitespace().Replace(compact.Groups["docket"].Value, "") != document.EsasNo ||
+            Whitespace().Replace(compact.Groups["decision"].Value, "") != document.KararNo ||
+            !ContainsDate(header, document.Text, document.DecisionDate))
+            throw CourtDecisionEvidence.Mismatch();
+    }
+
     private static bool DocketMatches(string header, SearchDocument document)
     {
         if (document.Source != CourtDecisionSources.UyapPrecedent ||
@@ -79,6 +91,10 @@ internal static partial class BedestenDecisionEvidence
     private const string DocketLabel = @"\besas\s*(?:no|sayisi)\s*[:.]?\s*";
     private const string FileLabel = @"^[ \t]*dosya[ \t]+no\b[ \t]*[:.]?[ \t]*";
     private const string CitationValue = @"(?<year>[0-9]{4})\s*/\s*(?<order>[0-9]{1,12})(?![0-9])";
+
+    [GeneratedRegex(@"\A\s*(?<court>[\p{L}\p{N}.\s]{1,100}?)\s+(?<docket>[0-9]{4}\s*/\s*[0-9]{1,12})\s+e\.\s*,\s*(?<decision>[0-9]{4}\s*/\s*[0-9]{1,12})\s+k\.\s*[""“”]?ictihat\s+metni\b",
+        RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
+    private static partial Regex CompactHeading();
 
     [GeneratedRegex(DocketLabel + CitationValue, RegexOptions.CultureInvariant)]
     private static partial Regex Docket();

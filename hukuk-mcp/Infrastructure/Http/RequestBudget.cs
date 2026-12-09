@@ -5,7 +5,8 @@ namespace AcikDava.HukukMcp;
 
 internal sealed class RequestBudget(string directory, TimeProvider clock)
 {
-    internal static readonly TimeSpan MinimumInterval = TimeSpan.FromSeconds(4);
+    internal static readonly TimeSpan MinimumInterval = TimeSpan.FromSeconds(2);
+    internal static readonly TimeSpan RestrictedInterval = TimeSpan.FromSeconds(4);
     internal static readonly TimeSpan ReviewInterval = TimeSpan.FromHours(24);
     private const string LockSuffix = ".lock";
     private const string StateSuffix = ".state";
@@ -25,11 +26,12 @@ internal sealed class RequestBudget(string directory, TimeProvider clock)
             var state = ReadState(path);
             if (state.Until > now)
                 throw Limited(ResearchMessages.Cooldown, state.Until,
-                    canWait: state.IsSpacing && state.Until - now <= MinimumInterval);
+                    canWait: state.IsSpacing && state.Until - now <= RestrictedInterval);
 
-            var reservedUntil = now + MinimumInterval;
+            var interval = IntervalFor(host);
+            var reservedUntil = now + interval;
             SaveState(path, reservedUntil, isSpacing: true);
-            return new Permit(held, path, clock, reservedUntil);
+            return new Permit(held, path, clock, interval, reservedUntil);
         }
         catch (Exception error)
         {
@@ -39,6 +41,13 @@ internal sealed class RequestBudget(string directory, TimeProvider clock)
             throw;
         }
     }
+
+    internal static TimeSpan IntervalFor(string host) => host switch
+    {
+        OfficialBudgetHosts.Yargitay or ProcurementSources.PortalHost or
+            ProcurementSources.ArchiveHost or ProcurementSources.EGovernmentHost => RestrictedInterval,
+        _ => MinimumInterval
+    };
 
     internal static async Task<T> RunAfterSpacing<T>(
         Func<Task<T>> run, TimeProvider time, CancellationToken cancellation)
@@ -50,7 +59,7 @@ internal sealed class RequestBudget(string directory, TimeProvider clock)
             var wait = retryAt - time.GetUtcNow();
             while (wait > TimeSpan.Zero)
             {
-                if (wait > MinimumInterval)
+                if (wait > RestrictedInterval)
                     throw;
                 // A timer can fire before the persisted UTC deadline.
                 var delay = TimeSpan.FromMilliseconds(Math.Ceiling(wait.TotalMilliseconds));
@@ -98,8 +107,20 @@ internal sealed class RequestBudget(string directory, TimeProvider clock)
         new("rate-limited", ResearchMessages.Get(message), until, canWait);
     private static ResearchFailure Unavailable() => new("budget-unavailable", ResearchMessages.Get(ResearchMessages.BudgetUnreadable));
 
-    internal sealed class Permit(FileStream held, string path, TimeProvider clock, DateTimeOffset reservedUntil) : IDisposable
+    internal sealed class Permit(FileStream held, string path, TimeProvider clock, TimeSpan interval, DateTimeOffset reservedUntil) : IDisposable
     {
+        private bool spacingChanged;
+
+        internal void MarkDispatched()
+        {
+            var afterDispatch = clock.GetUtcNow() + interval;
+            if (afterDispatch > reservedUntil)
+            {
+                reservedUntil = afterDispatch;
+                spacingChanged = true;
+            }
+        }
+
         internal DateTimeOffset Defer(DateTimeOffset until)
         {
             until = until > reservedUntil ? until : reservedUntil;
@@ -107,6 +128,7 @@ internal sealed class RequestBudget(string directory, TimeProvider clock)
             {
                 SaveState(path, until, isSpacing: false);
                 reservedUntil = until;
+                spacingChanged = false;
                 return reservedUntil;
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
@@ -117,6 +139,18 @@ internal sealed class RequestBudget(string directory, TimeProvider clock)
 
         internal DateTimeOffset PauseForReview() => Defer(clock.GetUtcNow() + ReviewInterval);
 
-        public void Dispose() => held.Dispose();
+        public void Dispose()
+        {
+            try
+            {
+                if (spacingChanged)
+                    SaveState(path, reservedUntil, isSpacing: true);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                throw Unavailable();
+            }
+            finally { held.Dispose(); }
+        }
     }
 }

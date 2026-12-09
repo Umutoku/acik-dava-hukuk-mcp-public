@@ -106,7 +106,54 @@ internal static class SearchChecks
             batch.GetProperty("cards").GetArrayLength() != 1)
             throw new Exception("A manual source stopped an approved source or triggered an HTTP request.");
 
+        await CheckSharedCancellation(Path.Combine(directory, "shared-cancellation"), clock, rows);
         Console.WriteLine("Search OK · approval · filter/pagination · pending query and cache reuse · historical status");
+    }
+
+    private static async Task CheckSharedCancellation(string directory, ManualClock clock, string rows)
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        using var firstCaller = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token);
+        using var handler = new HeldResponse(_ => new(HttpStatusCode.OK)
+        {
+            Content = new StringContent(rows, Encoding.UTF8, "application/json")
+        });
+        using var http = new HttpClient(handler);
+        var transport = new OfficialTransport(http, new RequestBudget(directory, clock), clock);
+        var first = new SearchRequest("yargitay", "sentetik ortak arama", 1, new(Court: "3. Hukuk Dairesi"));
+        var second = first with { Filters = new(Court: "13. Hukuk Dairesi") };
+        var search = new PublicSearch(new OfficialSearchClient(transport, clock), [first], clock);
+        if (!search.HasApproval(first) || search.HasApproval(second))
+            throw new Exception("Only the pre-approved query should have approval.");
+        search.Grant([second]);
+        var cancelled = search.Run(first, firstCaller.Token);
+        var surviving = search.Run(second, deadline.Token);
+        if (handler.Calls != 1 || surviving.IsCompleted)
+            throw new Exception("The approved caller should join the pending network request.");
+
+        firstCaller.Cancel();
+        try
+        {
+            await cancelled;
+            throw new Exception("The cancelled caller still received a response.");
+        }
+        catch (OperationCanceledException) when (!deadline.IsCancellationRequested) { }
+
+        handler.Release();
+        var result = await surviving;
+        var replay = await search.Run(first, deadline.Token);
+        if (handler.Calls != 1 || result.Sources is not [{ Id: "bedesten:12" }] ||
+            !replay.Cached || replay.Sources is not [{ Id: "bedesten:11" }] || !search.HasApproval(first))
+            throw new Exception("Cancelling the initiating caller interrupted the approved waiter or changed its filter.");
+
+        var later = first with { Query = "sentetik henüz başlamamış arama" };
+        search.Grant([later]);
+        try
+        {
+            await search.Run(later, new CancellationToken(true));
+            throw new Exception("A pre-cancelled request completed normally.");
+        }
+        catch (OperationCanceledException) when (handler.Calls == 1 && search.HasApproval(later)) { }
     }
 
     private sealed class HeldResponse(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler

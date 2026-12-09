@@ -60,7 +60,11 @@ internal sealed class BulletinArchiveReader(TimeProvider clock)
                     details["matchPage"] = page.ToString(CultureInfo.InvariantCulture);
                     if (evidence.ReferencePage is { } referencePage && referencePage < page)
                         details["referencePage"] = referencePage.ToString(CultureInfo.InvariantCulture);
-                    results.Add(Document($"{documentId}:{ikn}:{noticeType}", details) with { Title = $"{label} · {title}" });
+                    results.Add(Document($"{documentId}:{ikn}:{noticeType}", details) with
+                    {
+                        Title = $"{label} · {title}",
+                        NextAction = ProcurementHandoffs.BulletinPdf(ikn!, hash, page)
+                    });
                 }
 
                 Dictionary<string, string> Details() => new()

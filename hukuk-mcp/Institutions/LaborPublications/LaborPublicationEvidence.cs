@@ -9,8 +9,11 @@ namespace AcikDava.HukukMcp;
 internal sealed partial record LaborPublicationEvidence(string Sha256, bool Verified, string? Number = null,
     DateOnly? DocumentDate = null, DateOnly? VersionAsOf = null, string? ApprovalNumber = null,
     DateOnly? GazettePublishedOn = null, string? GazetteIssue = null, DateOnly? AmendmentApplicablePeriodFrom = null,
-    string? AmendmentDecisionNumber = null, DateOnly? AmendmentDecisionDate = null, int? PageCount = null)
+    string? AmendmentDecisionNumber = null, DateOnly? AmendmentDecisionDate = null, int? PageCount = null,
+    string? AttachmentVerification = null)
 {
+    internal const string NoHeaderText = "no-header-text";
+    internal const string HeaderIdentityIncomplete = "header-identity-incomplete";
     private static readonly string[] TurkishFoldedMonths =
         ["ocak", "subat", "mart", "nisan", "mayis", "haziran", "temmuz", "agustos", "eylul", "ekim", "kasim", "aralik"];
     internal static LaborPublicationEvidence Verify(string source, LaborPublication row, byte[] bytes, CancellationToken cancellation,
@@ -54,7 +57,7 @@ internal sealed partial record LaborPublicationEvidence(string Sha256, bool Veri
         string header, string additional = "")
     {
         if (header.Length == 0)
-            return new(sha, false);
+            return new(sha, false, AttachmentVerification: NoHeaderText);
         return source switch
         {
             LaborStandardsSearchClient.Sgk when row.Kind == LaborPublication.Circular => VerifySgk(row, sha, header),
@@ -72,7 +75,7 @@ internal sealed partial record LaborPublicationEvidence(string Sha256, bool Veri
         var date = SgkCircularDate().Match(body);
         if (!body.Contains("sosyal guvenlik kurumu baskanligi", StringComparison.Ordinal) ||
             !number.Success || !TryDay(date.Groups["date"].Value, out var signed))
-            return new(sha, false);
+            return new(sha, false, AttachmentVerification: HeaderIdentityIncomplete);
         if (number.Groups["number"].Value != row.Number || signed != row.DocumentDate)
             throw LaborStandardsSearchClient.Unverified();
         return new(sha, true, row.Number, DocumentDate: signed);

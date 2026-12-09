@@ -4,25 +4,36 @@ namespace AcikDava.HukukMcp;
 
 internal static class VaultDocumentText
 {
-    internal static VaultText Extract(VaultDocument document, CancellationToken cancellation)
+    private const string PdfText = "pdf-text";
+    private const string PdfOcr = "pdf-ocr";
+
+    internal static VaultText Extract(VaultDocument document, CancellationToken cancellation, VaultPdfOcr? ocr = null)
     {
         var method = document.Extension switch
         {
-            LocalDocumentText.PdfExtension => "pdf-text",
+            LocalDocumentText.PdfExtension => PdfText,
             LocalDocumentText.WordExtension => "docx-text",
             _ => "utf8-text"
         };
         var spans = new List<VaultPassage>();
+        var failureMessage = ResearchMessages.PetitionUnreadable;
         int start = 0;
         try
         {
-            var (text, partial) = LocalDocumentText.Read("document" + document.Extension, document.Content, cancellation,
-                observePage: (page, content) =>
-                {
-                    if (content.Length > 0)
-                        spans.Add(new(spans.Count + 1, page, method, start, content.Length));
-                    start += content.Length + 1;
-                });
+            var ocrPage = 0;
+            var ocrCount = 0;
+            var (text, partial) = document.Extension == LocalDocumentText.PdfExtension
+                ? DocumentText.Pdf(document.Content, cancellation, observePage: ObservePage,
+                    readEmptyPage: ocr is null ? null : (pdf, page) =>
+                    {
+                        var recognized = ocr.Read(pdf, page, cancellation);
+                        if (recognized.Length > 0)
+                            ocrPage = page.Number;
+                        return recognized;
+                    })
+                : LocalDocumentText.Read("document" + document.Extension, document.Content, cancellation);
+            if (ocrCount > 0)
+                method = ocrCount == spans.Count ? PdfOcr : "pdf-text+ocr";
             if (document.Extension != LocalDocumentText.PdfExtension)
                 text = text.Replace("\r\n", "\n").Replace('\r', '\n');
             int end = Math.Min(DocumentText.MaximumLength, text.Length);
@@ -31,7 +42,11 @@ internal static class VaultDocumentText
             partial |= end < text.Length;
             text = text[..end];
             if (string.IsNullOrWhiteSpace(text))
+            {
+                if (partial && document.Extension == LocalDocumentText.PdfExtension)
+                    failureMessage = ResearchMessages.VaultPdfTextMissing;
                 throw new InvalidDataException();
+            }
             if (document.Extension != LocalDocumentText.PdfExtension)
             {
                 start = 0;
@@ -43,10 +58,22 @@ internal static class VaultDocumentText
                 }
             }
             return new(text, PrivateVault.Hash(Encoding.UTF8.GetBytes(text)), method, partial, spans);
+
+            void ObservePage(int page, string content)
+            {
+                if (content.Length > 0)
+                {
+                    var pageMethod = page == ocrPage ? PdfOcr : PdfText;
+                    if (pageMethod == PdfOcr)
+                        ocrCount++;
+                    spans.Add(new(spans.Count + 1, page, pageMethod, start, content.Length));
+                }
+                start += content.Length + 1;
+            }
         }
         catch (Exception error) when (error is not (OperationCanceledException or OutOfMemoryException))
         {
-            throw PrivateVault.Fail("document-unreadable", ResearchMessages.PetitionUnreadable);
+            throw PrivateVault.Fail("document-unreadable", failureMessage);
         }
     }
 

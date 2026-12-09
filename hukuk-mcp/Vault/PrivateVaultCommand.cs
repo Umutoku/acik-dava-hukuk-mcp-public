@@ -34,6 +34,10 @@ internal static class PrivateVaultCommand
                 case [Mcp, _, ScopeOption, var scope, ApproveMcpOutput] when LocalEvidenceFile.IsLocalPath(scope):
                     await RunServer(new(vault, Path.GetFullPath(scope)));
                     return 0;
+                case [Mcp, _, ScopeOption, var ocrScope, ApproveMcpOutput, VaultOcrApproval.Option, var ocrApproval]
+                    when LocalEvidenceFile.IsLocalPath(ocrScope) && LocalEvidenceFile.IsLocalPath(ocrApproval):
+                    await RunServer(new(vault, Path.GetFullPath(ocrScope), VaultOcrApproval.Read(Path.GetFullPath(ocrApproval))));
+                    return 0;
                 default:
                     throw PrivateVault.Fail("needs-review", ResearchMessages.VaultArguments);
             }

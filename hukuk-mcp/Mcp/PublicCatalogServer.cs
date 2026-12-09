@@ -12,19 +12,21 @@ internal static class PublicCatalogServer
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     public static McpServerOptions CreateOptions(PublicSearch? search, PublicDecisionReader? reader, InstitutionReader? institutions,
-        LocalSearchIndex? publicIndex, PublicCacheTools cache, TradeRegistryGazetteTools? tradeRegistry = null)
+        LocalSearchIndex? publicIndex, PublicCacheTools cache, TradeRegistryGazetteTools? tradeRegistry = null,
+        bool interactivePublicApproval = false)
     {
         var tools = ReadPublicTools();
         var sources = OfficialSource.ReadCatalog();
         var guidance = new OfficialSourceGuidance(sources);
         var result = SerializeCatalog(sources);
 
-        var calls = new PublicResearchToolCalls(result, guidance, search, reader, institutions, publicIndex, cache, tradeRegistry);
+        var calls = new PublicResearchToolCalls(result, new SourceSearchPlan(sources), guidance, search, reader, institutions,
+            publicIndex, cache, tradeRegistry, interactivePublicApproval);
 
         return new McpServerOptions
         {
             ServerInfo = new() { Name = AppInfo.PublicMcpName, Version = AppInfo.Version },
-            ServerInstructions = "Kamu kaynakları kataloğu, yerel stdio bağlantısı.",
+            ServerInstructions = ResearchMessages.Get(ResearchMessages.McpPublicServerInstructions),
             Capabilities = new() { Tools = new() { ListChanged = false }, Resources = new() { ListChanged = false } },
             Handlers = new()
             {
@@ -33,7 +35,8 @@ internal static class PublicCatalogServer
                 ListResourcesHandler = (_, _) => ValueTask.FromResult(
                     new ListResourcesResult { Resources = [PublicCacheTools.DescribeResource()] }),
                 ReadResourceHandler = (context, _) => ValueTask.FromResult(PublicCacheTools.ReadResource(context.Params?.Uri)),
-                CallToolHandler = (context, cancellation) => calls.Run(context.Params, cancellation)
+                CallToolHandler = (context, cancellation) => calls.Run(context.Params, cancellation,
+                    interactivePublicApproval ? context.Server : null)
             }
         };
     }

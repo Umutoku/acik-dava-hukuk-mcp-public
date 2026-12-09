@@ -10,7 +10,10 @@ internal sealed record OfficialSource(
     string Access,
     string Filters,
     string Reuse,
-    string StandaloneAccess)
+    string StandaloneAccess,
+    string? TextAvailability = null,
+    string? Verification = null,
+    string? HistoricalCoverage = null)
 {
     internal static OfficialSource[] ReadCatalog()
     {

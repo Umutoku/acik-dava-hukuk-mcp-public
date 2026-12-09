@@ -9,7 +9,7 @@ internal sealed class PublicSearch(OfficialSearchClient client, IEnumerable<Sear
     private readonly HashSet<SearchRequest> approvals = [.. approved];
     private readonly HashSet<SearchRequest> served = [];
     private readonly Dictionary<SearchCacheKey, (SearchPage Page, DateTimeOffset Expires)> cache = [];
-    private readonly Dictionary<SearchCacheKey, Task<SearchPage>> requests = [];
+    private readonly Dictionary<SearchCacheKey, PendingSearch> requests = [];
     private readonly object gate = new();
     private readonly Dictionary<string, SearchDocument> exposedDecisions = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> exposedLawPdfs = new(StringComparer.Ordinal);
@@ -22,9 +22,29 @@ internal sealed class PublicSearch(OfficialSearchClient client, IEnumerable<Sear
         }
     }
 
-    internal async Task<PublicSearchResult> Run(SearchRequest request, CancellationToken cancellation)
+    internal bool HasApproval(SearchRequest request)
     {
+        var key = SearchCacheKey.From(request);
+        lock (gate)
+        {
+            return approvals.Contains(request) || served.Contains(request) &&
+                (requests.ContainsKey(key) || cache.TryGetValue(key, out var saved) && saved.Expires > clock.GetUtcNow());
+        }
+    }
+
+    internal void Grant(IEnumerable<SearchRequest> requestsToApprove)
+    {
+        lock (gate)
+        {
+            approvals.UnionWith(requestsToApprove);
+        }
+    }
+
+    internal async Task<PublicSearchResult> Run(SearchRequest request, CancellationToken cancellation, bool queueByHost = false)
+    {
+        cancellation.ThrowIfCancellationRequested();
         Task<SearchPage> pending;
+        PendingSearch? shared = null;
         bool cached;
         var key = SearchCacheKey.From(request);
         lock (gate)
@@ -38,7 +58,9 @@ internal sealed class PublicSearch(OfficialSearchClient client, IEnumerable<Sear
             }
             else if (canReuse && requests.TryGetValue(key, out var current))
             {
-                pending = current;
+                shared = current;
+                current.Waiters++;
+                pending = current.Completion.Task;
                 cached = false;
             }
             else
@@ -48,12 +70,13 @@ internal sealed class PublicSearch(OfficialSearchClient client, IEnumerable<Sear
                     throw new ResearchFailure("needs-review", "Bu kaynak, sorgu, sayfa ve filtre için yerel onay gerekli.");
                 }
 
-                // Register before the asynchronous operation can finish.
-                var completion = new TaskCompletionSource<SearchPage>(TaskCreationOptions.RunContinuationsAsynchronously);
+                // Keep the provider request alive while any approved caller is still waiting.
+                var state = new PendingSearch();
+                shared = state;
                 var lawNumber = request.Filters.LawNumber ?? request.LawLocator?.Number;
                 var knownPdf = lawNumber is null ? null : exposedLawPdfs.GetValueOrDefault(lawNumber);
-                pending = completion.Task;
-                requests.Add(key, pending);
+                pending = state.Completion.Task;
+                requests.Add(key, state);
                 _ = Fetch();
                 cached = false;
 
@@ -68,36 +91,81 @@ internal sealed class PublicSearch(OfficialSearchClient client, IEnumerable<Sear
                                 approvals.Remove(request);
                                 served.Add(request);
                             }
-                        }, cancellation, knownPdf);
+                        }, state.Stop.Token, knownPdf, queueByHost);
                         lock (gate)
                         {
-                            cache[key] = (result, clock.GetUtcNow() + TimeSpan.FromMinutes(10));
+                            if (state.Cancellation is null)
+                                cache[key] = (result, clock.GetUtcNow() + TimeSpan.FromMinutes(10));
                         }
-                        completion.SetResult(result);
+                        state.Completion.SetResult(result);
                     }
                     catch (OperationCanceledException error)
                     {
-                        completion.SetCanceled(error.CancellationToken);
+                        state.Completion.SetCanceled(error.CancellationToken);
                     }
                     catch (Exception error)
                     {
-                        completion.SetException(error);
+                        if (state.Stop.IsCancellationRequested)
+                            state.Completion.SetCanceled(state.Stop.Token);
+                        else
+                            state.Completion.SetException(error);
                     }
                     finally
                     {
+                        Task? cancellationCallbacks;
                         lock (gate)
                         {
-                            requests.Remove(key);
+                            RemovePending(key, state);
+                            cancellationCallbacks = state.Cancellation;
                         }
+                        if (cancellationCallbacks is not null)
+                            await cancellationCallbacks.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+                        state.Stop.Dispose();
                     }
                 }
             }
         }
 
-        var result = Filter(request, await pending.WaitAsync(cancellation), cached);
+        SearchPage page;
+        try
+        {
+            page = await pending.WaitAsync(cancellation);
+        }
+        finally
+        {
+            if (shared is not null)
+                ReleaseWaiter(key, shared);
+        }
+        var result = Filter(request, page, cached);
         if (publicCache is not null && !result.Stale)
             await publicCache.Observe(result.Sources.Select(PublicCacheRecord.From), cancellation);
         return result;
+    }
+
+    private void ReleaseWaiter(SearchCacheKey key, PendingSearch state)
+    {
+        lock (gate)
+        {
+            if (--state.Waiters == 0 && !state.Completion.Task.IsCompleted)
+            {
+                RemovePending(key, state);
+                state.Cancellation = state.Stop.CancelAsync();
+            }
+        }
+    }
+
+    private void RemovePending(SearchCacheKey key, PendingSearch state)
+    {
+        if (requests.TryGetValue(key, out var current) && current == state)
+            requests.Remove(key);
+    }
+
+    private sealed class PendingSearch
+    {
+        internal CancellationTokenSource Stop { get; } = new();
+        internal TaskCompletionSource<SearchPage> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal int Waiters { get; set; } = 1;
+        internal Task? Cancellation { get; set; }
     }
 
     private PublicSearchResult Filter(SearchRequest request, SearchPage page, bool cached)
@@ -136,10 +204,17 @@ internal sealed class PublicSearch(OfficialSearchClient client, IEnumerable<Sear
                     unique.Length, selected.Length)
                 : $"{selected.Length} resmî künye.");
         int? total = page.TotalKnown ? page.Total : null;
-        return new(status, message, selected, page.SearchScope, selected.Length > 0 ? page.Article : null, total,
-            page.HasMore ?? (page.Total > request.Page * page.PageSize), cached,
+        var hasMore = page.HasMore ?? (page.Total > request.Page * page.PageSize);
+        var sources = selected.Select(document => document.NextAction is null && DecisionReadRequest.ValidId(document.Id)
+            ? document with { NextAction = ResearchToolHandoff.ForDecision(document.Id) }
+            : document).ToArray();
+        return new(status, message, sources, page.SearchScope, selected.Length > 0 ? page.Article : null, total,
+            hasMore, cached,
             unique.FirstOrDefault()?.RetrievedAt ?? clock.GetUtcNow(),
-            filterPage ? new("returned-page-only", filters, unique.Length, selected.Length, total) : null);
+            filterPage ? new("returned-page-only", filters, unique.Length, selected.Length, total) : null)
+        {
+            NextSearchArguments = hasMore ? SearchBatchInput.NextPageArguments(request) : null
+        };
     }
 
     private static bool Matches(SearchDocument document, SearchFilters filters)

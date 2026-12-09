@@ -57,6 +57,8 @@ try {
     assert.deepEqual(listed.result.tools.map(tool => tool.name), active.map(tool => tool.name));
     for (const [index, expected] of active.entries()) {
         assert.deepEqual(listed.result.tools[index].inputSchema, expected.inputSchema);
+        assert.deepEqual(listed.result.tools[index].outputSchema, expected.outputSchema);
+        assert.equal(listed.result.tools[index].description, expected.description);
         for (const [key, value] of Object.entries(expected.annotations)) {
             assert.equal(listed.result.tools[index].annotations[key], value);
         }
@@ -96,14 +98,85 @@ try {
 
     const invalid = await request("tools/call", { name: "public_source_list", arguments: { unexpected: true } });
     assert.equal(invalid.result.isError, true);
+    const plan = async (query, intent, scope = {}) => {
+        const { result: response } = await request("tools/call", {
+            name: "public_source_list", arguments: { query, ...(intent ? { intent } : {}), ...scope }
+        });
+        assert.equal(response.isError, undefined);
+        assert.deepEqual(response.structuredContent, JSON.parse(response.content[0].text));
+        assert.equal(response.structuredContent.networkRequested, false);
+        return response.structuredContent;
+    };
+    const casePlan = await plan("Yargıtay kira bedeli");
+    assert.deepEqual(casePlan.candidates.map(item => item.source), ["yargitay", "yargitay-portal"]);
+    assert.equal(casePlan.arguments.searches.find(item => item.source === "yargitay")?.query, "kira bedeli");
+    assert.equal(casePlan.requiresSearchApproval, true);
+    const approval = await request("tools/call", { name: "public_search_batch", arguments: casePlan.arguments });
+    assert.equal(JSON.parse(approval.result.content[0].text).code, "needs-review");
+    assert.equal((await plan("6098 madde 49")).arguments.searches[0].source, "kanun");
+    assert.deepEqual((await plan("TBMM kira gerekçe")).candidates.map(item => item.source), ["tbmm-teklif", "tbmm-gerekce"]);
+    assert.equal((await plan("vergi sirküler")).candidates[0].source, "gib");
+    const tender = await plan("İKN 2026/2311312");
+    assert.equal(tender.arguments.searches[0].query, "edevlet: 2026/2311312");
+    assert.equal(new URL(tender.candidates[0].sourceUrl).hostname, "www.turkiye.gov.tr");
+    assert.equal((await plan("2026/UM.IV-2866")).arguments.searches[0].source, "kik-decisions");
+    const general = await plan("turizm ihale teklif tarihi");
+    assert.deepEqual(general.intents, ["procurement"]);
+    assert.equal(general.arguments, null);
+    assert.deepEqual(general.candidates.map(item => item.mode), ["browser", "local-document", "browser"]);
+    const euPlan = (await plan("32016R0679")).candidates[0];
+    assert.equal(euPlan.nextTool, "public_eu_legislation_metadata");
+    assert.deepEqual(euPlan.nextArguments, { identifier: "32016R0679" });
+    assert.equal((await plan("genel bir konu")).status, "needs-context");
+    const dateScope = { from: "2025-01-01", to: "2025-12-31" };
+    const datedCase = await plan("Yargıtay kira bedeli", undefined, dateScope);
+    const bedestenPlan = datedCase.candidates.find(candidate => candidate.source === "yargitay");
+    const courtPlan = datedCase.candidates.find(candidate => candidate.source === "yargitay-portal");
+    assert.equal(bedestenPlan.capabilities.dateFilters.scope, "returned-page");
+    assert.equal(courtPlan.capabilities.dateFilters.scope, "official-query");
+    assert.equal(bedestenPlan.capabilities.pagination.mode, "search-pages");
+    assert.equal(bedestenPlan.capabilities.pagination.maxPage, 10);
+    assert.equal(bedestenPlan.capabilities.evidence.readTool, "public_read");
+    assert.deepEqual(datedCase.arguments.searches.map(search => search.filters), [dateScope, dateScope]);
+    const historical = await plan("6100 madde 43", undefined, { effectiveOn: "2024-06-01" });
+    assert.deepEqual(historical.arguments.searches.map(search => search.source), ["mevzuat-surum"]);
+    assert.equal(historical.arguments.searches[0].filters.effectiveOn, "2024-06-01");
+    assert.equal(historical.candidates[0].capabilities.pagination.mode, "single-page");
+    assert.equal(historical.candidates[0].capabilities.dateFilters.scope, "effective-date");
+    const unverifiedHistory = await plan("6098 madde 49", undefined, { effectiveOn: "2024-06-01" });
+    assert.equal(unverifiedHistory.arguments, null);
+    assert.ok(unverifiedHistory.candidates[0].scopeWarning);
+    const datedTender = await plan("İKN 2026/2311312", undefined, dateScope);
+    assert.equal(datedTender.arguments, null);
+    assert.ok(datedTender.candidates[0].scopeWarning);
+    const bulletinRange = { from: "2023-01-11", to: "2023-01-31" };
+    const localBulletin = await plan("Kamu İhale Bülteni: 2023/22977", undefined, bulletinRange);
+    assert.equal(localBulletin.arguments, null);
+    assert.equal(localBulletin.candidates.length, 1);
+    const bulletinAction = localBulletin.candidates[0].nextAction;
+    assert.equal(bulletinAction.tool, "public_local_search");
+    assert.deepEqual(bulletinAction.arguments, { query: "2023/22977", mode: "exact", bulletin: bulletinRange });
+    assert.equal(bulletinAction.approvalFlag, "--public-index-manifest");
+    assert.equal(localBulletin.candidates[0].capabilities.dateFilters.scope, "approved-local-editions");
+    const tooWide = await plan("Kamu İhale Bülteni: turizm", undefined, dateScope);
+    assert.equal(tooWide.candidates[0].nextAction, undefined);
+    assert.ok(tooWide.candidates[0].scopeWarning);
+    assert.equal((await plan("vergi sirküler", undefined, dateScope)).candidates[0].capabilities.dateFilters.scope, "selected-catalog");
+    const rejected = await request("tools/call", {
+        name: "public_source_list", arguments: { query: "örnek 12345678901" }
+    });
+    assert.equal(rejected.result.isError, true);
+    assert.doesNotMatch(rejected.result.content[0].text, /12345678901/);
     const drafts = [
         { source: "bedesten", query: "kira", page: 2 },
         { source: "kanun", query: "6098 madde 49" },
         { source: "spk", query: "2026/86", filters: { bulletinText: "sermaye" } },
     ];
     const preview = await request("tools/call", { name: "public_search_refine",
-        arguments: { searches: drafts, focus: "bedeli", mode: "narrow" } });
+        arguments: { searches: drafts, focus: "bedeli", mode: "narrow", maxPages: 3 } });
     const draft = JSON.parse(preview.result.content[0].text);
+    assert.deepEqual(preview.result.structuredContent, draft);
+    assert.equal(draft.arguments.maxPages, 3);
     assert.equal(draft.networkRequested, false);
     assert.deepEqual(draft.changes.map(item => item.changed), [true, false, true]);
     assert.deepEqual(draft.arguments.searches[0], { source: "bedesten", query: "kira bedeli", page: 1, filters: {} });
@@ -111,14 +184,52 @@ try {
     assert.equal(draft.arguments.searches[2].query, "2026/86");
     assert.equal(draft.arguments.searches[2].filters.bulletinText, "sermaye bedeli");
     assert.equal(draft.localApprovalArgs.length, 4);
+    const expansion = async input => {
+        const { result: reply } = await request("tools/call", { name: "public_search_refine", arguments: input });
+        const data = JSON.parse(reply.content[0].text);
+        assert.equal(reply.isError, undefined, JSON.stringify(data));
+        assert.deepEqual(reply.structuredContent, data);
+        assert.equal(data.networkRequested, false);
+        return data;
+    };
+    const exactLaw = { source: "kanun", query: "6098 madde 49" };
+    const startCase = { source: "bedesten", query: "kira tespit davası", page: 2, filters: { from: "2024-01-01" } };
+    const expanded = await expansion({ searches: [startCase, exactLaw], mode: "expand", maxPages: 3 });
+    assert.equal(expanded.arguments.searches[0].page, 2);
+    assert.equal(expanded.arguments.maxPages, 3);
+    assert.deepEqual(expanded.rounds.map(item => item.arguments.searches[0]), [
+        { ...startCase, query: "kira bedelinin tespiti", page: 1 },
+        { ...startCase, query: "kira bedeli tespiti", page: 1 }
+    ]);
+    assert.ok(expanded.rounds.every(round => round.arguments.searches.length === 1 && round.arguments.maxPages === 3));
+    assert.deepEqual(expanded.preservedSources, ["kanun"]);
+    assert.equal(expanded.localApprovalArgs.filter(item => item === "--approve-search-batch").length, 3);
+    assert.deepEqual(JSON.parse(expanded.localApprovalArgs[3]), expanded.rounds[0].arguments);
+    const topics = await expansion({ searches: [startCase, drafts[1], { source: "uyap-esatis", query: "Ankara taşınmaz" }],
+        mode: "expand", topics: ["emsal kira bedeli", "hak ve nesafet", "hak ve nesafet"] });
+    assert.deepEqual(topics.rounds.map(item => item.arguments.searches[0].query), ["emsal kira bedeli", "hak ve nesafet"]);
+    assert.ok(topics.rounds.every(round => round.arguments.searches.length === 1));
+    assert.ok(topics.preservedSources.includes("uyap-esatis"));
+    assert.doesNotMatch(JSON.stringify(topics.localApprovalArgs), /uyap-esatis/);
+    const privateExpansion = await request("tools/call", { name: "public_search_refine",
+        arguments: { searches: [startCase], mode: "expand", topics: ["12345678901"] } });
+    assert.equal(privateExpansion.result.isError, true);
+    assert.doesNotMatch(privateExpansion.result.content[0].text, /12345678901/);
     const unapprovedBatch = await request("tools/call", { name: "public_search_batch", arguments: draft.arguments });
     assert.equal(JSON.parse(unapprovedBatch.result.content[0].text).code, "needs-review");
+    assert.equal(unapprovedBatch.result.isError, true);
     const nationalSalesInput = { source: "uyap-esatis", query: "Ankara taşınmaz" };
     const mixed = [nationalSalesInput, drafts[0]];
     const mixedResponse = await request("tools/call", { name: "public_search_batch", arguments: { searches: mixed } });
     assert.notEqual(mixedResponse.result.isError, true);
     const mixedResult = JSON.parse(mixedResponse.result.content[0].text);
+    assert.deepEqual(mixedResponse.result.structuredContent, mixedResult);
     assert.deepEqual(mixedResult.runs.map(run => run.status), ["manual-source", "needs-review"]);
+    assert.deepEqual(mixedResult.refinement.candidates, []);
+    assert.equal(mixedResult.refinement.executed, null);
+    const invalidRefinement = await request("tools/call", { name: "public_search_batch",
+        arguments: { searches: mixed, autoRefine: "true" } });
+    assert.equal(JSON.parse(invalidRefinement.result.content[0].text).code, "invalid-parameters");
     const salesGuidance = mixedResult.runs[0].guidance;
     assert.equal(salesGuidance.sourceUrl, "https://esatis.uyap.gov.tr/");
     assert.equal(salesGuidance.instructions.helpUrl, "https://www.uyap.gov.tr/e-satis");
@@ -326,6 +437,7 @@ try {
         ["public_official_preview", { source: "kik-decision-copy", identifier: "a".repeat(62) + "&x" }, "invalid-parameters"],
         ["public_local_search", { query: "kira" }, "needs-review"],
         ["public_local_search", { query: "kira", mode: "automatic" }, "invalid-parameters"],
+        ["public_local_search", { query: "kira", mode: "lexical", page: 4 }, "invalid-parameters"],
         ["public_local_search", { query: "kira", scope: "private" }, "invalid-parameters"],
     ]) {
         const response = await request("tools/call", { name, arguments: args });
@@ -341,6 +453,9 @@ try {
         ["--unknown", "untrusted-startup-marker"],
         ["--approve-search", '{"query":"untrusted-startup-marker"'],
         ["--approve-search", '{"source":"kanun","query":"6098"}'],
+        ["--approve-search-batch", '{"searches":[{"source":"kanun","query":"6098"}],"maxPages":2}'],
+        ["--approve-search-batch", '{"searches":[{"source":"kanun","query":"6098"}],"maxPages":20}'],
+        ["--interactive-public-approval", "true"],
     ]) {
         const failure = spawnSync("dotnet", [assembly, ...args], { encoding: "utf8", input: "", timeout: 10_000, windowsHide: true });
         assert.ifError(failure.error);

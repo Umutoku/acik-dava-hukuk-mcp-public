@@ -7,6 +7,7 @@ namespace AcikDava.HukukMcp;
 
 internal sealed record SearchRequest(string Source, string Query, int Page, SearchFilters Filters)
 {
+    internal const int MaximumPage = 10;
     internal string LegislationType => Filters.LegislationType ?? "kanun";
     internal string SearchIn => Filters.SearchIn ?? "title";
     internal LawQuery? LawLocator => Source == "kanun" && LegislationType == "kanun" && SearchIn == "title"
@@ -33,7 +34,7 @@ internal sealed record SearchRequest(string Source, string Query, int Page, Sear
             throw new ResearchFailure("invalid-query", "Genel bir kamu sorgusu girin. Sorgu kişisel veri içermemelidir.");
 
         var page = wire.Page ?? 1;
-        if (source is null || (!browserOnly && selected is null) || page is < 1 or > 10)
+        if (source is null || (!browserOnly && selected is null) || page is < 1 or > MaximumPage)
             throw Invalid();
 
         var filters = wire.Filters ?? new SearchFilters();

@@ -153,7 +153,10 @@ internal sealed class MarketPublicationSearchClient(OfficialTransport transport,
         return new($"{SpkPrinciple}:{file}:{row.Number}", SpkPrinciple, row.Title, row.Address.AbsoluteUri,
             MarketPublicationAddresses.SpkPublisher, "", row.Number, row.IsoDate, clock.GetUtcNow(), evidence.Sha256)
         {
-            Details = details
+            Details = details,
+            NextAction = BulletinQuery.IsSpkIssue(evidence.BulletinNumber)
+                ? ResearchToolHandoff.ForSearch(new(BulletinSources.Spk, evidence.BulletinNumber, 1, new()), "official-bulletin-index")
+                : null
         };
     }
 

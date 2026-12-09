@@ -81,6 +81,7 @@ internal static class InstitutionChecks
         if (cache.List("tcmb", CancellationToken.None).Records.Length != 2)
             throw new Exception("Daily observations for one currency were merged.");
         await CheckDecisionCopy(Path.Combine(directory, "kik"));
+        InstitutionHandoffChecks.Run();
         Console.WriteLine("Institutions OK · exact identifier approval · bounded output · replay cache · fixed official routes");
     }
 
@@ -99,6 +100,7 @@ internal static class InstitutionChecks
             throw new Exception("The decision copy URL was not restricted to the approved document identifier.");
 
         CheckReportedOkas();
+        CheckTenderReference();
 
         var clock = new ManualClock();
         var handler = new StubHandler(message =>
@@ -141,7 +143,8 @@ internal static class InstitutionChecks
         var reader = new InstitutionReader(transport, clock, [source, changed, unavailable, exchange]);
         using (budget.Acquire(ProcurementSources.ArchiveHost)) { }
         await ExpectFailure(source, "rate-limited", 0);
-        clock.Now += RequestBudget.MinimumInterval;
+        var interval = RequestBudget.IntervalFor(ProcurementSources.ArchiveHost);
+        clock.Now += interval;
         await ExpectFailure(source with { Identifier = new string('c', ProcurementSources.DecisionCopyIdLength) }, "needs-review", 0);
         var first = await reader.Run(source, token);
         if (!first.NetworkUsed || first.Document.Number != "2026/UM.IV-2866" || first.Document.Date != "2026-11-18" ||
@@ -150,12 +153,12 @@ internal static class InstitutionChecks
             first.Document.Preview.Contains("EXCLUDE_SCRIPT", StringComparison.Ordinal))
             throw new Exception("The public decision copy did not preserve verified metadata and sanitized text.");
 
-        clock.Now += RequestBudget.MinimumInterval;
+        clock.Now += interval;
         await ExpectFailure(changed, "source-changed", 2);
         var repeat = await reader.Run(source, token);
         if (repeat.NetworkUsed || repeat.Sha256 != first.Sha256 || handler.Calls != 2)
             throw new Exception("An upstream format failure interrupted the institution reader or polluted its cache.");
-        clock.Now += RequestBudget.MinimumInterval;
+        clock.Now += interval;
         await ExpectFailure(unavailable, "unavailable", 3);
         var other = await reader.Run(exchange, token);
         if (!other.NetworkUsed || other.Document.Number != "USD" || handler.Calls != 4)
@@ -169,6 +172,25 @@ internal static class InstitutionChecks
                 throw new Exception($"Expected {code}.");
             }
             catch (ResearchFailure error) when (error.Code == code && handler.Calls == calls) { }
+        }
+    }
+
+    private static void CheckTenderReference()
+    {
+        const string published = "<p>BAŞVURUYA KONU İHALE : 2017/413645</p>";
+        const string conflict = "<p>BAŞVURUYA KONU İHALE : 2017/413646</p>";
+        var result = Read(published + published);
+        if (result.NextAction is not { } action || SearchRequest.Parse(action.Arguments).Query != "edevlet: 2017/413645" ||
+            Read(published + conflict).NextAction is not null)
+            throw new InvalidOperationException("A public decision must hand off only an unambiguous stated IKN.");
+
+        static OfficialPublicDocument Read(string references)
+        {
+            const string header = "<p>KAMU İHALE KURULU KARARI Karar No: 2017/UM.II-2703 Karar Tarihi: 04.10.2017</p>";
+            const string applicant = "<p>BAŞVURU SAHİBİ : Örnek başvuru</p>";
+            const string decision = "<p>KARAR: Örnek hüküm.</p>";
+            return ProcurementDecisionCopyReader.Read(Encoding.UTF8.GetBytes(header + applicant + references + decision),
+                ProcurementSources.DecisionCopyUrl + new string('a', ProcurementSources.DecisionCopyIdLength), CancellationToken.None);
         }
     }
 

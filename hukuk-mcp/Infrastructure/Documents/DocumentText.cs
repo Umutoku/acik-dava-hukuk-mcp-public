@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using UglyToad.PdfPig;
+using UglyToad.PdfPig.Content;
 using UglyToad.PdfPig.DocumentLayoutAnalysis.TextExtractor;
 
 namespace AcikDava.HukukMcp;
@@ -58,14 +59,9 @@ internal static class DocumentText
     }
 
     internal static (string Text, bool Partial) Pdf(byte[] bytes, CancellationToken token, bool addPageMarkers = false,
-        Action<int, string>? observePage = null)
+        Action<int, string>? observePage = null, Func<PdfDocument, Page, string>? readEmptyPage = null)
     {
-        if (!bytes.AsSpan().StartsWith("%PDF-"u8))
-        {
-            throw new ResearchFailure("source-changed", "Kaynak geçerli PDF imzası döndürmedi.");
-        }
-
-        using var pdf = PdfDocument.Open(bytes);
+        using var pdf = OpenPdf(bytes);
         var result = new StringBuilder();
         var partial = false;
         foreach (var page in pdf.GetPages())
@@ -77,6 +73,8 @@ internal static class DocumentText
             }
 
             var text = Clean(ContentOrderTextExtractor.GetText(page));
+            if (text.Length == 0 && readEmptyPage is not null)
+                text = readEmptyPage(pdf, page);
             partial |= text.Length == 0;
             observePage?.Invoke(page.Number, text);
             if (addPageMarkers)
@@ -92,6 +90,23 @@ internal static class DocumentText
         }
 
         return (result.ToString(), partial);
+    }
+
+    internal static string PdfPage(byte[] bytes, int page, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        using var pdf = OpenPdf(bytes);
+        if (page < 1 || page > pdf.NumberOfPages)
+            return "";
+        return Clean(ContentOrderTextExtractor.GetText(pdf.GetPage(page)));
+    }
+
+    private static PdfDocument OpenPdf(byte[] bytes)
+    {
+        if (!bytes.AsSpan().StartsWith("%PDF-"u8))
+            throw new ResearchFailure("source-changed", "Kaynak geçerli PDF imzası döndürmedi.");
+
+        return PdfDocument.Open(bytes);
     }
 
     internal static string Clean(string text) => AccessFooter.Replace(text.Replace("\r\n", "\n").Replace('\r', '\n'), "").Trim();

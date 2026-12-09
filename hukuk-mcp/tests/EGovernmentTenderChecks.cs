@@ -40,7 +40,12 @@ internal static class EGovernmentTenderChecks
             preliminary.Details?["noticeType"] != "Ön İlan" || preliminary.Details?["bulletinPage"] != "4" ||
             preliminary.DecisionDate != "2023-01-11" || preliminary.EsasNo != Registration ||
             preliminary.Sha256.Length != 64 || preliminary.Text.Length != 0 ||
-            cancellation.Details?["noticeType"] != "İptal İlanı" || cancellation.DecisionDate != "2023-03-03")
+            cancellation.Details?["noticeType"] != "İptal İlanı" || cancellation.DecisionDate != "2023-03-03" ||
+            preliminary.NextAction is not { Tool: LocalSearchRequest.Tool, ApprovalFlag: LocalSearchRequest.PublicManifestFlag } first ||
+            cancellation.NextAction is not { } last ||
+            LocalSearchRequest.Parse(first.Arguments) is not { Query: Registration, Mode: LocalSearchRequest.Exact,
+                SourceLabel: "Kamu İhale Bülteni 2023-01-11", Sha256: null } ||
+            LocalSearchRequest.Parse(last.Arguments).SourceLabel != "Kamu İhale Bülteni 2023-03-03")
             throw new InvalidOperationException("The official notice chronology or its evidence was lost.");
 
         foreach (var modified in new[] { Document.Replace(Registration, "2023/22978"),

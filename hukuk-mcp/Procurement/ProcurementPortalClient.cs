@@ -63,7 +63,13 @@ internal sealed class ProcurementPortalClient(OfficialTransport transport, TimeP
                         { Details = details });
                 }
             }
-            return new SearchPage(records.Take(1).ToArray(), records.Count == 0 ? 0 : 1, 1, SearchScope: input.Source);
+            if (records.Count == 0)
+                return new SearchPage([], 0, 1, SearchScope: input.Source);
+
+            var first = records[0];
+            if (records.All(record => record.EsasNo == first.EsasNo))
+                first = first with { NextAction = ProcurementHandoffs.Tender(first.EsasNo) };
+            return new SearchPage([first], 1, 1, SearchScope: input.Source);
         }
         catch (Exception error) when (error is JsonException or InvalidOperationException or KeyNotFoundException or FormatException)
         {
@@ -113,7 +119,7 @@ internal sealed class ProcurementPortalClient(OfficialTransport transport, TimeP
                     ["tenderDate"] = ReadDate(ReadField(row, "ihaleTarihi")) };
                 results.Add(new SearchDocument($"{input.Source}:{input.Query}:{id}", input.Source,
                     title.Length == 0 ? input.Query : title, link, authority, input.Query, "", date, clock.GetUtcNow())
-                    { Details = details });
+                    { Details = details, NextAction = ProcurementHandoffs.Bulletin(input.Query, date) });
             }
             return new SearchPage(results, results.Count, PageSize, SearchScope: input.Source, HasMore: false);
         }

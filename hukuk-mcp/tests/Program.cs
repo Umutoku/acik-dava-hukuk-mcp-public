@@ -16,6 +16,18 @@ if (args is ["--cache-fixture-server", var cacheDirectory, var budgetDirectory, 
     return;
 }
 
+if (args is ["--batch-fixture-server", var batchBudget])
+{
+    await ParallelSearchFixture.Run(batchBudget);
+    return;
+}
+
+if (args is ["--interactive-approval-fixture", var approvalBudget])
+{
+    await InteractiveApprovalFixture.Run(approvalBudget);
+    return;
+}
+
 if (args is ["--journal-probe", var journalDirectory, var scenario])
 {
     await NetworkJournalChecks.Probe(journalDirectory, scenario);
@@ -58,6 +70,7 @@ await EGovernmentTenderChecks.Run(Path.Combine(directory, "e-government-tender")
 await EGovernmentBoardChecks.Run(Path.Combine(directory, "e-government-board"));
 await MebDirectProcurementChecks.Run();
 DirectProcurementPdfPreviewChecks.Run(Path.Combine(directory, "local-direct-procurement-pdf"));
+DenizliTenderNoticeChecks.Run(Path.Combine(directory, "local-denizli-tender-notice"));
 IneboluSaleArchiveChecks.Run();
 KocaeliSaleArchiveChecks.Run();
 UyapSaleNoticePreviewChecks.Run(Path.Combine(directory, "local-uyap-sale-notice"));
@@ -126,5 +139,6 @@ PetitionUdfChecks.Run();
 UyapStatuteChecks.Run();
 SearchSourceCardsChecks.Run(clock);
 CitationChecks.Run();
+StatuteCitationHandoffChecks.Run();
 await LocalIndexChecks.Run(Path.Combine(directory, "local-index"));
 QuoteExpiryChecks.Run(Path.Combine(directory, "quote-expiry"));

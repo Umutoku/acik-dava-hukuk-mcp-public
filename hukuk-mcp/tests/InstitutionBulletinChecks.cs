@@ -18,6 +18,12 @@ internal static class InstitutionBulletinChecks
         Assert(issue is { Date: "2026-12-07" } && issue.Address.AbsolutePath == "/data/spk42.pdf");
         Assert(Select(spk, spkLink.Replace("/data/spk42.pdf", "https://example.invalid/data/spk42.pdf", StringComparison.Ordinal)) is null);
         Expect("source-changed", () => Select(spk, spkLink + spkLink.Replace("spk42", "spk42-copy", StringComparison.Ordinal)));
+        const string continuation = """<a href="?s=2">2</a>""";
+        Assert(Index(spk, continuation) is { Issue: null, HasMore: true });
+        Assert(Index(spk, continuation + spkLink) is { Issue: not null, HasMore: false });
+        Assert(Index(spk, """<a href="https://example.invalid/spk-bultenleri/2026-yili-spk-bultenleri?s=2">2</a>""")
+            is { Issue: null, HasMore: false });
+        Assert(Index(spk, """<a href="?s=3">3</a>""") is { Issue: null, HasMore: false });
 
         var advertising = new SearchRequest(BulletinSources.Advertising, "364", 1, new());
         const string advertisingLink = """
@@ -45,6 +51,9 @@ internal static class InstitutionBulletinChecks
     }
 
     private static BulletinIssue? Select(SearchRequest input, string markup) =>
+        Index(input, markup).Issue;
+
+    private static BulletinIndexPage Index(SearchRequest input, string markup) =>
         BulletinIndex.Read(Encoding.UTF8.GetBytes(markup), BulletinSources.Directory(input), input);
 
     private static SearchPage Read(byte[] bytes, BulletinIssue issue, SearchRequest input) =>

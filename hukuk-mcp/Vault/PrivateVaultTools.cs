@@ -3,7 +3,7 @@ using ModelContextProtocol.Protocol;
 
 namespace AcikDava.HukukMcp;
 
-internal sealed class PrivateVaultTools(PrivateVault vault, string scopePath)
+internal sealed class PrivateVaultTools(PrivateVault vault, string scopePath, VaultOcrApproval? ocr = null)
 {
     internal const string CasesTool = "case_list";
     internal const string SearchTool = "document_search";
@@ -32,10 +32,11 @@ internal sealed class PrivateVaultTools(PrivateVault vault, string scopePath)
                 grant.CaseIds.Any(id => !opened.Archive.Cases.Any(item => item.Id == id)))
                 throw Denied();
             var cases = opened.Archive.Cases.Where(item => grant.CaseIds.Contains(item.Id, StringComparer.Ordinal)).ToArray();
+            var ocrSession = ocr is null ? null : new VaultPdfOcr(ocr);
             var result = args switch
             {
-                VaultSearchRequest search => Search(cases, search, cancellation),
-                VaultReadRequest read => Read(cases, read, cancellation),
+                VaultSearchRequest search => Search(cases, search, cancellation, ocrSession),
+                VaultReadRequest read => Read(cases, read, cancellation, ocrSession),
                 PetitionPair pair => Compare(cases, pair, cancellation),
                 _ => cases.Take(CaseLimit).Select(item => new { item.Id, item.Title, documentCount = item.Documents.Length }).ToArray()
             };
@@ -96,7 +97,7 @@ internal sealed class PrivateVaultTools(PrivateVault vault, string scopePath)
         throw Invalid();
     }
 
-    private static object Search(VaultCase[] cases, VaultSearchRequest request, CancellationToken cancellation)
+    private static object Search(VaultCase[] cases, VaultSearchRequest request, CancellationToken cancellation, VaultPdfOcr? ocr)
     {
         if (request.CaseId is not null && !cases.Any(item => item.Id == request.CaseId))
             throw Denied();
@@ -110,7 +111,7 @@ internal sealed class PrivateVaultTools(PrivateVault vault, string scopePath)
                 var title = LocalSearchRequest.Terms(document.Name).ToHashSet(StringComparer.Ordinal);
                 var titleMatch = terms.All(title.Contains);
                 VaultDocumentText.VaultText? body = null;
-                try { body = VaultDocumentText.Extract(document, cancellation); }
+                try { body = VaultDocumentText.Extract(document, cancellation, ocr); }
                 catch (ResearchFailure error) when (error.Code == "document-unreadable") { }
                 var words = body is null ? null : LocalSearchRequest.Terms(body.Text).ToHashSet(StringComparer.Ordinal);
                 if (titleMatch || words is not null && terms.All(term => title.Contains(term) || words.Contains(term)))
@@ -122,10 +123,10 @@ internal sealed class PrivateVaultTools(PrivateVault vault, string scopePath)
             .ThenBy(item => item.Id, StringComparer.Ordinal).Take(SearchLimit).ToArray();
     }
 
-    private static object Read(VaultCase[] cases, VaultReadRequest request, CancellationToken cancellation)
+    private static object Read(VaultCase[] cases, VaultReadRequest request, CancellationToken cancellation, VaultPdfOcr? ocr)
     {
         var (_, doc) = Select(cases, request.Id);
-        var body = VaultDocumentText.Extract(doc, cancellation);
+        var body = VaultDocumentText.Extract(doc, cancellation, ocr);
         if (request.Offset > body.Text.Length ||
             request.Offset < body.Text.Length && char.IsLowSurrogate(body.Text[request.Offset]))
             throw Invalid();

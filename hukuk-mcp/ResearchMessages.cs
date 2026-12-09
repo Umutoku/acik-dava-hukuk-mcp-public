@@ -111,6 +111,11 @@ internal static class ResearchMessages
     internal const string MebDirectProcurementQuery = nameof(MebDirectProcurementQuery);
     internal const string MebDirectProcurementCoverage = nameof(MebDirectProcurementCoverage);
     internal const string DirectProcurementPdfArguments = nameof(DirectProcurementPdfArguments);
+    internal const string ProcurementCopyCoverage = nameof(ProcurementCopyCoverage);
+    internal const string CesmeTenderNoticeArguments = nameof(CesmeTenderNoticeArguments);
+    internal const string CesmeTenderNoticeChanged = nameof(CesmeTenderNoticeChanged);
+    internal const string DenizliTenderNoticeArguments = nameof(DenizliTenderNoticeArguments);
+    internal const string DenizliTenderNoticeChanged = nameof(DenizliTenderNoticeChanged);
     internal const string DirectProcurementPdfIdentity = nameof(DirectProcurementPdfIdentity);
     internal const string IneboluSaleQuery = nameof(IneboluSaleQuery);
     internal const string IneboluSaleCoverage = nameof(IneboluSaleCoverage);
@@ -155,6 +160,8 @@ internal static class ResearchMessages
     internal const string InsuranceBulletinTitle = nameof(InsuranceBulletinTitle);
     internal const string InsuranceJournalTitle = nameof(InsuranceJournalTitle);
     internal const string SearchBatchInvalid = nameof(SearchBatchInvalid);
+    internal const string SearchRepeatedPage = nameof(SearchRepeatedPage);
+    internal const string SourcePlanInvalid = nameof(SourcePlanInvalid);
     internal const string ReturnedPageMatches = nameof(ReturnedPageMatches);
     internal const string OfficialSupportDraft = nameof(OfficialSupportDraft);
     internal const string ElectronicSalesBrowserFind = nameof(ElectronicSalesBrowserFind);
@@ -317,6 +324,13 @@ internal static class ResearchMessages
     internal const string TihekPreviewArguments = nameof(TihekPreviewArguments);
     internal const string RegulatorDocumentUnverified = nameof(RegulatorDocumentUnverified);
     internal const string SearchRefinementPreview = nameof(SearchRefinementPreview);
+    internal const string SearchExpansionPreview = nameof(SearchExpansionPreview);
+    internal const string InteractiveSearchApprovalPrompt = nameof(InteractiveSearchApprovalPrompt);
+    internal const string InteractiveSearchApprovalScope = nameof(InteractiveSearchApprovalScope);
+    internal const string InteractiveSearchApprovalFilters = nameof(InteractiveSearchApprovalFilters);
+    internal const string InteractiveSearchApprovalConsent = nameof(InteractiveSearchApprovalConsent);
+    internal const string InteractiveSearchApprovalDeclined = nameof(InteractiveSearchApprovalDeclined);
+    internal const string McpPublicServerInstructions = nameof(McpPublicServerInstructions);
     internal const string CitationInvalid = nameof(CitationInvalid);
     internal const string CitationApproval = nameof(CitationApproval);
     internal const string CitationAmbiguous = nameof(CitationAmbiguous);
@@ -326,6 +340,8 @@ internal static class ResearchMessages
     internal const string PetitionInput = nameof(PetitionInput);
     internal const string PetitionGrant = nameof(PetitionGrant);
     internal const string PetitionUnreadable = nameof(PetitionUnreadable);
+    internal const string VaultPdfTextMissing = nameof(VaultPdfTextMissing);
+    internal const string VaultOcrUnavailable = nameof(VaultOcrUnavailable);
     internal const string PetitionNotice = nameof(PetitionNotice);
     internal const string PetitionFieldHeaders = nameof(PetitionFieldHeaders);
     internal const string PetitionFieldDates = nameof(PetitionFieldDates);

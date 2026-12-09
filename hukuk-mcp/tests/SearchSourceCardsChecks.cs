@@ -27,10 +27,22 @@ internal static class SearchSourceCardsChecks
         if (SearchSourceCards.Build([new("bedesten", first), new("yargitay", conflictingCitation)]).Count != 2)
             throw new Exception("A shared stable ID joined conflicting dated citations.");
 
+        var sameIdWithoutDate = first with { DecisionDate = "" };
+        var conflictingGroups = SearchSourceCards.Build(
+            [new("bedesten", first), new("yargitay", conflictingCitation), new("bedesten", sameIdWithoutDate)]);
+        if (conflictingGroups.Count != 3 || conflictingGroups.Any(card => card.Evidence.Count != 1))
+            throw new Exception("An incomplete stable ID joined two groups with conflicting citations.");
+
+        var sharedKeys = SearchSourceCards.Build(
+            [new("yargitay", first), new("yargitay", first), new("yargitay-portal", portal)]);
+        if (sharedKeys.Count != 1 || sharedKeys[0].Evidence.Count != 3)
+            throw new Exception("One candidate identified by both keys was treated as two conflicting groups.");
+
         var article = first with { Source = "kanun", Id = "kanun:6098:madde 49" };
         var samePdfOtherArticle = article with { Id = "kanun:6098:madde 50" };
         if (SearchSourceCards.Build([new("kanun", article), new("kanun", samePdfOtherArticle)]).Count != 2)
             throw new Exception("A common PDF link merged different articles.");
+        SearchRelevanceRankingChecks.Run(clock);
         Console.WriteLine("Research cards OK · source ID and exact citation · conflicting hash, chamber, date, article preserved");
     }
 }

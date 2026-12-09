@@ -47,17 +47,28 @@ internal static class McpToolProtocol
         Content = [new TextContentBlock { Text = data }]
     };
 
+    internal static CallToolResult StructuredSuccess<T>(T data)
+    {
+        var structured = JsonSerializer.SerializeToElement(data, Json);
+        return new CallToolResult
+        {
+            StructuredContent = structured,
+            Content = [new TextContentBlock { Text = structured.GetRawText() }]
+        };
+    }
+
     internal static CallToolResult Error(string code, string message, DateTimeOffset? retryAt = null,
-        OfficialBrowserGuidance? guidance = null, OfficialSupportDraft? issueDraft = null) => new()
+        OfficialBrowserGuidance? guidance = null, OfficialSupportDraft? issueDraft = null, string? failureKind = null) => new()
     {
         IsError = true,
         Content = [new TextContentBlock
         {
-            Text = JsonSerializer.Serialize(new ToolError(code, message, retryAt, guidance, issueDraft), Json)
+            Text = JsonSerializer.Serialize(new ToolError(code, message, retryAt, guidance, issueDraft, failureKind), Json)
         }]
     };
 
     private sealed record ToolError(string Code, string Message, DateTimeOffset? RetryAt,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OfficialBrowserGuidance? Guidance,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OfficialSupportDraft? IssueDraft);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OfficialSupportDraft? IssueDraft,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? FailureKind);
 }

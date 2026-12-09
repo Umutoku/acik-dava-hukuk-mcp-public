@@ -41,7 +41,7 @@ internal static partial class BulletinNoticeClassifier
     }
 
     internal static IEnumerable<Body> ReadBodies(PdfDocument pdf, bool resultFile, int pageLimit, CancellationToken token,
-        Action<int, string>? observePage = null)
+        Action<int, string>? observePage = null, Action<int, int>? observeBoundary = null)
     {
         string? section = resultFile ? Outcome : null;
         string? heading = null;
@@ -50,8 +50,11 @@ internal static partial class BulletinNoticeClassifier
             token.ThrowIfCancellationRequested();
             var text = ContentOrderTextExtractor.GetText(page);
             observePage?.Invoke(page.Number, text);
+            var nextOffset = 0;
             foreach (var value in text.Split('\n'))
             {
+                var offset = nextOffset;
+                nextOffset += value.Length + 1;
                 var line = value.Trim();
                 if (line.Length is 0 or > 140)
                     continue;
@@ -60,6 +63,7 @@ internal static partial class BulletinNoticeClassifier
                 var chapter = SectionHeading().Match(folded);
                 if (chapter.Success && line == line.ToUpper(Turkish))
                 {
+                    observeBoundary?.Invoke(page.Number, offset);
                     section = Type(chapter.Groups[1].Value);
                     heading = null;
                     continue;
@@ -67,6 +71,7 @@ internal static partial class BulletinNoticeClassifier
 
                 if (line == line.ToUpper(Turkish) && Type(folded) is { } explicitType)
                 {
+                    observeBoundary?.Invoke(page.Number, offset);
                     heading = explicitType;
                     continue;
                 }
@@ -74,7 +79,7 @@ internal static partial class BulletinNoticeClassifier
                 var match = BodyIdentifier().Match(folded);
                 if (!match.Success)
                     continue;
-                yield return new(match.Groups[1].Value + "/" + match.Groups[2].Value, heading ?? section, page.Number);
+                yield return new(match.Groups[1].Value + "/" + match.Groups[2].Value, heading ?? section, page.Number, offset);
                 heading = null;
             }
         }
@@ -94,7 +99,7 @@ internal static partial class BulletinNoticeClassifier
         _ => null
     };
 
-    internal sealed record Body(string Ikn, string? Type, int Page);
+    internal sealed record Body(string Ikn, string? Type, int Page, int Offset);
     internal sealed record Evidence(Dictionary<string, int> Matches, int? ReferencePage);
 
     [GeneratedRegex(@"\s+", RegexOptions.CultureInvariant, 150)]
