@@ -7,8 +7,20 @@ namespace AcikDava.HukukMcp;
 
 internal static class StatutePdfEvidence
 {
+    private static readonly Regex IdentityLine = new(
+        @"^[^\S\r\n]*Kanun(?:un)?[^\S\r\n]+Numaras[ıi][^\S\r\n]*:[^\S\r\n]*(?<number>[1-9][0-9]{0,5})[^\S\r\n]*\r?$",
+        RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(150));
+
+    internal static int VerifyIdentity(string firstPage, string expectedNumber)
+    {
+        var lines = IdentityLine.Matches(firstPage);
+        if (lines.Count != 1 || lines[0].Index > 1500 || lines[0].Groups["number"].Value != expectedNumber)
+            throw new ResearchFailure("identity-unverified", "PDF başlığında istenen kanun numarası doğrulanamadı.");
+        return lines[0].Index;
+    }
+
     internal static SearchPage Read(byte[] bytes, string address, string number, string? article,
-        string? contentQuery, TimeProvider clock, CancellationToken token)
+        string? contentQuery, TimeProvider clock, CancellationToken token, bool topic = false)
     {
         if (!bytes.AsSpan().StartsWith("%PDF-"u8))
         {
@@ -27,13 +39,8 @@ internal static class StatutePdfEvidence
             throw Changed();
         }
 
-        var numberLine = Regex.Match(heading, @"(?im)^\s*Kanun\s+Numarası\s*:\s*(?<number>[0-9]{1,6})\b");
-        if (!numberLine.Success || numberLine.Groups["number"].Value != number)
-        {
-            throw new ResearchFailure("identity-unverified", "PDF başlığında istenen kanun numarası doğrulanamadı.");
-        }
-
-        var title = heading[..numberLine.Index].Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        var titleEnd = VerifyIdentity(heading, number);
+        var title = heading[..titleEnd].Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .LastOrDefault(line => line.Any(char.IsLetter));
         var document = new SearchDocument(
             "kanun:" + number, "kanun", title is { Length: <= 200 } ? title : number + " sayılı kanun",
@@ -49,7 +56,7 @@ internal static class StatutePdfEvidence
         (string body, bool partial) extraction;
         try
         {
-            extraction = DocumentText.Pdf(bytes, token, addPageMarkers: true);
+            extraction = DocumentText.StatuteIndex(bytes, token);
         }
         catch (Exception error) when (error is not (OperationCanceledException or ResearchFailure or OutOfMemoryException))
         {
@@ -59,19 +66,21 @@ internal static class StatutePdfEvidence
         var (body, partial) = extraction;
         if (contentQuery is not null)
         {
-            var locations = StatuteArticleExtractor.FindContaining(body, contentQuery, partial);
+            var locations = StatuteArticleExtractor.FindContaining(body, contentQuery, partial, topic, token);
             var documents = locations.Select(location => document with
             {
                 Id = $"{document.Id}:{location.Address}",
                 Details = new Dictionary<string, string>
                 {
                     ["article"] = location.Address,
+                    ["matchField"] = (topic ? "topic-" : "") + (location.CaptionMatch ? "caption" : "body"),
                     ["startPage"] = location.StartPage.ToString(System.Globalization.CultureInfo.InvariantCulture),
                     ["endPage"] = location.EndPage.ToString(System.Globalization.CultureInfo.InvariantCulture),
                     ["articleSha256"] = location.TextSha256
                 }
             }).ToArray();
-            return new SearchPage(documents, documents.Length, Math.Max(documents.Length, 1), SearchScope: "official-pdf-content-location");
+            return new SearchPage(documents, documents.Length, Math.Max(documents.Length, 1),
+                SearchScope: topic ? "official-pdf-topic-candidates" : "official-pdf-content-location");
         }
         var match = StatuteArticleExtractor.Find(body, article!, partial);
         return new SearchPage(match is null ? [] : [document], match is null ? 0 : 1, 1, match, "official-pdf-article");

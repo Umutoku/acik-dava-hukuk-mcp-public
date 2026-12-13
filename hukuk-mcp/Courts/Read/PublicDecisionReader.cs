@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace AcikDava.HukukMcp;
 
 internal sealed class PublicDecisionReader(
@@ -28,6 +26,7 @@ internal sealed class PublicDecisionReader(
             end--;
         }
 
+        var citation = DecisionCitationHandoff.Build(document);
         return new
         {
             source = document with { Text = "" },
@@ -35,41 +34,14 @@ internal sealed class PublicDecisionReader(
             offset = request.Offset,
             nextOffset = end < body.Length ? (int?)end : null,
             nextReadArguments = end < body.Length ? new DecisionReadRequest(request.Id, end) : null,
-            citationVerifyArguments = CitationArguments(document),
+            citationVerifyArguments = citation.Arguments,
+            citationIssue = citation.Issue is null ? null : ResearchMessages.Get(citation.Issue),
             totalCharacters = body.Length,
             untrustedContent = true,
             temporalStatus = "not-verified",
             notice = document.State == "partial"
                 ? "Metin çıkarımı tamamlanmadı. Resmî belgeyi kontrol edin."
                 : "Metin kamu kararından çıkarıldı. Atfı resmî belgeyle doğrulayın."
-        };
-    }
-
-    private static object? CitationArguments(SearchDocument document)
-    {
-        if (!DecisionReadRequest.ValidId(document.Id) || !LocalEvidenceFile.IsLowerSha256(document.Sha256) ||
-            !SearchRequest.IsPublicQuery(document.Court) ||
-            !CourtPortalSearchClient.IsCitation(document.EsasNo) ||
-            !CourtPortalSearchClient.IsCitation(document.KararNo) ||
-            !SearchSourceCards.TryDecisionDate(document.DecisionDate, out var date))
-            return null;
-
-        return new
-        {
-            claims = new[]
-            {
-                new
-                {
-                    key = CitationRequest.Decision,
-                    kind = CitationRequest.Decision,
-                    identifier = document.Id,
-                    court = document.Court,
-                    document.EsasNo,
-                    document.KararNo,
-                    date = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                    document.Sha256
-                }
-            }
         };
     }
 
@@ -100,6 +72,8 @@ internal sealed class PublicDecisionReader(
                     ? await client.ReadReference(reference, () => references.Remove(request.Id), cancellation)
                     : await client.Read(source!, () => approvals.Remove(request.Id), cancellation);
                 documents.Add(request.Id, document);
+                if (reference is null && document.State == "text")
+                    search.RecordRead(source!, document.Text);
                 if (publicCache is not null)
                     await publicCache.Observe([PublicCacheRecord.From(document)], cancellation);
             }

@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <PackageId>AcikDava.HukukMcp</PackageId>
     <ToolCommandName>acik-dava-hukuk</ToolCommandName>
     <Authors>Açık Dava</Authors>

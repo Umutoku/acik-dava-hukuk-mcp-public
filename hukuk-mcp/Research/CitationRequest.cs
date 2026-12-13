@@ -43,14 +43,17 @@ internal sealed record CitationRequest(CitationClaim[] Claims, CitationLink[]? L
         return request;
     }
 
-    private static bool Valid(CitationClaim claim)
+    internal static bool Valid(CitationClaim claim)
     {
         if (claim.Identifier is not { Length: >= 1 and <= 160 } id || !ValidEvidence(claim, id))
             return false;
 
         if (claim.Kind == Decision)
             return DecisionReadRequest.ValidId(id) && claim.Court is { } court && SearchRequest.IsPublicQuery(court) &&
-                CourtPortalSearchClient.IsCitation(claim.EsasNo ?? "") && CourtPortalSearchClient.IsCitation(claim.KararNo ?? "") &&
+                (DecisionReadRequest.SourceOf(id) == CourtDecisionSources.AymIndividual
+                    ? string.IsNullOrEmpty(claim.EsasNo)
+                    : CourtPortalSearchClient.IsCitation(claim.EsasNo ?? "")) &&
+                CourtPortalSearchClient.IsCitation(claim.KararNo ?? "") &&
                 claim.Date is not null && claim.AsOf is null;
         if (claim.Court is not null || claim.EsasNo is not null || claim.KararNo is not null)
             return false;

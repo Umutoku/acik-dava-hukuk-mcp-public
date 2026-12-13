@@ -16,7 +16,7 @@ internal sealed class MevzuatSearchClient(OfficialTransport transport, TimeProvi
     private static void Validate(string source, string query, int page, SearchFilters filters)
     {
         var request = new SearchRequest(source, query, page, filters);
-        if (filters.LawNumber is { } law && (request.SearchIn != "content" || request.LegislationType != "kanun" ||
+        if (filters.LawNumber is { } law && (request.SearchIn is not ("content" or StatuteTopic.Mode) || request.LegislationType != "kanun" ||
             page != 1 || !Regex.IsMatch(law, @"\A[1-9][0-9]{0,5}\z") || !string.IsNullOrEmpty(filters.EffectiveOn)))
             throw new ResearchFailure("invalid-query", ResearchMessages.Get(ResearchMessages.InvalidArticleSearch));
         if (request.LawLocator?.Number is not null && page != 1)
@@ -29,18 +29,19 @@ internal sealed class MevzuatSearchClient(OfficialTransport transport, TimeProvi
     {
         var law = request.LawLocator;
         if (request.Filters.LawNumber is { } selectedLaw)
-            return FindLaw(selectedLaw, null, knownPdf, authorize, token, request.Query);
+            return FindLaw(selectedLaw, null, knownPdf, authorize, token, request.Query, request.SearchIn == StatuteTopic.Mode);
         return law?.Number is { } number
             ? FindLaw(number, law.Article, knownPdf, authorize, token)
             : new OfficialLegislationClient(transport, clock).Find(request, authorize, token);
     }
 
     private async Task<SearchPage> FindLaw(
-        string number, string? article, string? knownPdf, Action authorize, CancellationToken token, string? contentQuery = null)
+        string number, string? article, string? knownPdf, Action authorize, CancellationToken token,
+        string? contentQuery = null, bool topic = false)
     {
-        var address = knownPdf ?? OfficialLegislationClient.PdfAddress(number, 5);
+        var address = knownPdf ?? OfficialLegislationClient.DefaultPdfAddress(number);
         using var message = new HttpRequestMessage(HttpMethod.Get, address);
         var bytes = await transport.Fetch(message, 12 * 1024 * 1024, "application/pdf", token, authorize);
-        return StatutePdfEvidence.Read(bytes, address, number, article, contentQuery, clock, token);
+        return StatutePdfEvidence.Read(bytes, address, number, article, contentQuery, clock, token, topic);
     }
 }

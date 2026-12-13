@@ -422,6 +422,10 @@ await session([resolve(testDll), "--batch-fixture-server", join(root, "batch-bud
     ]);
     assert.ok(Date.parse(data.runs[2].retryAt) > Date.now());
     assert.deepEqual(data.runs[0].nextSearchArguments, { ...searches[0], page: 2 });
+    const hit = data.cards.find(card => card.document.id === "bedesten:42");
+    assert.equal(hit.document.court, "3. Daire");
+    assert.equal(hit.evidence[0].publisherPage, 2);
+    assert.equal(hit.evidence[0].publisherRank, 1);
     assert.deepEqual(data.runs[1].nextSearchArguments, { ...searches[0], page: 3 });
     assert.equal(data.runs[3].hasMore, false);
     assert.deepEqual(data.counts, {

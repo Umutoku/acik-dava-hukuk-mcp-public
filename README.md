@@ -1,13 +1,23 @@
 # Açık Dava Hukuk MCP
 
+[**Windows x64 EXE indir**](https://github.com/Umutoku/acik-dava-hukuk-mcp-public/releases/latest/download/HukukMcp.exe) · [**MCPB ve .NET paketleri**](https://github.com/Umutoku/acik-dava-hukuk-mcp-public/releases/latest) · [**İlk aramayı yap**](hukuk-mcp/KULLANIM.md) · [English](README.en.md)
+
 Açık Dava Hukuk MCP, yapay zekâ asistanına resmî hukuk kaynaklarında arama, belge okuma ve atıf doğrulama araçları verir. Asistan Türkçe sorunu bir arama isteğine dönüştürür. Uygulama, onayladığın kaynaklardan bulduğu kayıtları künye, resmî bağlantı ve erişim durumuyla asistana iletir. Açık Dava masaüstü kurulumu gerektirmez. Ücretsiz ve MIT lisanslıdır. Windows x64 tek dosya paketi ve .NET 10 aracı olarak çalışır, uyumlu bir MCP istemcisine yerel `stdio` üzerinden bağlanır.
 
-- [Kurulum, istemci yapılandırması ve örnekler](hukuk-mcp/README.md)
-- [Türkçe hızlı başlangıç ve ilk sorular](hukuk-mcp/KULLANIM.md)
+- [Claude Desktop, Codex, Cursor, VS Code ve Antigravity kurulumu](hukuk-mcp/ISTEMCILER.md)
+- [Ayrıntılı kullanım ve örnekler](hukuk-mcp/README.md)
 - [İstek gönderilebilen resmî alan adları ve gönderilen alanlar](ag-istekleri.md)
 - [Kaynak matrisi ve erişim koşulları](resmi-kaynak-matrisi.md)
 - [Doğrulanan kabuller ve GitHub issue taslakları](kabul-ve-is-listesi.md)
 - [Filtre test matrisi ve ek resmî kaynak adayları](filtre-test-matrisi.md)
+
+Proje işinize yaradıysa GitHub’da yıldız verebilirsiniz. Eksik bir kaynak veya hatalı bir sonuç için kişisel verileri çıkararak [geri bildirim gönderin](https://github.com/Umutoku/acik-dava-hukuk-mcp-public/issues/new/choose). [Katkı rehberi](CONTRIBUTING.md) · [Güvenlik bildirimi](SECURITY.md)
+
+## İlk arama
+
+“Konut kiralarında depozito sınırını hangi madde düzenliyor?” gibi bir soruyla başlayın. MCP arama kapsamını ve önerilen kanunu gösterir. Resmî belgeyi açmadan önce ilgili sorguyu yerelde onaylayın. [İlk arama adımları](hukuk-mcp/KULLANIM.md)
+
+**v0.2.0 MCPB kullanıyorsanız** form ayarı varsayılan olarak gelmez. [EXE ayarlarını ve tek sorguluk izin örneğini](hukuk-mcp/KULLANIM.md) kullanabilirsiniz.
 
 ## Ne yapar?
 
@@ -82,13 +92,26 @@ Doğrudan NuGet bağımlılıkları resmî [MCP C# SDK](https://www.nuget.org/pa
 
 ## İndirme
 
-Windows x64 EXE .NET çalışma zamanını beraberinde getirir. NuGet paketi yerel .NET 10 aracı olarak kurulur. İkili dosyalar, SHA-256 sağlama toplamları, bağımlılık envanteri ve lisans bildirimleri GitHub sürümünde birlikte sunulur. [v0.2.0 dağıtım dosyaları](https://github.com/Umutoku/acik-dava-hukuk-mcp-public/releases/tag/v0.2.0) · [Kurulum ve MCP yapılandırması](hukuk-mcp/README.md#yerel-paket-kurulumu)
+Windows x64 EXE .NET çalışma zamanını beraberinde getirir. NuGet paketi yerel .NET 10 aracı olarak kurulur. İkili dosyalar, SHA-256 sağlama toplamları, bağımlılık envanteri ve lisans bildirimleri GitHub sürümünde birlikte sunulur. [v0.3.0 dağıtım dosyaları](https://github.com/Umutoku/acik-dava-hukuk-mcp-public/releases/tag/v0.3.0) · [Kurulum ve MCP yapılandırması](hukuk-mcp/README.md#yerel-paket-kurulumu)
 
 ### Windows MCP Bundle
 
-MCPB destekleyen istemcilerde Windows x64 yerel stdio kurulumu için aşağıdaki paketi kullanın. Paket ön kurulum veya API anahtarı gerektirmeyen ağsız kaynak kataloğuyla açılır. Canlı resmî sorgular için yerel onay yapılandırılır. [MCPB paketi](https://github.com/Umutoku/acik-dava-hukuk-mcp-public/releases/download/v0.2.0/AcikDava.HukukMcp-0.2.0-win-x64.mcpb) · [Resmî MCP Registry kaydı](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Umutoku%2Facik-dava-hukuk-mcp/versions/0.2.0) · [Paket SHA-256](server.json)
+MCPB destekleyen istemcilerde Windows x64 yerel stdio kurulumu için aşağıdaki paketi kullanın. Paket ön kurulum veya API anahtarı gerektirmeyen ağsız kaynak kataloğuyla açılır. Canlı resmî sorgular için yerel onay yapılandırılır. [MCPB paketi](https://github.com/Umutoku/acik-dava-hukuk-mcp-public/releases/download/v0.3.0/AcikDava.HukukMcp-0.3.0-win-x64.mcpb) · [Resmî MCP Registry kaydı](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Umutoku%2Facik-dava-hukuk-mcp/versions/0.3.0) · [Paket SHA-256](server.json)
+
+İKN’siz sektör ve tarih araması, kullanıcının seçtiği EKAP bültenleri üzerinde çalışır. Tarih filtresi bültenin yayım tarihini kullanır. Türkiye genelindeki güncel ilan kapsamı takip kaydında ele alınır.
+
+[Glama dizinindeki proje ve kalite değerlendirmesi](https://glama.ai/mcp/servers/Umutoku/acik-dava-hukuk-mcp-public) üzerinden bağımsız dizin kaydını inceleyebilirsiniz. Glama puanı, aşağıdaki dosya taramalarından ayrıdır.
 
 ## Dağıtım dosyalarının VirusTotal raporları
+
+12 Aralık 2026’da **v0.2.0** için tamamlanan raporların SHA-256 değerleri [GitHub dağıtım özetleriyle](https://github.com/Umutoku/acik-dava-hukuk-mcp-public/releases/download/v0.2.0/SHA256SUMS.txt) eşleşti.
+
+| Dosya | Tespit | SHA-256 | Rapor |
+|---|---:|---|---|
+| `HukukMcp.exe` | **0/68** | `c3be1d836ac491998365a9950100e559ea314ce22bf3334b46971b72db4529a7` | [Windows EXE raporu](https://www.virustotal.com/gui/file/c3be1d836ac491998365a9950100e559ea314ce22bf3334b46971b72db4529a7) |
+| `AcikDava.HukukMcp.0.2.0.nupkg` | **0/66** | `bea55e2dffd8c0a01019cba8a4d76fdba87f4bc7b6b59136f00aea05b5c5ca09` | [.NET araç paketi raporu](https://www.virustotal.com/gui/file/bea55e2dffd8c0a01019cba8a4d76fdba87f4bc7b6b59136f00aea05b5c5ca09) |
+
+VirusTotal, EXE için Windows sürüm bilgisindeki özgün adı (`HukukMcp.dll`) gösterebilir. Dosyayı SHA-256 üzerinden karşılaştırın. NuGet raporu paketin bütününe aittir. VirusTotal çok dosyalı arşiv için 3 MB sınırı uyarısı verdi. İçindeki dosyaların her biri ayrı ayrı taranmadı. Bazı motorlar dosya türünü işleyemedi veya zaman aşımına uğradı. Sıfır tespit güvenlik garantisi vermez. MCPB arşivi ayrıca taranmadı.
 
 7 Aralık 2026’da taranan **v0.1.0** Windows x64 EXE ve .NET araç paketinin SHA-256 değerleri raporlarla eşleşti.
 

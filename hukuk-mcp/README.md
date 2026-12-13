@@ -52,24 +52,24 @@ Stdio istemcisinde komut olarak `dotnet`, tek argüman olarak derlenen `HukukMcp
 
 ## Yerel paket kurulumu
 
-Yerel 0.2.0 çıktıları `paketler` klasöründedir. Windows x64 için `win-x64/HukukMcp.exe` dosyası .NET 10.0.15 çalışma zamanını içerir. Dosyayı seçtiğiniz yerel klasöre kopyalayın. MCP istemcisinin `command` alanına EXE’nin mutlak yolunu ve gerekiyorsa onay argümanlarını verin. `--version` sürümü gösterir. Kaldırmak için MCP oturumunu kapatıp kopyaladığınız EXE’yi silin. [Microsoft tek dosyalı dağıtım](https://learn.microsoft.com/en-us/dotnet/core/deploying/single-file/overview)
+Yerel 0.3.0 çıktıları `paketler` klasöründedir. Windows x64 için `win-x64/HukukMcp.exe` dosyası .NET 10.0.15 çalışma zamanını içerir. Dosyayı seçtiğiniz yerel klasöre kopyalayın. MCP istemcisinin `command` alanına EXE’nin mutlak yolunu ve gerekiyorsa onay argümanlarını verin. `--version` sürümü gösterir. Kaldırmak için MCP oturumunu kapatıp kopyaladığınız EXE’yi silin. [Microsoft tek dosyalı dağıtım](https://learn.microsoft.com/en-us/dotnet/core/deploying/single-file/overview)
 
 Yerel NuGet aracı için .NET 10 SDK ve çalışma zamanı gerekir. `NuGet.offline.config`, paket klasöründeki `nuget` dizinini tek kaynak olarak seçer. Proje klasöründe yerel araç bildirimi oluşturup aşağıdaki komutları çalıştırın. `$sourceConfig` paket klasöründeki yapılandırmanın mutlak yoludur. [Microsoft yerel araç kurulumu](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-tool-install)
 
 ~~~powershell
 dotnet new tool-manifest
-dotnet tool install AcikDava.HukukMcp --local --version 0.2.0 --configfile $sourceConfig
+dotnet tool install AcikDava.HukukMcp --local --version 0.3.0 --configfile $sourceConfig
 dotnet tool run acik-dava-hukuk -- --version
 dotnet tool uninstall AcikDava.HukukMcp --local
 ~~~
 
-Yerel manifestle MCP başlatırken `dotnet` komutunun argümanları `["tool","run","acik-dava-hukuk","--"]` olur ve çalışma dizini manifestin bulunduğu projedir. Çalışma dizini ayarı sunmayan istemcilerde `dotnet tool install AcikDava.HukukMcp --tool-path C:/HukukMcp/arac --version 0.2.0 --configfile $sourceConfig` ile kurup aynı dizindeki `acik-dava-hukuk.exe` yolunu kullanın. Kaldırma komutu `dotnet tool uninstall AcikDava.HukukMcp --tool-path C:/HukukMcp/arac` olur. [Microsoft araç kaldırma](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-tool-uninstall)
+Yerel manifestle MCP başlatırken `dotnet` komutunun argümanları `["tool","run","acik-dava-hukuk","--"]` olur ve çalışma dizini manifestin bulunduğu projedir. Çalışma dizini ayarı sunmayan istemcilerde `dotnet tool install AcikDava.HukukMcp --tool-path C:/HukukMcp/arac --version 0.3.0 --configfile $sourceConfig` ile kurup aynı dizindeki `acik-dava-hukuk.exe` yolunu kullanın. Kaldırma komutu `dotnet tool uninstall AcikDava.HukukMcp --tool-path C:/HukukMcp/arac` olur. [Microsoft araç kaldırma](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-tool-uninstall)
 
 Paket sürümü, doğrudan ve dolaylı bağımlılıklar, SHA-256 dosya özetleri ve çalışma zamanı lisansları paket klasöründedir. `Build-LocalPackages.ps1` kilitli bağımlılıklarla iki çıktıyı yeniden üretir. `Test-WindowsPackages.ps1` yeni bir çalışma dizini ve ayrı NuGet önbelleği kullanarak çevrimdışı kurulum ile stdio kabulünü tekrarlar. Test için `tests/HukukMcp.Tests.csproj` derleme klasörünü ve paket klasörünü hedef Windows ortamına aktarın. `-ClientAssembly` argümanında test DLL’sinin, `-PackageDirectory` argümanında paket klasörünün yolunu verin.
 
 ### VirusTotal sonuçları
 
-7 Aralık 2026 taramasında Windows x64 EXE **0/49**, NuGet aracı **0/66** tespit aldı. Sonuçlar taranan dosyaların SHA-256 değerleriyle doğrulandı. [Windows EXE raporu](https://www.virustotal.com/gui/file/7aebca82a68bbb5264c0a645726725d091a9ed17d87a40329ef376c9f7559ec8) · [NuGet raporu](https://www.virustotal.com/gui/file/79a688636061c6d852efd119846d59b2f1264cab73e5480dbc096578af1644ab) · [Tam SHA-256 değerleri](../README.md#dağıtım-dosyalarının-virustotal-raporları)
+v0.1.0 için 7 Aralık 2026 taramasında Windows x64 EXE **0/49**, NuGet aracı **0/66** tespit aldı. Sonuçlar taranan dosyaların SHA-256 değerleriyle doğrulandı. [Windows EXE raporu](https://www.virustotal.com/gui/file/7aebca82a68bbb5264c0a645726725d091a9ed17d87a40329ef376c9f7559ec8) · [NuGet raporu](https://www.virustotal.com/gui/file/79a688636061c6d852efd119846d59b2f1264cab73e5480dbc096578af1644ab) · [Tam SHA-256 değerleri](../README.md#dağıtım-dosyalarının-virustotal-raporları)
 
 ## Canlı arama onayı
 
@@ -97,9 +97,11 @@ Kamu kaynağı hatasında `issueDraft.text` kopyalanabilir bir destek taslağıd
 
 Bedesten daire, esas/karar no ve karar tarihi filtrelerini resmî kaynaktan dönen en çok beş satıra uygular. Karar okuma için başlatma argümanlarına `--approve-read` ve tam `bedesten:<kimlik>` değerini ekleyin. Karar, aynı oturumda onaylanan `public_search` çağrısının gösterilen sonuçları arasında yer almalıdır. İlk `public_read` çağrısı `{"id":"bedesten:<kimlik>","offset":0}` biçimindedir. `nextOffset`, sonraki 20.000 karakterlik parçayı oturum belleğinden döndürür. Yayımlanan belgenin hashı ve varsa kısmi çıkarım durumu kaynak künyesindedir.
 
+Uyuşmazlık Mahkemesi PDF’leri ve Sayıştay daire kararları da arama kartındaki `nextAction` üzerinden ayrı belge onayıyla açılır. Uyuşmazlık için PDF başlığındaki esas ve karar numaraları ile tarih, Sayıştay için ayrıntı sayfasındaki daire, karar numarası ve tarih denetlenir. AYM bireysel başvurularında otomatik atıf, başvuru numarasını `kararNo` alanında taşır. `esasNo` bu başvurularda isteğe bağlıdır.
+
 `source=kanun` ile başlık, kanun numarası veya `6098 madde 49` biçiminde madde adresi kullanın. Başlık araması resmî Kanunlar formuna gider. Madde araması seçili numaranın PDF’ini doğrular ve metin, PDF sayfa aralığı, madde adresi ve hash döndürür. Başlıkla başlayıp bir maddeye geçerken sonuçtan kanun numarasını alın ve ikinci sorguyu ayrıca onaylayın. `6098 geçici madde 2` ve `m.` kısa yazımı da tanınır. `effectiveOn` için tarih doğrulanamadı durumu döner.
 
-Aynı araçta `filters.searchIn` ile `title` veya `content` seçilir. Varsayılan `title`. `filters.legislationType` değerleri `kanun`, `yonetmelik`, `kurum-yonetmeligi`, `universite-yonetmeligi`, `bakanlar-kurulu-yonetmeligi`, `cumhurbaskanligi-yonetmeligi`, `teblig` ve `tuzuk`. Varsayılan `kanun`. İki seçim de yerel onaya ve önbellek anahtarına dahildir.
+Aynı araçta `filters.searchIn` ile başlık için `title`, ifade için `content`, tek kanunda konu araması için `topic` seçilir. Varsayılan `title`. `filters.legislationType` değerleri `kanun`, `yonetmelik`, `kurum-yonetmeligi`, `universite-yonetmeligi`, `bakanlar-kurulu-yonetmeligi`, `cumhurbaskanligi-yonetmeligi`, `teblig` ve `tuzuk`. Varsayılan `kanun`. İki seçim de yerel onaya ve önbellek anahtarına dahildir.
 
 ```json
 {"source":"kanun","query":"temerrüt faizi","filters":{"searchIn":"content"}}
@@ -110,6 +112,30 @@ Aynı araçta `filters.searchIn` ile `title` veya `content` seçilir. Varsayıla
 ```
 
 İçerik araması, resmî dizinin eşleşen belge künyelerini ve bağlantılarını döndürür. Eşleşen madde veya paragrafın konumu resmî sonuçta verilmediğinde üretilmez. İkincil mevzuat sonuçlarında belge türü `legislationType` alanında gösterilir. [Tam ağ isteği envanteri](../ag-istekleri.md)
+
+### Tek kanun içinde madde bulma
+
+“HMK’da bozma sebepleri hangi maddede?” sorusunda `public_source_list` çevrimdışı olarak aşağıdaki aramayı önerir.
+
+```json
+{"source":"kanun","query":"bozma sebepleri","filters":{"searchIn":"content","lawNumber":"6100"}}
+```
+
+Aramayı onayladığınızda MCP resmî PDF’yi indirir, kanun numarasını doğrular ve madde konumlarını yerelde arar. Bu yolda siteye yalnızca PDF isteği gider. Kanun numarasını sorudan çıkarmak yerine konudan önerdiğinde araç kapsam uyarısı gösterir. Tüm kanunların künyelerinde arama yapmak için `lawNumber` filtresini kaldırabilirsiniz.
+
+Madde numarasının hemen üstündeki kısa başlıklarda bulunan eşleşmeler önce gelir. Sonuçtaki `details.matchField` başlık için `caption`, gövde için `body` değerini alır. PDF düzeni başlık tespitini etkileyebilir. İlk sıradaki maddeyi ve diğer adayları resmî metinden kontrol edin. Örneğin 6100 sayılı Kanun’un 371. maddesi için `public_search` aracına `{"source":"kanun","query":"6100 madde 371"}` verin. Başlık eşleşmesi, aynı sözcüklerin madde gövdesinde de geçtiğini göstermez.
+
+### Madde numarasını bilmeden konu arama
+
+Örneğin “Konut kiralarında depozitonun üst sınırını hangi hüküm belirler?” sorusunu önce `public_source_list` ile planlayın. Önerilen kanun kapsamını kontrol ettikten sonra onaylı araç çağrısı şöyle olabilir.
+
+```json
+{"source":"kanun","query":"Konut kiralarında depozitonun üst sınırını hangi hüküm belirler?","filters":{"searchIn":"topic","lawNumber":"6098"}}
+```
+
+`topic` için kanun numarası gerekir. MCP resmî PDF’yi indirir. Soruyu yerelde Türkçe karakterleri ve sözcük başlarını karşılaştırarak işler. Örneğin depozito ile güvence terimlerini ilişkilendirir. Aynı kanunda seyrek geçen sözcüklere, başlıklara ve maddenin girişine daha fazla ağırlık verir. En çok 10 aday döndürür. `topic-caption` başlıkta da eşleşme bulunduğunu, `topic-body` gövdeden eşleşme geldiğini gösterir. Bu değerler birebir alıntı anlamına gelmez. Benzer sözcükler ve ortak başlıklar sıralamayı etkileyebilir. Adayı kanun ve madde numarasıyla yeniden açıp metni doğrulayın.
+
+Konu araması için dış model gerekmez. Mevzuat sitesine yalnız PDF isteği gider. Diğer arama biçimlerinde sorgu metni siteye gidebilir. Genel katalogda ifade aramak istiyorsanız `searchIn` değerini `content` yapın ve `lawNumber` filtresini kaldırın.
 
 ### UYAP Mevzuat belge ve madde ağacı
 
@@ -519,7 +545,9 @@ EKAP bültenlerini tarih aralığında taramak için seçili resmî ZIP arşivle
 {"query":"2023/22977","mode":"exact","bulletin":{"from":"2023-01-11","to":"2023-01-31"}}
 ~~~
 
-Konu sorgusunda `mode` değeri `lexical` olur ve terimler aynı ilan gövdesinde aranır. Tarih aralığı iki uç dahil en çok 31 gün olabilir. `editions` hangi nüshaların ve sayfaların tarandığını, `uncoveredDates` okunabilen nüshası bulunmayan günleri gösterir. Sonuçlar İKN, ilan türü, fiziksel PDF sayfası ve belge özetini içerir.
+Konu sorgusunda `mode` değeri `lexical` olur ve terimler aynı ilan gövdesinde aranır. Tarih aralığı iki uç dahil en çok 31 gün olabilir. İsteğe bağlı `bulletin.procurementType` yerel dosya adındaki alım türüne (`mal`, `yapim`, `hizmet`, `danismanlik`), `bulletin.bulletinSection` ise `ilan` veya `sonuc` nüshalarına sınırlar. Tarih bültenin yayım tarihidir.
+
+`editions` hangi nüshaların ve sayfaların tarandığını, `uncoveredDates` seçimde okunabilen nüshası bulunmayan günleri, `partialDates` ise seçimde hem tarama yapılmış hem de eksik kalan nüshası bulunan günleri gösterir. Bir günde tarama yapılmış olması o günün tüm arşivinin kapsandığını göstermez. Sonuçlar İKN, ilan türü, fiziksel PDF sayfası ve belge özetini içerir.
 
 Her kapsamda en çok 32 adet UTF-8 TXT, Markdown, DOCX ana metni veya metin katmanlı PDF desteklenir. Belge başına 4 MiB dosya ve 120.000 karakter indeksleme sınırı vardır. Dizin dışına çıkan yollar ve yeniden ayrıştırma noktaları reddedilir. İndeks bellekte tutulur. Bir belgenin iznini iptal etmek için izin listesindeki girdisini kaldırın. Bir sonraki sorgu listeyi yeniden okur ve kaldırılan girdiyi bellekten düşürür. Dosya değişirse yeni hash ile tekrar onaylanana kadar sonuçtan çıkarılır.
 

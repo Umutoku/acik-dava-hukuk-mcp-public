@@ -14,7 +14,7 @@ internal sealed class PublicSearchBatch(PublicSearch? search, TimeProvider clock
     {
         var sources = await Execute(batch.Searches, batch.MaxPages, cancellation);
         var refinement = BatchSearchRefinement.Build(sources.Select(source => new BatchSearchRefinement.Outcome(
-            source.LastRequest, source.Pages[^1].Status, source.Documents.Count > 0, source.Pages[^1].HasMore,
+            source.LastRequest, source.Pages[^1].Status, source.Documents, source.Pages[^1].HasMore,
             source.Pages[^1].NextSearchArguments.HasValue)), guidance, request => search?.HasApproval(request) == true);
         BatchResponse? executed = null;
         if (batch.AutoRefine && refinement.ReadySearches.Count > 0)
@@ -75,7 +75,11 @@ internal sealed class PublicSearchBatch(PublicSearch? search, TimeProvider clock
                     result.Total, result.HasMore, result.Cached, result.SearchScope, result.Filter, result.Article,
                     NextSearchArguments: result.NextSearchArguments,
                     CitationVerifyArguments: PublicCitationVerifier.StatuteArguments(request, result)));
-                documents.AddRange(result.Sources.Select(document => new SourceObservation(request.Source, document, result.Article)));
+                documents.AddRange(result.Sources.Select((document, index) =>
+                    new SourceObservation(request.Source, document, result.Article, request.Page, index + 1)
+                    {
+                        ReadPassage = search.ReadPassage(document)
+                    }));
                 if (result.NextSearchArguments is null || fetched + 1 == maxPages)
                     break;
                 request = request with { Page = request.Page + 1 };

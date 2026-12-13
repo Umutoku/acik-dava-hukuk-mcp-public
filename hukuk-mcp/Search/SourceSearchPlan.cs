@@ -64,12 +64,11 @@ internal sealed partial class SourceSearchPlan(IEnumerable<OfficialSource> catal
             throw Invalid();
         ValidateDateFilters(intent, from, to, effectiveOn);
 
-        var folded = SearchText.FoldTurkish(text);
-        var terms = Words().Matches(folded).Select(match => match.Value).ToHashSet(StringComparer.Ordinal);
-        string[] intents = effectiveOn is not null ? [Legislation] : intent is null ? InferIntents(text, terms) : [intent];
+        var question = new LegalQuestion(text);
+        string[] intents = effectiveOn is not null ? [Legislation] : intent is null ? InferIntents(question) : [intent];
         PlanCandidate[] recommendations = effectiveOn is not null
             ? [HistoricalCandidate(text, effectiveOn)]
-            : intents.SelectMany(value => Recommend(value, text, terms))
+            : intents.SelectMany(value => Recommend(value, question, from is not null && to is not null))
                 .DistinctBy(candidate => candidate.Source)
                 .Select(candidate => ApplyDateRange(candidate, text, from, to))
                 .ToArray();
@@ -141,7 +140,7 @@ internal sealed partial class SourceSearchPlan(IEnumerable<OfficialSource> catal
         if (candidate.Source == ProcurementSources.Bulletin)
         {
             var topic = StripPublisher(query, BulletinPublisher);
-            var action = topic == query ? null : ProcurementHandoffs.BulletinRange(topic, from, to);
+            var action = ProcurementHandoffs.BulletinRange(topic, from, to);
             if (action is not null)
                 return candidate with
                 {
@@ -162,7 +161,7 @@ internal sealed partial class SourceSearchPlan(IEnumerable<OfficialSource> catal
         var input = SearchRequest.Parse(wire);
         try
         {
-            var request = input with { Filters = input.Filters with { From = from, To = to } };
+            var request = input with { Filters = input.Filters with { From = from ?? input.Filters.From, To = to ?? input.Filters.To } };
             var datedWire = SearchBatchInput.ToWire(request);
             request = SearchRequest.Parse(datedWire);
             return candidate with
@@ -177,21 +176,31 @@ internal sealed partial class SourceSearchPlan(IEnumerable<OfficialSource> catal
         }
     }
 
-    private static string[] InferIntents(string query, HashSet<string> terms)
+    private static string[] InferIntents(LegalQuestion question)
     {
+        var query = question.Text;
+        var terms = question.Terms;
         var matches = new List<string>();
-        if (terms.Overlaps(["ictihat", "emsal", "yargitay", "danistay", "dava", "aym"]))
-            matches.Add(CaseLaw);
-        if (terms.Overlaps(["kanun", "madde", "mevzuat", "yonetmelik", "teblig"]) || LawNumber().IsMatch(query) ||
-            terms.Contains("resmi") && terms.Contains("gazete"))
-            matches.Add(Legislation);
-        var procurement = terms.Overlaps(["ihale", "ihaleler", "ihalesi", "ekap", "ikn", "kik", "dtn", "edevlet"]) ||
+        var parliament = question.Has("tbmm", "tutanak");
+        var taxPublication = question.Has("sirkuler", "ozelge", "gib");
+        var tenderId = question.Has("ekap", "ikn", "kik", "dtn", "edevlet") ||
             ProcurementSearchClient.DecisionNumber().IsMatch(query) || LegacyTenderLocator.Parse(query) is not null;
-        if (terms.Overlaps(["tbmm", "tutanak"]) || (!procurement && terms.Overlaps(["teklif", "komisyon", "gerekce"])))
+        var procurement = tenderId || question.Has("ihale", "ihaleler", "ihalesi") ||
+            question.Has("meb") && question.Has("temin");
+        var statute = question.AsksForLaw || LawNumber().IsMatch(query) ||
+            question.Has("resmi") && question.Has("gazete");
+        if (statute && (!parliament && !taxPublication || question.Has("madde") || question.Law?.Article is not null) &&
+            (!question.Has("sgk") || question.Law is not null))
+            matches.Add(Legislation);
+        if (question.MentionsCourt || question.Has("dava") && !statute)
+            matches.Add(CaseLaw);
+        if (parliament || !procurement && !statute && !question.MentionsCourt && question.Has("teklif", "komisyon", "gerekce"))
             matches.Add(Parliament);
-        if (procurement)
+        if (tenderId || procurement && !statute && !question.MentionsCourt)
             matches.Add(Procurement);
-        if (terms.Overlaps(["kvkk", "rekabet", "gib", "vergi", "sirkuler", "ozelge", "kdk", "sgk", "spk"]))
+        if (taxPublication || question.Has("kvkk", "kdk", "sgk", "spk") ||
+            question.Has("reklam") && question.Has("kurulu", "kurulunun") ||
+            question.Has("rekabet", "vergi") && !statute && !question.MentionsCourt && !procurement)
             matches.Add(Institutions);
         if (terms.Overlaps(["aihm", "abad", "hudoc", "celex", "eur", "ecli", "antlasma", "antlasmasi", "uluslararasi"]) ||
             EurLexClient.IsEurLexId(CitationRequest.EurLexIdentifier(query)) ||
@@ -201,51 +210,27 @@ internal sealed partial class SourceSearchPlan(IEnumerable<OfficialSource> catal
         return matches.ToArray();
     }
 
-    private IEnumerable<PlanCandidate> Recommend(string intent, string query, HashSet<string> terms) => intent switch
+    private IEnumerable<PlanCandidate> Recommend(string intent, LegalQuestion question, bool explicitRange) => intent switch
     {
-        CaseLaw => CourtCandidates(query, terms),
-        Legislation => LegislationCandidates(query, terms),
-        Parliament => ParliamentCandidates(query, terms),
-        Procurement => ProcurementCandidates(query, terms),
-        Institutions => InstitutionCandidates(query, terms),
-        International => InternationalCandidates(query, terms),
+        CaseLaw => CourtCandidates(question),
+        Legislation => LegislationCandidates(question),
+        Parliament => ParliamentCandidates(question, explicitRange),
+        Procurement => ProcurementCandidates(question),
+        Institutions => InstitutionCandidates(question),
+        International => InternationalCandidates(question.Text, question.Terms),
         _ => []
     };
 
-    private PlanCandidate[] LegislationCandidates(string query, HashSet<string> terms)
+    private PlanCandidate[] InstitutionCandidates(LegalQuestion question)
     {
-        if (!terms.Contains("resmi") || !terms.Contains("gazete"))
-            return [Candidate(LegislativeSources.Law, query)];
-        var suppliedDate = GazetteDate().Match(query);
-        return suppliedDate.Success
-            ? [Candidate(GazetteArchiveClient.Source, suppliedDate.Value, IdentifierMode)]
-            : [Candidate(GazetteArchiveClient.Source, null, IdentifierMode,
-                "Resmî Gazete yayım tarihi veya arşiv sayısı", PublicCatalogServer.SearchTool)];
-    }
-
-    private PlanCandidate[] ParliamentCandidates(string query, HashSet<string> terms)
-    {
-        const string rationale = "tbmm-gerekce";
-        const string bills = "tbmm-teklif";
-        if (Guid.TryParseExact(query, "D", out _))
-            return [Candidate(rationale, query, IdentifierMode)];
-        var dockets = ParliamentDocket().Matches(query).Select(match => match.Value).Distinct(StringComparer.Ordinal).Take(2).ToArray();
-        if (dockets is [var docket])
-            return [Candidate(bills, docket, IdentifierMode)];
-        if (dockets.Length > 1)
-            return [Candidate(bills, null, IdentifierMode, SingleParliamentDocket, PublicCatalogServer.SearchTool)];
-        if (terms.Contains("gerekce"))
-            return [Candidate(bills, query), Candidate(rationale, null, IdentifierMode,
-                "Teklif UUID’si", PublicCatalogServer.SearchTool)];
-        return [Candidate(bills, query), Candidate(LegislativeSources.Committee, query), Candidate("tbmm-tutanak", query)];
-    }
-
-    private PlanCandidate[] InstitutionCandidates(string query, HashSet<string> terms)
-    {
+        var query = question.Text;
+        var terms = question.Terms;
+        if (question.Has("reklam") && question.Has("kurulu", "kurulunun"))
+            return [AdvertisingCandidate(question)];
         var named = new List<(string Source, string Publisher)>();
         if (terms.Contains("kvkk"))
             named.Add((AgencyDecisionSearchClient.Kvkk, "KVKK"));
-        if (terms.Contains("rekabet") && terms.Contains("kurumu"))
+        if (terms.Contains("rekabet") && question.Has("kurumu", "kurulu", "kurulunun"))
             named.Add((AgencyDecisionSearchClient.Competition, "Rekabet Kurumu"));
         if (terms.Contains("kdk"))
             named.Add((RightsDecisionSearchClient.Kdk, "KDK"));
@@ -266,6 +251,8 @@ internal sealed partial class SourceSearchPlan(IEnumerable<OfficialSource> catal
                 { ScopeWarning = SeparateInstitutionQueries }).ToArray();
         if (named is [var publisher])
         {
+            if (InstitutionLocator(question, publisher.Source) is { } selection)
+                return [selection];
             var locator = StripPublisher(query, publisher.Publisher);
             if (publisher.Source == LaborStandardsSearchClient.Sgk && locator.StartsWith("genelge ", StringComparison.OrdinalIgnoreCase))
                 locator = "genelge:" + locator["genelge ".Length..].TrimStart();
@@ -284,7 +271,7 @@ internal sealed partial class SourceSearchPlan(IEnumerable<OfficialSource> catal
         if (terms.Contains("rekabet"))
             return [Candidate(AgencyDecisionSearchClient.Competition, StripPublisher(query, "Rekabet Kurumu"))];
         if (terms.Overlaps(["vergi", "gib", "sirkuler", "ozelge"]))
-            return [Candidate(GibTaxSearchClient.Source, query)];
+            return [TaxCandidate(question)];
         return [Candidate(AgencyDecisionSearchClient.Kvkk, query), Candidate(AgencyDecisionSearchClient.Competition, query),
             Candidate(GibTaxSearchClient.Source, query)];
     }
@@ -301,8 +288,20 @@ internal sealed partial class SourceSearchPlan(IEnumerable<OfficialSource> catal
     private static string StripSpkBulletinName(string query) =>
         StripPublisher(StripPublisher(StripPublisher(query, "SPK Bülteni"), "SPK Bülten"), "SPK");
 
-    private PlanCandidate[] CourtCandidates(string query, HashSet<string> terms)
+    private PlanCandidate[] CourtCandidates(LegalQuestion question)
     {
+        var terms = question.Terms;
+        var query = LegalTopic.TrimRequest(question.Text);
+        if (question.Has("sayistay"))
+        {
+            var chamber = question.Has("temyiz") ? "sayistay-temyiz" :
+                question.Has("genel") ? "sayistay-genel" : "sayistay-daire";
+            return [Candidate(chamber, CourtTopic(question, query))];
+        }
+        if (question.Folded.Contains("uyusmazlik mahkeme", StringComparison.Ordinal))
+            return [Candidate("uyusmazlik", CourtTopic(question, query))];
+        if (question.Has("uyap") && question.Has("emsal"))
+            return [Candidate(CourtDecisionSources.UyapPrecedent, CourtTopic(question, query))];
         var separator = query.IndexOfAny([' ', ':']);
         if (separator > 0 && SearchText.FoldTurkish(query[..separator]) is ("yargitay" or "danistay" or "aym"))
         {
@@ -310,17 +309,22 @@ internal sealed partial class SourceSearchPlan(IEnumerable<OfficialSource> catal
             if (phrase.Length != 0)
                 query = phrase;
         }
+        query = CourtTopic(question, query);
         if (terms.Contains("yargitay"))
-            return [Candidate("yargitay", query), Candidate("yargitay-portal", query)];
+            return [Candidate("yargitay", query), Candidate("yargitay-portal", query.Trim('"'))];
         if (terms.Contains("danistay"))
-            return [Candidate("danistay", query), Candidate("danistay-portal", query)];
+            return [Candidate("danistay", query), Candidate("danistay-portal", query.Trim('"'))];
+        if (terms.Contains("aym") && terms.Contains("norm")) return [Candidate(CourtDecisionSources.AymNorm, query)];
+        if (terms.Contains("aym") && terms.Contains("bireysel")) return [Candidate(CourtDecisionSources.AymIndividual, query)];
         if (terms.Contains("aym"))
             return [Candidate("aym-norm", query), Candidate("aym-individual", query)];
         return [Candidate("bedesten", query), Candidate("uyap-emsal", query)];
     }
 
-    private PlanCandidate[] ProcurementCandidates(string query, HashSet<string> terms)
+    private PlanCandidate[] ProcurementCandidates(LegalQuestion question)
     {
+        var query = question.Text;
+        var terms = question.Terms;
         if (ProcurementHandoffs.DecisionCopyIdentifier(query) is { } copyId &&
             ProcurementHandoffs.DecisionCopy(copyId) is { } copy)
             return [ProcurementCopyCandidate(copyId, copy)];
@@ -334,6 +338,8 @@ internal sealed partial class SourceSearchPlan(IEnumerable<OfficialSource> catal
                 ProcurementSources.EGovernmentQueryPrefix + " " + boardDecision, ProcurementSources.EGovernmentBoardPortal)];
         if (ProcurementSearchClient.DecisionNumber().IsMatch(query))
             return [ProcurementSearchCandidate(ProcurementSources.Decisions, query)];
+        if (ProcurementLocators(question) is { Length: > 0 } specific)
+            return specific;
         var normalized = SearchText.FoldTurkish(query);
         var ikn = EGovernmentTenderClient.Registration(normalized) ?? TenderPrefix().Replace(normalized, "");
         if (ProcurementSearchClient.RegistrationNumber().IsMatch(ikn))
@@ -462,17 +468,11 @@ internal sealed partial class SourceSearchPlan(IEnumerable<OfficialSource> catal
 
     private sealed record HistoricalCoverage(string Article, string Paragraph, DateOnly From, DateOnly ReviewedThrough);
 
-    [GeneratedRegex(@"[\p{L}\d]+")]
-    private static partial Regex Words();
-
     [GeneratedRegex(@"\A[1-9][0-9]{2,5}\z")]
     private static partial Regex LawNumber();
 
     [GeneratedRegex(@"\Aikn(?:\s+|\s*:\s*)")]
     private static partial Regex TenderPrefix();
-
-    [GeneratedRegex(@"\b[0-9]{4}-[0-9]{2}-[0-9]{2}\b")]
-    private static partial Regex GazetteDate();
 
     [GeneratedRegex(@"\b2/[0-9]{1,8}\b")]
     private static partial Regex ParliamentDocket();

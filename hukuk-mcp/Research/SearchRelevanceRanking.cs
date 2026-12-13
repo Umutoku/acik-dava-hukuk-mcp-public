@@ -7,6 +7,7 @@ internal sealed record SearchRelevance(int Score, string Level, string Basis, st
 
 internal static partial class SearchRelevanceRanking
 {
+    private const string InvalidDecisionDate = "invalid-decision-date";
     private const int PassageLimit = 20_000;
     private const int IdentifierScore = 1_000;
     private const int TitlePhraseScore = 80;
@@ -31,7 +32,18 @@ internal static partial class SearchRelevanceRanking
                     .MaxBy(relevance => relevance.Score)
             })
             .OrderByDescending(card => card.Relevance!.Score)
+            .ThenBy(card => card.Relevance!.Signals.Contains(InvalidDecisionDate))
             .ToArray();
+    }
+
+    internal static bool NoTopicEvidence(SearchRequest request, IReadOnlyList<SourceObservation> documents)
+    {
+        // Unknown, partial and truncated texts do not establish a failed topic search.
+        if (documents.Count == 0 || documents.Any(item => item.ReadPassage is not { Length: > 0 and <= PassageLimit }))
+            return false;
+        var query = new RankQuery(request);
+        return query.Terms.Count > 0 && documents.All(item =>
+            Evaluate(item, query).Level is "publisher-order" or "filters");
     }
 
     private static SearchRelevance Evaluate(SourceObservation item, RankQuery query)
@@ -42,9 +54,15 @@ internal static partial class SearchRelevanceRanking
         var date = query.MatchesDate(document.DecisionDate);
         var exact = MatchesIdentifier(item, query, court, date);
         var title = Match(document.Title, query);
-        var passage = Match(TakePassage(item.Article?.Text ?? document.Text), query);
+        var passage = Match(TakePassage(item.Article?.Text ?? item.ReadPassage ?? document.Text), query,
+            allowSuffixes: item.ReadPassage is not null);
+        var invalidDate = DecisionReadRequest.ValidId(document.Id) && document.DecisionDate.Length > 0 &&
+            !SearchSourceCards.TryDecisionDate(document.DecisionDate, out _);
 
         var signals = new List<string>();
+        if (invalidDate) signals.Add(InvalidDecisionDate);
+        if (item.ReadPassage is not null) signals.Add("session-read");
+        if (passage.Inflected) signals.Add("inflected-terms");
         if (exact) signals.Add("identifier-match");
         if (title.Phrase) signals.Add("title-phrase");
         if (passage.Phrase) signals.Add("passage-phrase");
@@ -83,14 +101,24 @@ internal static partial class SearchRelevanceRanking
     private static bool MatchesOptional(string? expected, string value) => string.IsNullOrEmpty(expected) || Equal(expected, value);
     private static bool Equal(string expected, string? value) => string.Equals(expected, value, StringComparison.OrdinalIgnoreCase);
 
-    private static (bool Phrase, int Terms) Match(string field, RankQuery query)
+    private static (bool Phrase, int Terms, bool Inflected) Match(string field, RankQuery query, bool allowSuffixes = false)
     {
         if (query.Terms.Count == 0 || field.Length == 0)
-            return (false, 0);
+            return default;
         var words = Words(field);
-        var matched = words.Split(' ', StringSplitOptions.RemoveEmptyEntries).Distinct(StringComparer.Ordinal).Count(query.Terms.Contains);
-        return (ContainsPhrase(words, query.Phrase), matched);
+        var tokens = words.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
+        var matched = query.Terms.Count(tokens.Contains);
+        var extra = allowSuffixes ? query.Terms.Count(term => !tokens.Contains(term) && HasInflection(term, tokens)) : 0;
+        return (ContainsPhrase(words, query.Phrase), matched + extra, extra > 0);
     }
+
+    // Folded Turkish case endings count as term evidence only, never as a phrase or identifier.
+    private static readonly string[] Endings =
+        ["i", "u", "a", "e", "yi", "yu", "ya", "ye", "in", "un", "nin", "nun", "ini", "unu",
+         "ina", "una", "inda", "unde", "inin", "unun", "dan", "den", "tan", "ten", "lar", "ler"];
+
+    private static bool HasInflection(string term, HashSet<string> tokens) =>
+        term.Length >= 4 && term.All(char.IsLetter) && Endings.Any(ending => tokens.Contains(term + ending));
 
     private static string Words(string value) => string.Join(' ', Word().Matches(SearchText.FoldTurkish(value)).Select(match => match.Value));
 

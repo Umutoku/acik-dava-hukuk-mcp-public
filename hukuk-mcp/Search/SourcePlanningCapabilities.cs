@@ -85,7 +85,8 @@ internal sealed record SourcePlanningCapabilities(string QueryMode, PlanningDate
 
     private static bool SupportsDecisionRead(string id) => BedestenSource.Supports(id) ||
         id is CourtDecisionSources.CourtOfCassation or CourtDecisionSources.CouncilOfState or
-            CourtDecisionSources.UyapPrecedent or CourtDecisionSources.AymNorm or CourtDecisionSources.AymIndividual;
+            CourtDecisionSources.UyapPrecedent or CourtDecisionSources.AymNorm or CourtDecisionSources.AymIndividual or
+            PortalJudgmentReader.Dispute or PortalJudgmentReader.Sayistay;
 }
 
 internal sealed record PlanningDateFilters(string Scope, IReadOnlyList<string> Parameters)

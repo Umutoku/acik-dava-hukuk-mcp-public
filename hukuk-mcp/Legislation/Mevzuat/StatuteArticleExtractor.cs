@@ -12,7 +12,8 @@ internal static class StatuteArticleExtractor
         "^" + Spaces + @"*(?:(?<kind>ek|ge[cç][iİıI]c[iİıI]|m[uü]kerrer)" + Spaces + @"+)?madde" + Spaces +
         @"+(?<number>[1-9][0-9]{0,4}(?:/[A-Z])?)" + Spaces + @"*[-–—:]", Flags, TimeSpan.FromMilliseconds(300));
     private static readonly Regex Appendix = new(
-        @"^\s*(?:(?:BU|[0-9]{1,6} SAYILI)\s+KANUNA\s+(?:[İI]ŞLENEMEYEN|EK\s+VE\s+DEĞ[İI]Ş[İI]KL[İI]K))\b",
+        "^" + Spaces + @"*(?:[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}\s+TAR[İI]HL[İI]\s+VE\s+)?" +
+        @"(?:BU|[0-9]{1,6}\s+SAYILI)\s+(?:ANA\s+)?KANUNA\s+(?:[İI]ŞLENEMEYEN|EK\s+VE\s+DEĞ[İI]Ş[İI]KL[İI]K)\b",
         Flags, TimeSpan.FromMilliseconds(300));
     private static readonly Regex PageMarker = new(
         @"^\[Sayfa (?<page>[0-9]+)\][\t ]*$", RegexOptions.CultureInvariant | RegexOptions.Multiline);
@@ -47,7 +48,15 @@ internal static class StatuteArticleExtractor
             throw new ResearchFailure("article-index-unverified", "Kısmi belge çıkarımında maddenin sonu doğrulanamadı.");
         }
 
-        var end = nextHeading?.Index ?? statuteEnd;
+        var article = Extract(text, address, start, nextHeading, appendix);
+        if (article.Text.Length > 20_000)
+            throw new ResearchFailure("too-large", "Maddenin metin aralığı 20.000 karakterlik araç sınırını aştı.");
+        return article;
+    }
+
+    private static StatuteArticle Extract(string text, string address, int start, Match? nextHeading, Match appendix)
+    {
+        var end = nextHeading?.Index ?? (appendix.Success ? appendix.Index : text.Length);
         if (nextHeading is not null)
         {
             var caption = FollowingCaption.Match(text[start..end]);
@@ -59,10 +68,6 @@ internal static class StatuteArticleExtractor
 
         var textInterval = text[start..end];
         var article = PageMarker.Replace(textInterval, "").Trim();
-        if (article.Length > 20_000)
-        {
-            throw new ResearchFailure("too-large", "Maddenin metin aralığı 20.000 karakterlik araç sınırını aştı.");
-        }
 
         var lastContent = start + textInterval.TrimEnd().Length - 1;
         var trailingPage = PageMarker.Matches(textInterval.TrimEnd()).Cast<Match>().LastOrDefault();
@@ -76,32 +81,87 @@ internal static class StatuteArticleExtractor
             Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(article))), boundary);
     }
 
-    internal static IReadOnlyList<StatuteArticle> FindContaining(string text, string query, bool partial)
+    internal sealed record Location(string Address, int StartPage, int EndPage, string TextSha256, string Boundary,
+        bool CaptionMatch);
+
+    // A caption precedes its article in the PDF. Keep it separate from the hashed body.
+    private static readonly Regex CaptionLine = new(
+        @"^(?:(?:[a-zA-ZÇĞİÖŞÜ]|[IVXLCDM]+|[0-9]+)\.\s+)?[A-ZÇĞİÖŞÜ][\p{L}\p{M} ,’'()/–-]{1,145}:?[0-9]*\z",
+        RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
+
+    private static string Caption(string block, bool hierarchy = false)
+    {
+        var end = block.TrimEnd();
+        var start = end.LastIndexOf('\n') + 1;
+        var line = end[start..].Trim();
+        if (!CaptionLine.IsMatch(line)) return "";
+        if (!hierarchy) return line;
+        // A section name may precede a short heading such as "I. Genel kural".
+        for (var level = 0; level < 2 && start > 0; level++)
+        {
+            var previous = end[..start].TrimEnd();
+            var offset = previous.LastIndexOf('\n') + 1;
+            var parent = previous[offset..].Trim();
+            if (!parent.Contains(". ") || !CaptionLine.IsMatch(parent)) break;
+            start = offset;
+        }
+        return end[start..].Trim();
+    }
+
+    internal static IReadOnlyList<Location> FindContaining(string text, string query, bool partial,
+        bool topic = false, CancellationToken token = default)
     {
         if (partial)
             throw new ResearchFailure("article-index-unverified", ResearchMessages.Get(ResearchMessages.IncompleteArticleSearch));
+        text = text.Replace("\r\n", "\n").Replace('\r', '\n');
         var appendix = Appendix.Match(text);
         var main = appendix.Success ? text[..appendix.Index] : text;
         var headings = Header.Matches(main);
         if (headings.Count == 0)
             throw new ResearchFailure("article-index-unverified", ResearchMessages.Get(ResearchMessages.IncompleteArticleSearch));
-        var matches = new List<StatuteArticle>();
+        var matches = new List<Location>();
+        var keys = headings.Select(h => ArticleAddress.Key(h.Groups["kind"].Value, h.Groups["number"].Value)).ToArray();
+        var duplicates = keys.GroupBy(key => key).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
         var comparer = System.Globalization.CultureInfo.GetCultureInfo("tr-TR").CompareInfo;
         var phrase = Regex.Replace(query, @"\s+", " ").Trim();
+        bool Contains(string value) => comparer.IndexOf(Regex.Replace(value, @"\s+", " "), phrase,
+            System.Globalization.CompareOptions.IgnoreCase) >= 0;
+        var caption = Caption(PageMarker.Replace(main[..headings[0].Index], ""), topic);
+        var ranking = topic ? new StatuteTopic(query) : null;
         for (var index = 0; index < headings.Count; index++)
         {
+            token.ThrowIfCancellationRequested();
             var heading = headings[index];
-            var next = index + 1 == headings.Count ? main.Length : headings[index + 1].Index;
-            var block = Regex.Replace(PageMarker.Replace(main[heading.Index..next], ""), @"\s+", " ");
-            if (comparer.IndexOf(block, phrase, System.Globalization.CompareOptions.IgnoreCase) < 0)
+            var next = index + 1 == headings.Count ? null : headings[index + 1];
+            var block = PageMarker.Replace(main[heading.Index..(next?.Index ?? main.Length)], "").TrimEnd();
+            var currentCaption = caption;
+            caption = next is null ? "" : Caption(block, topic);
+            var body = block[..(block.Length - caption.Length)];
+            if (ranking is not null)
+            {
+                ranking.Add(index, currentCaption, body);
                 continue;
-            var key = ArticleAddress.Key(heading.Groups["kind"].Value, heading.Groups["number"].Value);
-            var article = Find(text, key, false)!;
-            if (comparer.IndexOf(Regex.Replace(article.Text, @"\s+", " "), phrase,
-                System.Globalization.CompareOptions.IgnoreCase) >= 0)
-                matches.Add(article);
+            }
+            var captionMatch = Contains(currentCaption);
+            if (!captionMatch && !Contains(body))
+                continue;
+            AddLocation(index, captionMatch);
         }
+        if (ranking is null) return matches.OrderByDescending(m => m.CaptionMatch).ToArray();
+        foreach (var hit in ranking.Best()) AddLocation(hit.Index, hit.Caption);
         return matches;
+
+        void AddLocation(int index, bool captionMatch)
+        {
+            var heading = headings[index];
+            var next = index + 1 == headings.Count ? null : headings[index + 1];
+            var key = keys[index];
+            if (duplicates.Contains(key))
+                throw new ResearchFailure("article-index-unverified", ResearchMessages.Get(ResearchMessages.IncompleteArticleSearch));
+            var article = Extract(text, key, heading.Index, next, appendix);
+            if (topic || captionMatch || Contains(article.Text))
+                matches.Add(new(key, article.StartPage, article.EndPage, article.TextSha256, article.Boundary, captionMatch));
+        }
     }
 
     private static int PageAt(string text, int offset) =>

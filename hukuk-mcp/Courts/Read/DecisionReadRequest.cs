@@ -19,6 +19,8 @@ internal sealed record DecisionReadRequest(string Id, int Offset)
         var identifier = id.AsSpan(separator + 1);
         return prefix switch
         {
+            PortalJudgmentReader.Sayistay when identifier.Length is >= 1 and <= 12 && AllDigits(identifier) => prefix,
+            PortalJudgmentReader.Dispute when PortalJudgmentReader.IsDisputeKey(identifier.ToString()) => prefix,
             BedestenSource.Id or CourtDecisionSources.CouncilOfState or CourtDecisionSources.UyapPrecedent
                 when identifier.Length is >= 1 and <= 20 && AllDigits(identifier) => prefix,
             CourtDecisionSources.CourtOfCassation or CourtDecisionSources.AymNorm or CourtDecisionSources.AymIndividual

@@ -1,0 +1,12 @@
+X01|M01 K01|TBK 344 ile ilgili kira artış kuralını ve Yargıtay kira bedeli kararlarını birlikte bul.
+X02|M04 K02|Tahliye taahhüdü için 6098 sayılı Kanun’daki hükmü ve Yargıtay kararını birlikte getir.
+X03|M02 K05|Trafik kazasında haksız fiil için TBK 49 ve Yargıtay’dan bir karar göster.
+X04|M06 M15|HMK 127’nin bugünkü metni ile 28 Temmuz 2020 tarihindeki sürümünü karşılaştırmak için ikisini getir.
+X05|M12 M13 M14|TBMM’de öğretmenlik mesleği için 2/2239 teklifini, 143 sıra sayılı komisyon raporunu ve 2024 yazındaki tutanakları bul.
+X06|I10 I11|2023/22977 İKN için e-Devlet ilanıyla EKAP ön ilan bültenini birlikte getir.
+X07|I09 I12 I15|2026/1621650 ihalesinin EKAP bültenini, e-Devlet kaydını ve 2026/UM.IV-2866 KİK kararını bul.
+X08|V02 V12|VUK 359 metni ile GİB’in VUK-194/2025-15 sirkülerini ayrı kaynaklardan çıkar.
+X09|V06 V09|3065 sayılı Kanun’da KDV indirim maddesini ve KDV ile ilgili Danıştay içtihadını getir.
+X10|S03 S10|İşe iade için 4857 sayılı Kanun’daki itiraz hükmünü ve Yargıtay emsalini göster.
+X11|T03 T09|Ayıplı malda seçimlik hakları düzenleyen kanun maddesiyle bir Yargıtay kararı bul.
+X12|M10 T11|KVKK’nın 2022/1358 karar özetiyle 6698 sayılı Kanun’un 11. maddesini aç.

@@ -142,7 +142,7 @@
   <data name="QuoteApprovalSave" xml:space="preserve"><value>Alıntı onayı seçilen yerel hedefe kaydedilemedi. Yeni bir dosya adı ve yazılabilir bir dizin seçin.</value></data>
   <data name="QuoteNotice" xml:space="preserve"><value>Yalnız bu bağlantı için onaylanan alıntılar gösterilir.</value></data>
   <data name="PublicSourceBrowserOnly" xml:space="preserve"><value>Bu kaynak tarayıcıda kullanılabilir. Açmak için resmî bağlantıyı kullanın.</value></data>
-  <data name="PublicSearchApproval" xml:space="preserve"><value>Canlı kamu sorgusu için yerel onay gerekli.</value></data>
+  <data name="PublicSearchApproval" xml:space="preserve"><value>Canlı arama için kaynak, sorgu, sayfa ve filtreleri onaylayın. Form açılmıyorsa yerel MCP ayarlarında --state-directory için yazılabilir bir mutlak klasör ve --interactive-public-approval true kullanın. Form desteklenmiyorsa incelediğiniz araç girdisini tek JSON argümanı olarak --approve-search (tek arama) veya --approve-search-batch (toplu arama) sonrasına ekleyip sunucuyu yeniden başlatın. Ağsız plan için public_source_list kullanabilirsiniz.</value></data>
   <data name="AuditSearchFilters" xml:space="preserve"><value>Denetim raporu için auditCategory (genel-butce veya belediye) ve 2012 veya sonrası auditYear gerekir. Bu filtreler Sayıştay denetim raporlarına aittir.</value></data>
   <data name="AuditSearchQuery" xml:space="preserve"><value>Sayıştay denetim raporu için kurum adını girin.</value></data>
   <data name="AuditSearchResponse" xml:space="preserve"><value>Sayıştay rapor listesi, indirme bağlantısı veya rapor PDF künyesi doğrulanamadı.</value></data>
@@ -155,7 +155,10 @@
   <data name="UyapStatuteBoundary" xml:space="preserve"><value>İstenen madde aralığının veya fıkra/bent sınırının tamamı doğrulanamadı. Resmî metni açın.</value></data>
   <data name="UyapStatuteIncompleteText" xml:space="preserve"><value>Madde ağacındaki bazı maddelerin metni doğrulanamadı. Arama yalnız okunabilen maddeleri kapsar.</value></data>
   <data name="CourtDecisionInput" xml:space="preserve"><value>Desteklenen karar kimliğini ve geçerli metin konumunu girin.</value></data>
-  <data name="CourtDecisionIdentity" xml:space="preserve"><value>Resmî kararın kimliği, numarası, birimi veya tarihi arama künyesiyle eşleşmedi.</value></data>
+  <data name="CourtDecisionIdentity" xml:space="preserve"><value>Resmî kararın kimliği, numarası, birimi veya tarihi arama künyesiyle eşleşmedi. Metin gösterilmedi. Arama listesindeki başka bir kararın nextAction adımını yalnız o kimlik için onay varsa kullanın.</value></data>
+  <data name="DecisionDateInvalid" xml:space="preserve"><value>Kaynağın karar tarihi eksik veya geçersiz. Tarihi tahmin etmeyin. Künyeyi resmî belgede kontrol edin.</value></data>
+  <data name="DecisionCitationMissing" xml:space="preserve"><value>Mahkeme, esas veya karar numarası ya da belge özeti doğrulanamadı. Künyeyi resmî belgede kontrol edin.</value></data>
+  <data name="DecisionTextPartial" xml:space="preserve"><value>Karar metni kısmi. Tam belgeyi kontrol etmeden atıf oluşturmayın.</value></data>
   <data name="CourtDecisionResponse" xml:space="preserve"><value>Resmî karar metni beklenen yanıt biçiminde doğrulanamadı.</value></data>
   <data name="CourtDecisionMedia" xml:space="preserve"><value>Kararın belge biçimi desteklenmiyor.</value></data>
   <data name="CourtDecisionPrivacy" xml:space="preserve"><value>Bu karar için kamuya açık metin izni doğrulanamadı.</value></data>

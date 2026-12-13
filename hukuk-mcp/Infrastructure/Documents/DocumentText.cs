@@ -11,6 +11,7 @@ namespace AcikDava.HukukMcp;
 internal static class DocumentText
 {
     internal const int MaximumLength = 300_000;
+    private const int StatuteIndexLimit = 1_500_000;
     private static readonly Regex AccessFooter = new(
         @"(?im)^.*(?:vatandas\.uyap\.gov\.tr|e[- ]?devlet\s+kapısı).*?(?:ile\s+erişebilirsiniz|doğrulama\s+kodu).*?$",
         RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
@@ -59,7 +60,15 @@ internal static class DocumentText
     }
 
     internal static (string Text, bool Partial) Pdf(byte[] bytes, CancellationToken token, bool addPageMarkers = false,
-        Action<int, string>? observePage = null, Func<PdfDocument, Page, string>? readEmptyPage = null)
+        Action<int, string>? observePage = null, Func<PdfDocument, Page, string>? readEmptyPage = null) =>
+        ExtractPdf(bytes, token, MaximumLength, addPageMarkers, observePage, readEmptyPage);
+
+    // Keep long official statutes searchable without changing private document or response limits.
+    internal static (string Text, bool Partial) StatuteIndex(byte[] bytes, CancellationToken token) =>
+        ExtractPdf(bytes, token, StatuteIndexLimit, true, null, null);
+
+    private static (string Text, bool Partial) ExtractPdf(byte[] bytes, CancellationToken token, int limit,
+        bool addPageMarkers, Action<int, string>? observePage, Func<PdfDocument, Page, string>? readEmptyPage)
     {
         using var pdf = OpenPdf(bytes);
         var result = new StringBuilder();
@@ -83,7 +92,7 @@ internal static class DocumentText
             }
 
             result.Append(text).Append('\n');
-            if (result.Length > MaximumLength)
+            if (result.Length > limit)
             {
                 return (result.ToString(), true);
             }

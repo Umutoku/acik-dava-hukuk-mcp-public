@@ -1,0 +1,42 @@
+M01|6098 madde 344|kira bedel|Konut kirasının yenilenmesinde artış sınırını düzenleyen kanun maddesi hangisi?
+M02|6098 madde 49|kusur zarar|Hukuka aykırı fiille verilen zarardan sorumluluğun TBK’daki dayanağını bul.
+M03|6098 madde 350|gereksinim kiraya|Ev sahibinin kendi ihtiyacı için tahliye istemesinin şartları hangi maddede?
+M04|6098 madde 352|yazılı boşalt|Kiracının yazılı tahliye taahhüdünü düzenleyen hükmü göster.
+M05|6100 madde 119|dava dilekçe|HMK 119’a göre dava dilekçesinde neler bulunmalı?
+M06|6100 madde 127|cevap süre|6100 sayılı Kanun’da cevap dilekçesi için ek süre nasıl düzenlenmiş?
+M07|6100 madde 371|bozma|HMK’da temyiz incelemesindeki bozma sebeplerini bul.
+M08|4721 madde 166|evlilik birlik|Evlilik birliğinin temelinden sarsılması nedeniyle boşanmanın yasal dayanağı nedir?
+M09|5237 madde 125|onur saygın|TCK’daki hakaret suçunun temel şeklini hangi madde düzenliyor?
+M10|6698 madde 11|veri ilgili|6698 sayılı Kanun’a göre ilgili kişinin hakları nelerdir?
+I01|4734 madde 5|saydam rekabet|Kamu ihalesinde rekabet ve saydamlık ilkelerinin yasal dayanağını göster.
+I02|4734 madde 10|yeterlik belge|4734 m. 10 kapsamında ihaleye katılım için istenen yeterlik belgelerini bul.
+I03|4734 madde 21|pazarlık|Hangi hallerde pazarlık usulüyle ihale yapılabilir, ilgili kanun maddesini aç.
+I04|4734 madde 22|doğrudan temin|Doğrudan teminin kanundaki koşulları nerede yazıyor?
+I05|4734 madde 38|aşırı düşük|Aşırı düşük teklif açıklaması istenmesine ilişkin kanun hükmünü getir.
+I06|4734 madde 54|şikayet başvuru|İhale sürecindeki şikâyet ve itirazen şikâyet yolları hangi maddede?
+I07|4735 madde 10|mücbir sebep|Kamu ihale sözleşmelerinde mücbir sebep sayılan hallerin kanuni listesini bul.
+I08|4734 madde 55|idare şikayet|İdareye şikâyet başvurusu süresini düzenleyen 4734 sayılı Kanun maddesini aç.
+V01|213 madde 114|zamanaşımı vergi|Vergi alacağında tarh zamanaşımını düzenleyen VUK maddesini bul.
+V02|213 madde 359|kaçakçılık|213 sayılı Kanun’da kaçakçılık suçları nasıl düzenleniyor?
+V03|213 madde 371|pişmanlık|Vergide pişmanlık ve ıslahın kanuni şartlarını göster.
+V04|213 madde 112|faiz|İkmalen tarh edilen vergi için gecikme faizinin dayanağı hangi hüküm?
+V05|193 madde 70|kira gayrimenkul|Gelir Vergisi Kanunu’nda gayrimenkul sermaye iradı kapsamını bul.
+V06|3065 madde 29|indirim vergi|KDV indirimi hakkının temel maddesini getirir misin?
+V07|5520 madde 13|transfer fiyatlandırma|Transfer fiyatlandırması yoluyla örtülü kazanç dağıtımına ilişkin hükmü bul.
+S01|4857 madde 17|bildirim süre|İş Kanunu’nda ihbar sürelerini bul.
+S02|4857 madde 18|geçerli fesih|İşe iade için fesihte geçerli sebep şartı nerede düzenlenmiş?
+S03|4857 madde 20|arabulucu|İş sözleşmesinin feshine itirazda arabulucuya başvuru süresini hangi madde belirliyor?
+S04|4857 madde 21|geçersiz işe|4857 sayılı Kanun’da geçersiz feshin sonuçlarını göster.
+S05|4857 madde 24|işçi derhal|İşçinin haklı nedenle derhal fesih hakkının dayanağını getir.
+S06|4857 madde 25|işveren derhal|İşverenin bildirimsiz fesih nedenleri hangi maddede sayılıyor?
+S07|4857 madde 41|fazla çalışma|Fazla mesai ücretinin İş Kanunu’ndaki hesabını göster.
+S08|4857 madde 53|yıllık izin|Yıllık ücretli izin için gereken kıdem süresinin dayanağı nedir?
+S09|4857 madde 63|çalışma süre|Haftalık normal çalışma süresine ilişkin kanun hükmünü aç.
+T01|6502 madde 8|ayıplı mal|Ayıplı malın kanundaki tanımını getir.
+T02|6502 madde 10|ispat teslim|Tüketiciye teslim edilen mal ayıplı çıkarsa ispat yükü hangi hükümde?
+T03|6502 madde 11|seçimlik onarım|Tüketicinin ücretsiz onarım ve diğer seçimlik hakları hangi maddede?
+T04|6502 madde 12|zamanaşımı ayıplı|6502 sayılı Kanun’da ayıplı malda zamanaşımı sürelerini bul.
+T05|6502 madde 13|ayıplı hizmet|Ayıplı hizmet sayılmanın koşulları hangi yasal düzenlemede?
+T06|6502 madde 48|mesafeli cayma|İnternetten alışverişte cayma hakkının kanuni dayanağını bul.
+T07|6502 madde 61|ticari reklam|Ticari reklamların uyması gereken 6502 sayılı Kanun hükümlerini aç.
+T08|6502 madde 68|hakem heyet|Tüketici hakem heyetine başvurunun yasal dayanağı nedir?

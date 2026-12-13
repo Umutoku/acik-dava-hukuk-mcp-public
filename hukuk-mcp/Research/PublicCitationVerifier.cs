@@ -64,7 +64,7 @@ internal sealed class PublicCitationVerifier(PublicSearch? search, PublicDecisio
             source.KararNo, DocumentVersion: source.Version, Body: source.Text);
         return Compare(claim, evidence,
             (nameof(claim.Court), CitationGraph.NormalizeCourt(claim.Court!), CitationGraph.NormalizeCourt(source.Court)),
-            (nameof(claim.EsasNo), claim.EsasNo, source.EsasNo),
+            (nameof(claim.EsasNo), string.IsNullOrEmpty(claim.EsasNo) ? null : claim.EsasNo, source.EsasNo),
             (nameof(claim.KararNo), claim.KararNo, source.KararNo),
             (nameof(claim.Date), claim.Date, date));
     }

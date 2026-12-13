@@ -1,6 +1,6 @@
 # Filtre testleri ve yeni resmî kaynak adayları
 
-7 Aralık 2026. Bağımsız C# MCP yerel stdio üzerinden çalışır. Diğer projelerin yayımladığı özellikler ve iş akışları karşılaştırma girdisidir. Uygulama ve testler bu projeye aittir. Katalogda 119 kaynak bulunuyor. Bunların arasında tarayıcı bağlantısı veya yalnız belge kimliğiyle erişim sunan girdiler var. [Kaynak matrisi](resmi-kaynak-matrisi.md) · [Çalışma zamanı rotaları](resmi-adres-envanteri.md#mcp-çalışma-zamanı-ağ-rotaları)
+7 Aralık 2026 tarihli matris hazırlanırken katalogda 119 kaynak kartı vardı. v0.2.0 kataloğunda 128 kart bulunuyor. Bunların arasında tarayıcı bağlantısı veya yalnız belge kimliğiyle erişim sunan girdiler var. [Kaynak matrisi](resmi-kaynak-matrisi.md) · [Çalışma zamanı rotaları](resmi-adres-envanteri.md#mcp-çalışma-zamanı-ağ-rotaları)
 
 ## `public_search.filters` kabul matrisi
 
@@ -9,7 +9,7 @@ Sözleşmede **26 filtre alanı** var. 26 alanın her biri en az bir canlı test
 | Alanlar | Test edilen kaynak ve davranış | Kanıt ve sınır |
 |---|---|---|
 | `court`, `esasNo`, `kararNo`, `from`, `to` | Yargıtay portalında 6. Hukuk Dairesi, E. 2014/10412 ve K. 2015/7871, 2015 tarih aralığı. Danıştay ve Emsal’de tam E./K. ve gün. AYM normda karar sayısı. RTÜK’te tek güne eşit aralık. | Önceki canlı künye ve okuma kabulü. Yargıtay’da daire filtresi dönen sayfaya uygulanır. Alanların gönderildiği yer kaynak bazında değişir. TİHEK/TBB tarih sınırları ayrıca sentetik testte. [Canlı okuma](hukuk-mcp/test-live-read.mjs) · [Yargı kabulü](kabul-ve-is-listesi.md) |
-| `kind`, `language` | Bedesten kapsamlarında `decision` ve `TUR`, Mevzuat’ta `statute` ve `TUR`. | Canlı örneklerde doğru tür ve Türkçe kayıt. İstemci bu alanları sayfa eşleştirmesinde kullanır. Başka diller için genel Türkçe içtihat araması anlamına gelmez. [Canlı sorgular](hukuk-mcp/test-live.mjs) · [İstemci filtreleri](hukuk-mcp/PublicSearch.cs) |
+| `kind`, `language` | Bedesten kapsamlarında `decision` ve `TUR`, Mevzuat’ta `statute` ve `TUR`. | Canlı örneklerde doğru tür ve Türkçe kayıt. İstemci bu alanları sayfa eşleştirmesinde kullanır. Başka diller için genel Türkçe içtihat araması anlamına gelmez. [Canlı sorgular](hukuk-mcp/test-live.mjs) · [İstemci filtreleri](hukuk-mcp/Search/PublicSearch.cs) |
 | `effectiveOn` | Mevzuat sürüm aramasında HMK 127/1 için 27 ve 28 Temmuz 2020 sınırı. HMK 346/2 ve seçili diğer maddelerde tarihli sürüm. | Önceki canlı ve yerel katalog kontrolleri. Kapsam madde ve sürüm kataloğuyla sınırlı. [Tarih senaryoları](hukuk-mcp/test-live-legislation.mjs) |
 | `searchIn`, `legislationType` | Mevzuat’ta başlık ve içerik. Kanun, yönetmelik, tebliğ ve tüzük. CBK, KHK ve mülga kanun için seçili ayrı örnekler. | Önceki canlı örnekler ve yanlış tür/alan için çevrimdışı ret. Her alt kategori ile alan birleşimi için ayrı canlı kanıt yok. [Mevzuat canlı arama](hukuk-mcp/test-live.mjs) · [Kapsam örnekleri](hukuk-mcp/test-live-legislation.mjs) |
 | `issueNumber`, `supplement` | Resmî Gazete 33419 ana sayı, 33413 birinci mükerrer, YSK 32128 ikinci mükerrer. TCMB ödeme mevzuatı 33124. | Önceki canlı örnekler. Bütün tarihler ve mükerrer sayılar için sonuç garantisi yok. [Resmî Gazete ve TCMB](hukuk-mcp/test-live-legislation.mjs) · [YSK](hukuk-mcp/test-live-publications.mjs) |

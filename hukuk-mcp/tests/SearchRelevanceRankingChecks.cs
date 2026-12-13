@@ -39,6 +39,25 @@ internal static class SearchRelevanceRankingChecks
             throw new InvalidOperationException("A shared law number was treated as the requested article.");
 
         var second = Document("6", "Başka bir konu");
+        CheckWeakResults(second);
+        var impossible = Document("7", "Dosya") with { DecisionDate = "21.09.6006" };
+        var inflected = new SourceObservation("yargitay", second) { ReadPassage = "Manevi tazminatın hesabı" };
+        var weaker = new SourceObservation("yargitay", impossible) { ReadPassage = "Manevi tazminatçı" };
+        var forms = SearchRelevanceRanking.Rank(SearchSourceCards.Build([weaker, inflected]),
+            [new("yargitay", "manevi tazminat", 1, new())]);
+        if (forms[0].Relevance is not { Level: "terms", Score: 20 } best || !best.Signals.Contains("inflected-terms") ||
+            forms[1].Relevance is not { Score: 10 })
+            throw new Exception("An inflection was treated as a phrase or an arbitrary prefix as a term.");
+        var evidence = new SourceObservation("yargitay", Document("8", "Dosya"), PublisherRank: 3)
+            { ReadPassage = "Kararda fazla çalışma ücreti incelendi." };
+        var reranked = SearchRelevanceRanking.Rank(SearchSourceCards.Build(
+            [new("yargitay", impossible), new("yargitay", second), evidence]),
+            [new("yargitay", "fazla çalışma", 1, new())]);
+        if (reranked[0].Relevance is not { Basis: "passage" } hit || !hit.Signals.Contains("session-read") ||
+            reranked[0].Evidence.Single().PublisherRank != 3 || reranked[^1].Document != impossible ||
+            reranked[^1].Relevance is not { Score: 0 } last || !last.Signals.Contains("invalid-decision-date") ||
+            System.Text.Json.JsonSerializer.Serialize(reranked).Contains("Kararda"))
+            throw new Exception("Session passage ranking, date tie-break or evidence isolation failed.");
         var multiSource = SearchRelevanceRanking.Rank(SearchSourceCards.Build(
             [new("danistay", second), new("yargitay", headline)]),
             [new("danistay", "hiçbir isabet", 1, new()), new("yargitay", "kira bedeli", 1, new())]);
@@ -51,6 +70,27 @@ internal static class SearchRelevanceRankingChecks
         SearchDocument Document(string id, string title) =>
             new("bedesten:" + id, "yargitay", title, "https://mevzuat.adalet.gov.tr/ictihat/" + id,
                 "3. Hukuk Dairesi", "", "", "01.02.2021", clock.GetUtcNow());
+    }
+
+    private static void CheckWeakResults(SearchDocument document)
+    {
+        var guidance = new OfficialSourceGuidance(OfficialSource.ReadCatalog());
+        var filters = new SearchFilters(Court: "3. Hukuk Dairesi", From: "2021-01-01", To: "2021-12-31");
+        var request = new SearchRequest("yargitay", "kira tespit davası", 2, filters);
+        var alternative = request with { Page = 1, Query = "kira bedelinin tespiti" };
+        var miss = new SourceObservation(request.Source, document) { ReadPassage = "İşçinin ücret talebi." };
+        BatchSearchRefinement.Plan Plan(string? text, bool more = false, bool approved = false) =>
+            BatchSearchRefinement.Build([new(request, "ok", [miss with { ReadPassage = text }], more, more)],
+                guidance, candidate => approved && candidate == alternative);
+
+        var review = Plan(miss.ReadPassage);
+        if (review.ReadySearches.Count != 0 || review.ReviewSearches.Single() != alternative ||
+            review.Candidates.Single().Reason != "no-topic-evidence" ||
+            Plan(miss.ReadPassage, approved: true).ReadySearches.Single() != alternative ||
+            Plan(miss.ReadPassage, more: true).Status != "continue-first" ||
+            Plan(null).Candidates.Count != 0 || Plan(new string('a', 20_001)).Candidates.Count != 0 ||
+            Plan("Kira tespit davası").Candidates.Count != 0)
+            throw new Exception("Weak evidence lost approval, pagination, filters or coverage safeguards.");
     }
 
     private static IReadOnlyList<SearchSourceCard> Rank(SearchRequest request, params SearchDocument[] documents) =>

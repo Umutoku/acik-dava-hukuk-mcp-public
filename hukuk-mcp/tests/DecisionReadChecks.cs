@@ -53,6 +53,12 @@ internal static class DecisionReadChecks
         if (offset != 19_999 || first.GetProperty("text").GetString()?.Length != offset)
             throw new Exception("Page boundary split a surrogate pair.");
         var second = await Call(reader, new(id, offset));
+        var original = search.FindExposedDecision(id)!;
+        if (search.ReadPassage(original) is null ||
+            search.ReadPassage(original with { KararNo = "2026/123" }) is not null ||
+            first.GetProperty("citationVerifyArguments").ValueKind != JsonValueKind.Null ||
+            first.GetProperty("citationIssue").ValueKind != JsonValueKind.String)
+            throw new Exception("Incomplete decision metadata or changed snapshot leaked evidence.");
         var text = second.GetProperty("text").GetString();
         if (text != "😀Son paragraf." || second.GetProperty("nextOffset").ValueKind != JsonValueKind.Null ||
             second.GetProperty("source").GetProperty("version").GetInt32() != 2)
@@ -114,11 +120,33 @@ internal static class DecisionReadChecks
             first.GetProperty("citationVerifyArguments").GetProperty("claims")[0].GetProperty("date").GetString() != date)
             throw new Exception("Approved reference did not return anchored court and citation evidence.");
 
+        var claim = CitationRequest.Parse(first.GetProperty("citationVerifyArguments")).Claims.Single();
+        var verifier = new PublicCitationVerifier(null, reader, null, clock);
+        var result = JsonSerializer.SerializeToElement(await verifier.Run(new([claim,
+            claim with { Key = "wrong", KararNo = "2999/999999" }]), CancellationToken.None),
+            new JsonSerializerOptions(JsonSerializerDefaults.Web)).GetProperty("checks");
+        if (result[0].GetProperty("status").GetString() != "verified" ||
+            result[1].GetProperty("status").GetString() != "conflict" ||
+            result[1].GetProperty("fields")[0].GetString() != "kararNo" || handler.Calls != 1)
+            throw new Exception("Decision citation verification failed or used extra HTTP.");
+        var document = await reader.ReadDocument(new(id, 0), CancellationToken.None);
+        if (DecisionCitationHandoff.Build(document with { DecisionDate = "21.09.6006" }).Issue != ResearchMessages.DecisionDateInvalid ||
+            DecisionCitationHandoff.Build(document with { State = "partial" }).Issue != ResearchMessages.DecisionTextPartial ||
+            DecisionCitationHandoff.Build(document with { KararNo = "" }).Issue != ResearchMessages.DecisionCitationMissing ||
+            DecisionCitationHandoff.Build(document with { Id = "bedesten:11111111111" }).Arguments is not null)
+            throw new Exception("Invalid date, partial text or missing citation was accepted.");
+
         clock.Now += RequestBudget.MinimumInterval;
-        var wrongDate = new PublicDecisionReader(official, search, [], approvedReferences: [approval with { Date = "2024-11-29" }]);
+        var wrongDate = new PublicDecisionReader(official, search, [], approvedReferences:
+            [approval with { Date = "2024-11-29" }, approval with { Id = "bedesten:124" }]);
         await ExpectFailure(wrongDate, new(id, 0), "identity-unverified");
         await ExpectFailure(wrongDate, new(id, 0), "needs-review");
         if (handler.Calls != 2) throw new Exception("A failed decision identity was cached or its approval was reused.");
+        clock.Now += RequestBudget.MinimumInterval;
+        await ExpectFailure(wrongDate, new("bedesten:125", 0), "needs-review");
+        var next = await Call(wrongDate, new("bedesten:124", 0));
+        if (handler.Calls != 3 || next.GetProperty("source").GetProperty("id").GetString() != "bedesten:124")
+            throw new Exception("An identity failure prevented an independently approved decision read.");
         Console.WriteLine("Bedesten reference OK · exact local scope, official heading and date, bounded transport, verified citation handoff");
     }
 

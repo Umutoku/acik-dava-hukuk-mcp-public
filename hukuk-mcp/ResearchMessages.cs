@@ -334,6 +334,9 @@ internal static class ResearchMessages
     internal const string CitationInvalid = nameof(CitationInvalid);
     internal const string CitationApproval = nameof(CitationApproval);
     internal const string CitationAmbiguous = nameof(CitationAmbiguous);
+    internal const string DecisionDateInvalid = nameof(DecisionDateInvalid);
+    internal const string DecisionCitationMissing = nameof(DecisionCitationMissing);
+    internal const string DecisionTextPartial = nameof(DecisionTextPartial);
     internal const string LocalIndexQuery = nameof(LocalIndexQuery);
     internal const string LocalIndexApproval = nameof(LocalIndexApproval);
     internal const string StartupArguments = nameof(StartupArguments);

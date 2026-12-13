@@ -72,6 +72,15 @@ await session({ elicitation: { form: {} } }, async ({ call, result, read, send, 
     assert.equal(JSON.parse(declined.content[0].text).code, "approval-declined");
     assert.equal(networkCount(), 0);
 
+    const cancelledId = call("public_search", { source: "yargitay", query: "izin verilmeyen sorgu" });
+    const cancelPrompt = await read();
+    assert.equal(cancelPrompt.method, "elicitation/create");
+    send({ id: cancelPrompt.id, result: { action: "cancel" } });
+    const cancelled = await result(cancelledId);
+    assert.equal(cancelled.isError, true);
+    assert.equal(JSON.parse(cancelled.content[0].text).code, "approval-declined");
+    assert.equal(networkCount(), 0);
+
     const batch = { searches: [
         { source: "yargitay", query: "emsal deneyi", filters: { from: "2026-01-01" } },
         { source: "danistay", query: "yayımlanmış emsal" }
@@ -109,7 +118,16 @@ await session({ elicitation: { form: {} } }, async ({ call, result, read, send, 
 await session({}, async ({ call, result, networkCount }) => {
     const fallback = await result(call("public_search", { source: "yargitay", query: "emsal deneyi" }));
     assert.equal(fallback.isError, true);
-    assert.equal(JSON.parse(fallback.content[0].text).code, "needs-review");
+    const error = JSON.parse(fallback.content[0].text);
+    assert.equal(error.code, "needs-review");
+    assert.match(error.message, /--state-directory/);
+    assert.match(error.message, /--approve-search /);
+    assert.doesNotMatch(error.message, /emsal deneyi/);
+    const batch = await result(call("public_search_batch", {
+        searches: [{ source: "yargitay", query: "emsal deneyi" }]
+    }));
+    assert.equal(batch.structuredContent.runs[0].status, "needs-review");
+    assert.match(batch.structuredContent.runs[0].message, /--approve-search-batch/);
     assert.equal(networkCount(), 0);
 });
 

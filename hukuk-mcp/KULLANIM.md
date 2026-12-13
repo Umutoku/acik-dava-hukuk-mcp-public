@@ -2,7 +2,17 @@
 
 Açık Dava Hukuk MCP, bilgisayarınızda çalışan bir stdio sunucusudur. Stdio desteği olan MCP istemciniz sunucuyu yerel bir süreç olarak başlatır. İlk aramada resmî kaynakları seçebilir, aranan sayfaları görebilir ve dönen künyelerden kaynağa gidebilirsiniz.
 
-## Yerel istemciye ekleyin
+## Windows’ta MCPB ile ilk arama
+
+MCPB destekleyen istemcide yerel paketi açın ve kurulumu onaylayın. Etkileşimli onay içeren manifest, kullanıcı klasörünüzün altındaki `.acik-dava-hukuk/state` yolunu kullanır. Burada kaynağın bekleme süresi ve sorgu metni içermeyen ağ günlüğü tutulur. Özel belge ve alıntı profilleri ayrı başlatılır.
+
+1. “Hukuk MCP’nin kaynaklarını göster” diyerek bağlantıyı ağsız kontrol edin.
+2. “Bedesten’de Yargıtay için kira bedeli ara, ilk sayfadaki kararların künyelerini göster” yazın.
+3. İstemci bir form açarsa kaynak, ifade, sayfa ve filtreleri inceleyin. Aramayı göndermek istiyorsanız kutuyu işaretleyip onaylayın. İptal ederseniz aynı oturumda başka bir soru sorabilirsiniz.
+
+Form desteği olmayan istemcilerde veya eski MCPB paketinde aşağıdaki EXE ayarını kullanın. Yalnız bu aramaya izin vermek için `args` dizisinde son iki değerin yerine `"--approve-search"` ve `"{\"source\":\"yargitay\",\"query\":\"kira bedeli\",\"page\":1}"` yazıp sunucuyu yeniden başlatın. Asistanın aynı kaynağı, ifadeyi ve sayfayı kullandığını kontrol edin. Karar metnini açmak ayrı izin ister.
+
+## Yerel istemciye EXE ile ekleyin
 
 Windows EXE dosyasını yerel bir klasöre koyun. İstemcinin yerel MCP sunucusu ayarına aşağıdaki komut ve argümanları girin. İstemciye göre bu ayar bir JSON dosyasında veya ayar ekranında bulunabilir. `--state-directory` için yazabildiğiniz mutlak bir yerel dizin seçin. Aynı bilgisayardaki istemciler bu dizini paylaşırsa her resmî kaynağın istek aralığı ve bekleme süresi istemciler arasında da korunur. Kurulu sürümünüz etkileşimli onay seçeneğini tanımıyorsa son iki argümanı çıkarın.
 

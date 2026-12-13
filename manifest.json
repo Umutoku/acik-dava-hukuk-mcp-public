@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "acik-dava-hukuk-mcp",
   "display_name": "Açık Dava Hukuk MCP",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Local Windows x64 MCP for Turkish legal research and approved document workflows.",
   "long_description": "A free, open-source MCP server for Turkish case law, legislation, public procurement and approved local document research. Runs locally over stdio. The default catalog works without network access. Live government requests require explicit local approvals. Turkish-language results.",
   "author": {
@@ -45,7 +45,12 @@
     "entry_point": "server/HukukMcp.exe",
     "mcp_config": {
       "command": "${__dirname}/server/HukukMcp.exe",
-      "args": []
+      "args": [
+        "--state-directory",
+        "${HOME}/.acik-dava-hukuk/state",
+        "--interactive-public-approval",
+        "true"
+      ]
     }
   },
   "tools_generated": true,

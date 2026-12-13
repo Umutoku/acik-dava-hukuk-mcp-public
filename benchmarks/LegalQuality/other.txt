@@ -1,0 +1,26 @@
+K15|mülkiyet|mülkiyet|AYM norm denetiminde mülkiyet hakkını ele alan karar bul.|aym-norm
+K16|mülkiyet|mülkiyet|Mülkiyet hakkı ihlaliyle ilgili AYM bireysel başvuru kararı getir.|aym-individual
+K17|kamulaştırma|kamulaştır|Kamulaştırmada görevli yargı yoluyla ilgili Uyuşmazlık Mahkemesi kararlarını bul.|uyusmazlik
+K18|ihale|ihale|Sayıştay daire kararlarında ihale konulu bir örnek göster.|sayistay-daire
+K19|ihale|ihale|Sayıştay Temyiz Kurulu ihale dosyasında ne karara varmış, örnek bul.|sayistay-temyiz
+K20|ihale|ihale|Sayıştay Genel Kurulunun ihaleye ilişkin kararını bul.|sayistay-genel
+M11|2026-11-03|33419|3 Kasım 2026 tarihli 33419 sayılı Resmî Gazete’yi bul.|resmigazete|{"issueNumber":33419}
+M12|2/2239|2/2239|TBMM’ye sunulan 2/2239 esas numaralı kanun teklifini getir.|tbmm-teklif
+M13|143|143|TBMM 28. dönem 143 sıra sayılı komisyon raporunu bul.|tbmm-komisyon|{"period":28}
+M14|öğretmenlik mesleği|öğretmenlik mesle|2024 Haziran ve Temmuz aylarında TBMM tutanaklarında öğretmenlik mesleğini ara.|tbmm-tutanak|{"period":28,"from":"2024-06-01","to":"2024-07-31"}
+M15|6100 madde 127|cevap süresinin bitiminden|28 Temmuz 2020 tarihinde yürürlükteki HMK madde 127 metnini getir.|mevzuat-surum|{"effectiveOn":"2020-07-28"}
+I09|edevlet: 2026/UM.IV-2866|2026/UM.IV-2866|KİK’in 2026/UM.IV-2866 sayılı kurul kararının künyesini e-Devlet’te bul.|kik-decisions
+I10|edevlet: 2023/22977|2023/22977|2023/22977 İKN’li ihalenin e-Devlet ilan kayıtlarını bul.|ekap-tenders
+I11|2023-01-11|2023/22977|11 Ocak 2023 EKAP danışmanlık bülteninde 2023/22977 numaralı ön ilanı bul.|ekap-bulletin|{"procurementType":"danismanlik","ikn":"2023/22977"}
+I12|2026-09-17|2026/1621650|17 Eylül 2026 EKAP mal alımı bülteninde 2026/1621650 İKN’li ilanı bul.|ekap-bulletin|{"procurementType":"mal","ikn":"2026/1621650"}
+I13|26DT1643852|26DT1643852|MEB’in 26DT1643852 numaralı doğrudan temin duyurusunu bul.|meb-direct-procurement
+I14|22DT1219825|22DT1219825|MEB doğrudan temin sonuç ilanlarında 22DT1219825 kaydını getir.|meb-direct-procurement
+I15|edevlet: 2026/1621650|2026/1621650|2026/1621650 İKN için e-Devlet’ten ihale kaydını getir.|ekap-tenders
+V10|445/ozelge/39148|ozelge 2026 11 04|GİB’de 6802 sayılı kanunla ilgili 39148 kimlikli özelgeyi bul.|gib|{"lawNumber":"6802"}
+V11|444/sirkuler/1142|sirkuler 2026 05 21|3568 sayılı kanun hakkında 21 Mayıs 2026 tarihli GİB sirkülerini göster.|gib|{"lawNumber":"3568"}
+V12|434/sirkuler/1132|VUK-194/2025-15|VUK-194/2025-15 numaralı vergi sirkülerini bul.|gib|{"lawNumber":"213"}
+S13|2022/14|2022/14|SGK’nın 2022/14 sayılı genelgesini bulur musun?|sgk
+S14|yonetmelik:sosyal sigorta|sosyal sigorta|SGK mevzuatında sosyal sigorta konulu yönetmelik ara.|sgk
+T10|373|373|Reklam Kurulunun 373 sayılı bülteninde iletişim hizmetleri bölümünü bul.|advertising-board|{"bulletinText":"İLETİŞİM HİZMETLERİ"}
+T11|2022/1358|2022/1358|KVKK’nın 2022/1358 sayılı karar özetini bul.|kvkk-decisions
+T12|24-27/653-272|24-27/653-272|Rekabet Kurulunun 24-27/653-272 numaralı kararını göster.|competition-decisions

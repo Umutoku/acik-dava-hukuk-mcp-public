@@ -8,12 +8,12 @@
     "source": "github"
   },
   "websiteUrl": "https://github.com/Umutoku/acik-dava-hukuk-mcp-public",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/Umutoku/acik-dava-hukuk-mcp-public/releases/download/v0.2.0/AcikDava.HukukMcp-0.2.0-win-x64.mcpb",
-      "fileSha256": "7c41c4437ba704f3ac06627b27306cda796126a76f7a94bb1002c02798b77ff6",
+      "identifier": "https://github.com/Umutoku/acik-dava-hukuk-mcp-public/releases/download/v0.3.0/AcikDava.HukukMcp-0.3.0-win-x64.mcpb",
+      "fileSha256": "e7f370fd3e67e068ac88f2766330f069ac92cc4fe3b11d78cedaf3c5fe69ad00",
       "transport": {
         "type": "stdio"
       }

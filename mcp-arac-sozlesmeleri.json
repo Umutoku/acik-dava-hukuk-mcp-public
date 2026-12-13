@@ -310,7 +310,8 @@
             },
             "searchIn": {
               "type": "string",
-              "enum": ["title", "content"]
+              "enum": ["title", "content", "topic"],
+              "description": "title başlık, content ifade, topic ise lawNumber ile tek kanunun resmî PDF’sinde yerel sözcük sıralaması yapar. Konu adaylarını madde metninden doğrulayın."
             },
             "legislationType": {
               "type": "string",
@@ -338,7 +339,7 @@
   {
     "profile": "research",
     "name": "public_search_batch",
-    "description": "En çok 12 resmî kaynağı paralel ara. continuation kalan sayfaları, refinement sonuçsuz kalan kaynaklar için yeni sorguları verir. autoRefine ile önceden aynen onaylanan yeni sorguları bir kez çalıştır. Karttaki nextAction varsa belirtilen araç ve onayı kullan.",
+    "description": "En çok 12 resmî kaynağı paralel ara. continuation kalan sayfaları, refinement sonuçsuz kalan kaynaklar için yeni sorguları verir. autoRefine önceden aynen onaylanan yeni sorguları bir kez çalıştırır. Kartın nextAction adımındaki onayı kullan. Aynı arama oturum önbelleğindeyken tekrarlanırsa onayla açılan karar metinleri sıralamaya katılır. evidence içindeki publisherPage ve publisherRank özgün sonuç konumunu, relevance.signals eşleşme nedenini gösterir.",
     "outputSchema": {
       "type": "object",
       "required": ["status", "runs", "cards", "counts", "continuation", "refinement"],
@@ -794,7 +795,7 @@
   {
     "profile": "research",
     "name": "public_read",
-    "description": "Bu oturumdaki aramada bulunan desteklenen resmî kararın id değerini kullanarak tam metni parça parça oku. İlk parçayı offset 0 ile açmak için ayrı yerel belge onayı gerekir. Devam için nextReadArguments, uygun Bedesten atfı için citationVerifyArguments kullan.",
+    "description": "Bu oturumdaki aramada bulunan desteklenen resmî kararın id değerini kullanarak metni parça parça oku. İlk parçayı offset 0 ile açmak için ayrı yerel belge onayı gerekir. Devam için nextReadArguments, uygun atıf için citationVerifyArguments kullan. citationIssue varsa künye uydurma. identity-unverified durumunda metni kullanma, yalnız ayrı onaylı başka bir kartı dene.",
     "outputSchema": {
       "type": "object",
       "required": ["source", "text", "offset", "nextOffset", "totalCharacters", "untrustedContent"],
@@ -804,6 +805,7 @@
         "offset": {"type": "integer"},
         "nextOffset": {"type": ["integer", "null"]},
         "totalCharacters": {"type": "integer"},
+        "citationIssue": {"type": ["string", "null"]},
         "untrustedContent": {"type": "boolean"},
         "nextReadArguments": {"anyOf": [{"type": "object", "required": ["id", "offset"], "properties": {"id": {"type": "string"}, "offset": {"type": "integer"}}}, {"type": "null"}]},
         "citationVerifyArguments": {"anyOf": [{"type": "object", "required": ["claims"], "properties": {"claims": {"type": "array", "items": {"type": "object"}}}}, {"type": "null"}]}
@@ -1015,7 +1017,11 @@
             "allOf": [
               {
                 "if": { "properties": { "kind": { "const": "decision" } } },
-                "then": { "required": ["court", "esasNo", "kararNo", "date"] }
+                "then": {
+                  "required": ["court", "kararNo", "date"],
+                  "if": {"properties": {"identifier": {"pattern": "^aym-individual:"}}},
+                  "else": {"required": ["esasNo"]}
+                }
               }
             ],
             "additionalProperties": false
@@ -1064,7 +1070,9 @@
           "description": "Yalnız onaylı yerel EKAP PDF’leri. Başlangıç ve bitiş dahil en çok 31 gün.",
           "properties": {
             "from": {"type": "string", "format": "date"},
-            "to": {"type": "string", "format": "date"}
+            "to": {"type": "string", "format": "date"},
+            "procurementType": {"enum": ["mal", "yapim", "hizmet", "danismanlik"]},
+            "bulletinSection": {"enum": ["ilan", "sonuc"]}
           }
         }
       },

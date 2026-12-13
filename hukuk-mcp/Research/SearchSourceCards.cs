@@ -5,7 +5,11 @@ using System.Text.RegularExpressions;
 namespace AcikDava.HukukMcp;
 
 internal sealed record SourceObservation(string RequestedSource, SearchDocument Document,
-    [property: JsonIgnore] StatuteArticle? Article = null);
+    [property: JsonIgnore] StatuteArticle? Article = null,
+    int PublisherPage = 1, int PublisherRank = 1)
+{
+    internal string? ReadPassage { get; init; }
+}
 internal sealed record SearchSourceCard(SearchDocument Document, IReadOnlyList<SourceObservation> Evidence,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SearchRelevance? Relevance = null);
 
@@ -107,7 +111,8 @@ internal static partial class SearchSourceCards
     private sealed record IndexedObservation(SourceObservation Observation, DecisionCitation? Citation);
 
     internal static bool TryDecisionDate(string value, out DateOnly date) =>
-        DateOnly.TryParseExact(value, DateFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
+        DateOnly.TryParseExact(value, DateFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out date) &&
+        SearchRequest.IsSupportedDate(date);
 
     [GeneratedRegex(@"[^\p{L}\p{N}]+", RegexOptions.CultureInvariant)]
     private static partial Regex CourtPunctuation();

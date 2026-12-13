@@ -12,6 +12,7 @@ internal sealed class PublicSearch(OfficialSearchClient client, IEnumerable<Sear
     private readonly Dictionary<SearchCacheKey, PendingSearch> requests = [];
     private readonly object gate = new();
     private readonly Dictionary<string, SearchDocument> exposedDecisions = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (SearchDocument Card, string Passage)> readDecisions = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> exposedLawPdfs = new(StringComparer.Ordinal);
 
     internal SearchDocument? FindExposedDecision(string id)
@@ -19,6 +20,22 @@ internal sealed class PublicSearch(OfficialSearchClient client, IEnumerable<Sear
         lock (gate)
         {
             return exposedDecisions.GetValueOrDefault(id);
+        }
+    }
+
+    internal void RecordRead(SearchDocument card, string text)
+    {
+        lock (gate)
+            readDecisions[card.Id] = (card, text);
+    }
+
+    internal string? ReadPassage(SearchDocument card)
+    {
+        // Reuse only the same result snapshot. Never fetch a document for ranking.
+        lock (gate)
+        {
+            if (!readDecisions.TryGetValue(card.Id, out var read)) return null;
+            return read.Card == (card with { NextAction = read.Card.NextAction }) ? read.Passage : null;
         }
     }
 
@@ -67,7 +84,7 @@ internal sealed class PublicSearch(OfficialSearchClient client, IEnumerable<Sear
             {
                 if (!hasApproval)
                 {
-                    throw new ResearchFailure("needs-review", "Bu kaynak, sorgu, sayfa ve filtre için yerel onay gerekli.");
+                    throw new ResearchFailure(SearchBatchInput.NeedsReview, ResearchMessages.Get(ResearchMessages.PublicSearchApproval));
                 }
 
                 // Keep the provider request alive while any approved caller is still waiting.

@@ -17,6 +17,10 @@ internal static class CitationChecks
         if (CitationRequest.Parse(exactPortal).Claims.Single().Identifier != portalId)
             throw new Exception("A readable and exact official court identity could not enter citation verification.");
         var eu = new CitationClaim("eu", CitationRequest.InfoCuria, "ECLI:EU:C:2020:559");
+        var individual = decision with { Identifier = "aym-individual:9dce1bf4-f91e-4bf5-9d5a-2a898e063004", EsasNo = null };
+        if (!CitationRequest.Valid(individual) || CitationRequest.Valid(individual with { EsasNo = decision.EsasNo }) ||
+            CitationRequest.Valid(decision with { EsasNo = null }))
+            throw new Exception("Only AYM individual applications accept a citation without a docket number.");
         var statute = new CitationEvidence(LegislativeSources.Law, "6100", "https://www.mevzuat.gov.tr/", "HMK", "", hash,
             "article", "TUR", "", Article: "madde 355", Body: "6098 sayılı Türk Borçlar Kanunu’nun 344 üncü maddesine göre.");
         var second = statute with

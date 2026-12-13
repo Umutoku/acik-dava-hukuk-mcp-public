@@ -82,6 +82,11 @@ internal sealed class OfficialLegislationClient(OfficialTransport transport, Tim
 
     internal static string PdfAddress(string number, int series) => $"{Origin}/MevzuatMetin/1.{series}.{number}.pdf";
 
+    // Exact MevzuatNo catalogue lookups, verified against the Düstur line on 2026-12-12.
+    // Reuse a catalogue result from this session first. Never follow a redirect to discover a series.
+    internal static string DefaultPdfAddress(string number) =>
+        PdfAddress(number, number is "193" or "213" ? 4 : 5);
+
     private static Dictionary<string, string> FormFields(SearchRequest request, LegislationCategory category, bool content)
     {
         var fields = new Dictionary<string, string>

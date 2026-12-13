@@ -13,6 +13,7 @@ internal static class BatchSearchRefinement
     private const string NotNeeded = "not-needed";
     private const string NoResults = "no-results";
     private const string FilteredEmpty = "page-filter-empty";
+    private const string NoTopicEvidence = "no-topic-evidence";
 
     internal static Plan Build(IEnumerable<Outcome> outcomes, OfficialSourceGuidance guidance,
         Func<SearchRequest, bool> hasApproval)
@@ -25,14 +26,19 @@ internal static class BatchSearchRefinement
         var exhausted = false;
         foreach (var outcome in outcomes)
         {
-            if (outcome.HasDocuments)
-                continue;
+            var reason = outcome.Status;
+            if (outcome.Documents.Count > 0)
+            {
+                if (outcome.Status != "ok" || !SearchRelevanceRanking.NoTopicEvidence(outcome.Request, outcome.Documents))
+                    continue;
+                reason = NoTopicEvidence;
+            }
             if (outcome.CanContinue || outcome.Status == Review)
             {
                 paginationPending = true;
                 continue;
             }
-            if (outcome.HasMore || outcome.Status is not (NoResults or FilteredEmpty))
+            if (outcome.HasMore || reason is not (NoResults or FilteredEmpty or NoTopicEvidence))
             {
                 sourceDeferred = true;
                 continue;
@@ -45,7 +51,7 @@ internal static class BatchSearchRefinement
 
             var approved = hasApproval(next);
             (approved ? ready : review).Add(next);
-            candidates.Add(new(next.Source, outcome.Status, approved ? Ready : Review,
+            candidates.Add(new(next.Source, reason, approved ? Ready : Review,
                 SearchBatchInput.ToWire(outcome.Request), SearchBatchInput.ToWire(next)));
         }
 
@@ -65,7 +71,8 @@ internal static class BatchSearchRefinement
         }
     }
 
-    internal sealed record Outcome(SearchRequest Request, string Status, bool HasDocuments, bool HasMore, bool CanContinue);
+    internal sealed record Outcome(SearchRequest Request, string Status, IReadOnlyList<SourceObservation> Documents,
+        bool HasMore, bool CanContinue);
     internal sealed record Candidate(string Source, string Reason, string Status, JsonElement Before, JsonElement After);
 
     internal sealed record Plan(string Status, IReadOnlyList<Candidate> Candidates, IReadOnlyList<SearchRequest> ReadySearches,

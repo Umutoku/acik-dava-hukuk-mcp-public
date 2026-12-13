@@ -1,0 +1,16 @@
+C01|yargitay|kıdem tazminatı|kıdem tazminat|Yargıtay içtihatlarında “kıdem tazminatı” ifadesini arar mısın?
+C02|danistay|vergi ziyaı|vergi ziya|Danıştay kararlarında “vergi ziyaı” geçen örnekleri listele.
+C03|aym-individual|ifade özgürlüğü|ifade özgür|Anayasa Mahkemesi bireysel başvurularında “ifade özgürlüğü” konulu bir karar var mı?
+C04|aym-norm|mülkiyet|mülkiyet|Anayasa Mahkemesinin norm denetimi kararlarından “mülkiyet” içerenleri getir.
+C05|uyusmazlik|kamulaştırma|kamulaştır|Uyuşmazlık Mahkemesinin “kamulaştırma” konulu kararlarını gösterir misin?
+C06|sayistay-daire|ihale|ihale|Sayıştay daire kararlarından “ihale” geçen bir örnek arıyorum.
+P01|kik-decisions|edevlet: 2026/UM.IV-2866|2026/UM.IV-2866|Kamu İhale Kurulunun 2026 / UM.IV-2866 numaralı kararını sorgula.
+P02|ekap-tenders|edevlet: 2023/22977|2023/22977|İhale kayıt numarası 2023 / 22977 olan işin ilanına ulaşabilir misin?
+P03|ekap-tenders|edevlet: 2026/1621650|2026/1621650|İKN 2026 / 1621650 için yayımlanmış kayıtları listele.
+P04|meb-direct-procurement|26DT1643852|26DT1643852|Millî Eğitim Bakanlığının 26 DT 1643852 kodlu doğrudan temin duyurusunu ara.
+P05|meb-direct-procurement|22DT1219825|22DT1219825|MEB doğrudan temin sonuçlarından 22 DT 1219825 kodlu olanı getir.
+A01|kvkk-decisions|2022/1358|2022/1358|Kişisel Verileri Koruma Kurulunun 2022 / 1358 sayılı karar özetini aç.
+A02|competition-decisions|24-27/653-272|24-27/653-272|Rekabet Kurulu kararı 24-27 / 653-272 hakkında kayıt var mı?
+A03|sgk|2022/14|2022/14|Sosyal Güvenlik Kurumunun 2022 / 14 numaralı genelgesini göster.
+A04|gib|VUK-194/2025-15|VUK-194/2025-15|Gelir İdaresi Başkanlığında VUK-194 / 2025-15 kodlu sirküleri ara.
+A05|advertising-board|373|373|Reklam Kurulu bültenleri arasında 373 sayılı olanı getir.

@@ -1,0 +1,100 @@
+6098|1|TBK bakımından sözleşme kurulurken tarafların iradelerinin uyuşması hangi hükümde geçiyor?
+6098|12|Bir sözleşmeyi mutlaka yazılı yapmak mı gerekir, TBK'da şekil serbestisini düzenleyen maddeyi göster.
+6098|20|Standart sözleşmelerde genel işlem koşullarının tanımı için Borçlar Kanunu'nda nereye bakmalıyım?
+6098|27|TBK'da sözleşmenin kesin hükümsüz olduğu halleri arıyorum.
+6098|28|Zor durumda kalan kişiden aşırı yararlanma hangi kanun maddesinde düzenleniyor?
+6098|36|Diğer tarafın aldatması yüzünden sözleşme yaptım, TBK'daki ilgili hükmü getir.
+6098|58|Kişilik hakkı zedelenince manevi tazminat istemenin TBK'daki dayanağı nedir?
+6098|77|Haklı neden olmadan başkasının malvarlığından zenginleşme hangi kanun hükmüne giriyor?
+6098|138|Beklenmedik olaylar yüzünden borcun ifası aşırı güçleşti, TBK'da uyarlama nerede yazıyor?
+6098|342|Konut kiralarında depozitonun üst sınırını gösteren kanun maddesini arıyorum.
+6100|6|HMK uyarınca genel yetkili mahkeme nasıl belirlenir?
+6100|17|Tacirlerin yetki sözleşmesi yapabilmesine dair HMK hükmünü bulur musun?
+6100|24|Hukuk yargılamasında tasarruf ilkesi hangi maddede açıklanır?
+6100|26|Hâkimin taleple bağlı olması HMK'nın hangi hükmüne dayanıyor?
+6100|33|Hukukun resen uygulanması konusunda HMK ne söylüyor?
+6100|61|Görülmekte olan davayı üçüncü kişiye ihbar etmek istiyorum, HMK'da hangi maddeye bakayım?
+6100|107|Alacağın miktarını baştan hesaplayamıyorsam belirsiz alacak davasının yasal temeli nedir?
+6100|114|Dava şartlarını topluca sayan HMK düzenlemesini göster.
+6100|176|HMK'ya göre ıslah hakkı aynı davada kaç kez kullanılabilir?
+6100|389|İhtiyati tedbir talebinin koşullarını düzenleyen kanun hükmü hangisi?
+4721|2|TMK'da dürüstlük kuralı ve hakkın kötüye kullanılması nerede ele alınıyor?
+4721|11|Medeni Kanun'a göre erginlik ne zaman başlar?
+4721|19|Kişinin yerleşim yerinin tanımını TMK'da bul.
+4721|118|Nişanlanmanın evlenme vaadiyle gerçekleştiği hangi kanun maddesinde yazıyor?
+4721|161|Zina sebebiyle boşanma davasının sürelerine ilişkin yasal düzenlemeyi açar mısın?
+4721|164|Eşlerden birinin evi terk etmesi yüzünden boşanma hangi maddeye dayanır?
+4721|174|Boşanma halinde maddi ve manevi tazminat için Medeni Kanun'daki hükmü arıyorum.
+4721|202|Eşler başka bir seçim yapmazsa yasal mal rejimi ne olur, ilgili maddeyi bul.
+4721|499|Sağ kalan eşin yasal miras payı hangi kanun hükmünde?
+4721|598|Mirasçılık belgesi verilmesi konusunda TMK'daki maddeyi getir.
+5237|2|TCK bakımından suçta ve cezada kanunilik ilkesinin dayanağını aç.
+5237|21|Ceza Kanunu'nda kast ve olası kast nasıl tarif ediliyor?
+5237|22|Bilinçli taksir kavramı TCK'da nerede geçiyor?
+5237|25|Meşru savunma ile zorunluluk halini birlikte düzenleyen kanun maddesi hangisi?
+5237|29|Haksız tahrik halinde cezada indirimin TCK'daki karşılığı nedir?
+5237|35|Suça teşebbüsün şartlarını hangi kanun hükmü belirliyor?
+5237|86|TCK kapsamında kasten yaralamanın temel biçimini gösterir misin?
+5237|116|Konut dokunulmazlığını ihlal suçunun yasal dayanağını bul.
+5237|141|Hırsızlık suçunun basit hali TCK'nın neresinde?
+5237|157|Nitelikli hallere geçmeden dolandırıcılığın temel tanımını veren kanun maddesini göster.
+4857|5|İş ilişkisinde eşit davranma ilkesi hangi kanun maddesinde düzenlenmiş?
+4857|7|İş Kanunu'nda geçici iş ilişkisi nasıl kurulur?
+4857|11|Belirli süreli iş sözleşmesinin tanımını içeren maddeyi getir.
+4857|13|Kısmi süreli çalışma için İş Kanunu hangi sözleşme türünü tarif ediyor?
+4857|15|İş sözleşmesindeki deneme süresinin sınırını düzenleyen hükmü göster.
+4857|27|İhbar döneminde yeni iş arama iznini hangi kanun maddesi veriyor?
+4857|34|Ücret zamanında ödenmezse çalışmaktan kaçınma hakkının yasal dayanağı nedir?
+4857|46|Hafta tatili ücretine ilişkin İş Kanunu düzenlemesini bul.
+4857|68|Mesai sırasında ara dinlenmesi ne kadar olmalı, kanundaki dayanağı nedir?
+4857|74|Analık izni ve süt izninin birlikte düzenlendiği maddeyi aç.
+6502|4|Tüketici sözleşmelerinin yazı büyüklüğüne ilişkin temel ilkeler hangi hükümde?
+6502|5|Tüketici sözleşmesinde haksız şart sayılan kayıtlar hangi maddede tanımlanıyor?
+6502|7|Sipariş vermediğim ürün gönderildi, tüketici kanununda bununla ilgili hangi hüküm var?
+6502|15|Ayıplı hizmet alan tüketicinin seçimlik haklarını düzenleyen madde hangisi?
+6502|17|Taksitle satış sözleşmesinin tanımı için tüketici mevzuatında nereye bakılır?
+6502|22|Tüketici kredisi sözleşmesinin tanımı hangi kanun hükmünde?
+6502|32|Konut finansmanı sözleşmeleri tüketici kanununda nasıl tanımlanmış?
+6502|40|Ön ödemeli konut satış sözleşmesinin kanuni tanımını arıyorum.
+6502|51|Paket tur sözleşmeleri hangi kanun maddesinde ele alınır?
+6502|56|Satılan ürün için garanti belgesi düzenleme yükümlülüğünün yasal dayanağını bul.
+4734|6|Kamu alımında ihale komisyonunun oluşumunu hangi madde belirler?
+4734|9|Kamu İhale Kanunu'nda yaklaşık maliyetin hesaplanmasını göster.
+4734|11|Kamu ihalelerine katılamayacak kişileri sayan kanun hükmü hangisi?
+4734|12|4734 sayılı Kanun uyarınca teknik şartname hazırlanırken neler gözetilir?
+4734|17|İhalede yasak fiil veya davranışların listesini hangi kanun maddesinde bulurum?
+4734|19|Açık ihale usulü kanunda nasıl tanımlanıyor?
+4734|33|İhaleye girerken geçici teminatın tutarını hangi hüküm düzenler?
+4734|37|4734 sayılı Kanun kapsamında tekliflerin değerlendirilmesi nasıl yapılıyor?
+4734|43|Kamu ihalesinde kesin teminata ilişkin kanun hükmünü getir.
+4734|58|İhalelere katılmaktan yasaklama kararının yasal dayanağı nedir?
+213|8|VUK'ta mükellef ile vergi sorumlusu kavramlarının tanımı nerede?
+213|13|Vergi Usul Kanunu hangi olayları mücbir sebep sayıyor?
+213|19|Vergi alacağının doğumunu vergiyi doğuran olaya bağlayan VUK hükmü nedir?
+213|30|Verginin re'sen tarh edilme nedenlerini düzenleyen maddeyi bul.
+213|93|Vergi tebliğinin esasları VUK'ta hangi maddede yer alıyor?
+213|116|Vergi hatasının tanımı için hangi kanun maddesine bakılır?
+213|134|Vergi incelemesinin amacını belirten VUK düzenlemesini aç.
+213|229|VUK'a göre fatura nasıl bir belgedir?
+213|253|Vergi defterleri ve vesikaların muhafaza süresini hangi kanun hükmü belirliyor?
+213|341|Vergi ziyaının tanımı VUK'un neresinde geçiyor?
+6698|3|6698 sayılı Kanun'da veri sorumlusu ve veri işleyen kavramları nasıl tanımlanmış?
+6698|4|Kişisel verilerin işlenmesinde uyulacak genel ilkelerin kanuni dayanağı nedir?
+6698|5|Açık rıza olmaksızın kişisel veri işleme şartları hangi maddede yazıyor?
+6698|6|Özel nitelikli kişisel veriler için işleme şartlarını düzenleyen hükmü arıyorum.
+6698|7|Kişisel verilerin silinmesi veya anonim hale getirilmesi hangi kanun maddesine dayanır?
+6698|9|Kişisel verilerin yurt dışına aktarılması hangi maddede düzenleniyor?
+6698|10|Kişisel veri toplanırken aydınlatma yükümlülüğünün kanuni dayanağını göster.
+6698|13|İlgili kişinin veri sorumlusuna başvurusunu düzenleyen maddeyi bul.
+6698|14|Kişisel veriler konusunda Kurula şikâyet için hangi kanun maddesine bakmam gerekiyor?
+6698|16|Veri sorumluları siciline kayıtla ilgili hüküm hangi kanunda?
+4735|7|Kamu ihale sözleşmesinde bulunması zorunlu hususları sayan maddeyi göster.
+4735|16|Kamu ihale sözleşmesinin devri hangi kanun hükmüne tabi?
+4735|20|Kamu ihale sözleşmesini idarenin feshetmesine dair kanun maddesini bul.
+193|37|Gelir Vergisi Kanunu'nda ticari kazancın tanımı nerede?
+193|61|GVK açısından ücretin tarifi nasıl yapılmış?
+193|65|Serbest meslek kazancını tanımlayan gelir vergisi maddesini arıyorum.
+3065|10|KDV'de vergiyi doğuran olayların sayıldığı maddeyi aç.
+3065|20|Teslim ve hizmet işlemlerinde KDV matrahının kanuni dayanağını bul.
+5520|6|Kurumlar Vergisi Kanunu'nda safi kurum kazancı nasıl belirlenir?
+5520|12|Örtülü sermaye kavramını tanımlayan kurumlar vergisi maddesini göster.

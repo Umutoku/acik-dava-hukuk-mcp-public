@@ -209,7 +209,9 @@ Ortak taşıma katmanı gönderimden önce yerel `--state-directory/network-jour
 | `POST https://kararlarbilgibankasi.anayasa.gov.tr/api/core/public/search` | AYM norm ve bireysel başvuru araması | Karar türü, onaylı ifade veya numara ve sayfa |
 | `GET https://kararlar.uyusmazlik.gov.tr/` | Uyuşmazlık kamu arama formu | Anonim form sayfası; arama metni bu istekte gönderilmez |
 | `POST https://kararlar.uyusmazlik.gov.tr/` | Uyuşmazlık kamu araması | Onaylı ifade ve aynı sayfanın geçici anonim form alanları |
+| `GET https://kararlar.uyusmazlik.gov.tr/Uploads/{yıl-numara}.pdf` | Uyuşmazlık karar metni | Arama kartının yayımlanmış PDF yolu ve ayrı belge onayı |
 | `POST https://www.sayistay.gov.tr/KararlarDaire/DataTablesList` | Sayıştay Daire araması | Onaylı ifade, sıralama ve sayfalama |
+| `GET https://www.sayistay.gov.tr/KararlarDaire/Detay/{kimlik}` | Sayıştay Daire karar metni | Arama kartının yayımlanmış karar kimliği ve ayrı belge onayı |
 | `POST https://www.sayistay.gov.tr/KararlarTemyiz/DataTablesList` | Sayıştay Temyiz Kurulu araması | Onaylı ifade, sıralama ve sayfalama |
 | `POST https://www.sayistay.gov.tr/KararlarGenelKurul/DataTablesList` | Sayıştay Genel Kurul araması | Onaylı ifade, sıralama ve sayfalama |
 | `GET https://www.sayistay.gov.tr/reports/category/6-genel-butce-kapsamindaki-kamu-idareleri` | Sayıştay genel bütçe denetim raporu araması | Onaylı kurum araması, rapor yılı ve sayfa |

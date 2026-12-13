@@ -218,7 +218,7 @@ Kapsam, Bedesten’de okunabilen kararlar, numarayla açılan kanunlar, katalogd
 
 | Akış | Sonuç |
 |---|---|
-| Yerel çıktılar | [Windows x64 tek dosya](paketler/win-x64/HukukMcp.exe) ve [AcikDava.HukukMcp 0.1.0 NuGet paketi](paketler/nuget/AcikDava.HukukMcp.0.1.0.nupkg) .NET SDK 10.0.404 ile üretildi. [SHA-256](paketler/SHA256SUMS.txt) · [Bağımlılıklar](paketler/dependencies.json) |
+| Yerel çıktılar | [Windows x64 tek dosya](https://github.com/Umutoku/acik-dava-hukuk-mcp-public/releases/download/v0.1.0/HukukMcp.exe) ve [AcikDava.HukukMcp 0.1.0 NuGet paketi](https://github.com/Umutoku/acik-dava-hukuk-mcp-public/releases/download/v0.1.0/AcikDava.HukukMcp.0.1.0.nupkg) .NET SDK 10.0.404 ile üretildi. [SHA-256](https://github.com/Umutoku/acik-dava-hukuk-mcp-public/releases/download/v0.1.0/SHA256SUMS.txt) · [Bağımlılıklar](https://github.com/Umutoku/acik-dava-hukuk-mcp-public/releases/download/v0.1.0/dependencies.json) |
 | Tek dosya | EXE boş bir dizine kopyalandı. `dotnet` PATH’ten çıkarılıp paylaşılan çalışma zamanı yolları boş bir konuma yönlendirildi. Host izi gömülü .NET 10.0.15’i seçtiğini gösterdi. Kopya test sonunda kaldırıldı. |
 | Yerel .NET aracı | Ayrı CLI profili, boş NuGet önbellekleri ve çevrimdışı yerel paket kaynağı kullanıldı. Proje manifesti ve `--tool-path` kurulumları sınandı. Kaldırma sonrası manifest boşaldı, yerel komut çalışmadı ve shim dosyası silindi. |
 | MCP istemcisi | Resmî C# SDK istemcisi EXE, manifestli yerel araç ve tool-path shim’ine stdio üzerinden bağlandı. 29.11.2026 yeniden testinde her üçünde sürüm 0.1.0, 13 kamu aracı ve 64 kaynak doğrulandı. `public_local_search` beklenen sentetik belgeyi döndürdü. Test betiği süreçleri doğrudan başlatıp SDK’yı stdio akışlarına bağladı. |

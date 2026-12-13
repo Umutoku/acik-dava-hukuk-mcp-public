@@ -51,7 +51,9 @@ internal sealed record SearchRequest(string Source, string Query, int Page, Sear
 
     internal static bool TryDate(string? value, out DateOnly date) =>
         DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date) &&
-        date.Year is >= 1800 and <= 2200;
+        IsSupportedDate(date);
+
+    internal static bool IsSupportedDate(DateOnly date) => date.Year is >= 1800 and <= 2200;
 
     internal static bool IsPublicQuery(string? query) =>
         query is { Length: >= 1 and <= 160 } && !string.IsNullOrWhiteSpace(query) && !query.Any(char.IsControl) &&
@@ -59,7 +61,8 @@ internal sealed record SearchRequest(string Source, string Query, int Page, Sear
 
     private static void ValidateFilters(SearchFilters filters, string source)
     {
-        if (filters.SearchIn is not (null or "title" or "content") ||
+        if (filters.SearchIn is not (null or "title" or "content" or StatuteTopic.Mode) ||
+            filters.SearchIn == StatuteTopic.Mode && filters.LawNumber is null ||
             filters.LegislationType is { } type && LegislationCategory.Find(type) is null)
         {
             throw Invalid();

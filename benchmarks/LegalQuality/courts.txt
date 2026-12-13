@@ -1,0 +1,20 @@
+K01|kira bedeli|kira bedel|Yargıtay’ın kira bedelinin belirlenmesiyle ilgili kararlarını bul.|yargitay
+K02|tahliye taahhüdü|tahliye taahhü|Yargıtay yazılı tahliye taahhüdünü nasıl değerlendiriyor, emsal getir.|yargitay
+K03|muris muvazaası|muris muvazaa|Muris muvazaası iddiasıyla tapu iptaline dair bir Yargıtay kararı bul.|yargitay
+K04|manevi tazminat|manevi tazminat|Manevi tazminatın miktarını tartışan emsal var mı?|yargitay
+K05|trafik kazası|trafik kaza|Trafik kazasından kaynaklanan tazminata dair Yargıtay içtihadı getir.|yargitay
+K06|hakaret|hakaret|Sosyal medyada hakarete ilişkin Yargıtay kararlarını araştır.|yargitay
+K07|haksız rekabet|haksız rekabet|Haksız rekabet konulu bir Yargıtay kararı göster.|yargitay
+K08|velayet|velayet|Velayetin değiştirilmesi hakkında emsal bir üst mahkeme kararı arıyorum.|yargitay
+K09|ortaklığın giderilmesi|ortaklığ gideril|Yargıtay ortaklığın giderilmesi davalarında neye bakıyor, bir karar bul.|yargitay
+K10|idari işlem|idari işlem|Danıştay’ın idari işlemin iptaline ilişkin kararlarını bul.|danistay
+K11|imar planı|imar plan|İmar planı değişikliğini konu alan Danıştay kararlarını getir.|danistay
+K12|disiplin cezası|disiplin ceza|Memura verilen disiplin cezasının iptaline dair Danıştay içtihadı bul.|danistay
+K13|kamulaştırma|kamulaştır|Kamulaştırma hakkında Danıştay kararı arıyorum.|danistay
+K14|işe iade|işe iade|UYAP Emsal’de işe iade konulu bir karar bulur musun?|uyap-emsal
+V08|vergi ziyaı|vergi ziya|Vergi ziyaı cezasıyla ilgili Danıştay kararı bul.|danistay
+V09|katma değer vergisi|katma değer vergi|Danıştay KDV uyuşmazlıklarında ne demiş, karar göster.|danistay
+S10|işe iade|işe iade|İşe iade davası hakkında Yargıtay içtihatlarını getir.|yargitay
+S11|kıdem tazminatı|kıdem tazminat|Kıdem tazminatına hak kazanma konusunda Yargıtay kararlarını bul.|yargitay
+S12|fazla çalışma|fazla çalışma|Fazla çalışmanın ispatıyla ilgili işçi lehine emsal karar var mı?|yargitay
+T09|ayıplı mal|ayıplı mal|Ayıplı mal nedeniyle bedel iadesi hakkında Yargıtay kararı bul.|yargitay
